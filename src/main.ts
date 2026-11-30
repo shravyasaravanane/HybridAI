@@ -6,7 +6,8 @@ import { InferenceMode } from 'firebase/ai';
 import { initFirebase, isConfigured, loadAppConfig, RC_DEFAULTS, type AppConfig, type FirebaseServices } from './firebase';
 import { route, fmt, type DeviceStatus, type Routing, type RouteDecision } from './ai/router';
 import { describeDevice, downloadDeviceModel, probeDevice } from './ai/device';
-import { friendlyError, HybridEngine, type RunResult, type Source } from './ai/engine';
+import { CLOUD_STYLE_RULE, friendlyError, HybridEngine, type RunResult, type Source } from './ai/engine';
+import { renderReceipt } from './ui/receipt';
 import { attemptChain, type Attempt, type ChainContext } from './ai/fallback';
 import { TASKS, type ActionItem, type TagsResult, type TaskId, type Tone } from './ai/tasks';
 import { NoteStore, type Note } from './data/notes';
@@ -921,7 +922,7 @@ function renderRun(v: RunView): HTMLElement {
   }
   const retries = r?.attempts.reduce((s, a) => s + a.retries, 0) ?? 0;
   if (retries) parts.push(h('div', { class: 'fallback-chip' }, `Recovered after ${retries} automatic retr${retries > 1 ? 'ies' : 'y'}.`));
-  if (r?.source === 'on_device') {
+  if (r?.source === 'on_device' && !r.cloudPrompt) {
     parts.push(h('div', { class: 'shield-chip' }, shieldIcon(), 'Privacy: processed by Gemini Nano on this device. Nothing was uploaded.'));
   } else if (r?.redaction && r.redaction.entities.length) {
     const ents = r.redaction.entities;
@@ -949,15 +950,8 @@ function renderRunFooter(v: RunView, r: RunResult): HTMLElement {
   }
   btns.push(h('button', { class: 'btn btn-small btn-ghost', onclick: () => { void navigator.clipboard?.writeText(v.text); toast('Copied.'); } }, 'Copy'));
 
-  const sent = h('details', { class: 'sent' },
-    h('summary', {}, r.source === 'on_device' ? 'What left my device: nothing' : 'What left my device'),
-    r.source === 'on_device'
-      ? h('p', { class: 'small muted' }, 'This request ran on Gemini Nano inside Chrome. No text was sent to any server.')
-      : h('div', {},
-          h('p', { class: 'small muted' }, `Exact prompt sent to ${state.config.cloudModel} via Firebase AI Logic (${modeName(r.mode)}). Reason: ${r.decision.reason}.`),
-          h('pre', { class: 'prompt' }, r.sentPrompt)),
-  );
-  return h('div', { class: 'run-foot' }, h('div', { class: 'row gap-s wrap' }, ...btns), sent);
+  const receipt = renderReceipt(r, { cloudModel: state.config.cloudModel, styleRule: CLOUD_STYLE_RULE, modeName: modeName(r.mode) });
+  return h('div', { class: 'run-foot' }, h('div', { class: 'row gap-s wrap' }, ...btns), receipt);
 }
 
 function renderActionItems(r: RunResult): HTMLElement {

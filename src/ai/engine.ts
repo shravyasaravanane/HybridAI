@@ -44,6 +44,8 @@ export interface AttemptLog {
   ok: boolean;
   error?: string;
   retries: number;
+  /** This attempt may have sent its prompt to the cloud (reporting only, for the privacy receipt). */
+  mayHaveReachedCloud?: boolean;
 }
 
 export interface RunResult {
@@ -63,6 +65,12 @@ export interface RunResult {
   redaction?: Redaction;
   /** Exactly what was sent to the model that answered (shown in "What left my device"). */
   sentPrompt: string;
+  /**
+   * The (redacted) prompt of the last attempt that may have reached the cloud,
+   * even if a later on-device attempt answered. Undefined means nothing left
+   * the device. Reporting only: drives the privacy receipt.
+   */
+  cloudPrompt?: string;
 }
 
 export interface RunOptions {
@@ -181,14 +189,20 @@ export class HybridEngine {
     };
 
     const logs: AttemptLog[] = [];
+    let cloudPrompt: string | undefined;
     const failures: { label: string; error: unknown }[] = [];
     for (let i = 0; i < chain.length; i++) {
       const attempt = chain[i];
       const log: AttemptLog = { label: attempt.label, mode: attempt.mode, ok: false, retries: 0 };
       logs.push(log);
+      let attemptPrompt: string | undefined;
+      // ONLY_IN_CLOUD always contacts the cloud; PREFER_ON_DEVICE may (the SDK decides).
+      const markCloud = () => { log.mayHaveReachedCloud = true; cloudPrompt = attemptPrompt; };
       try {
         const { args, map } = attempt.shield ? await shielded() : { args: opts.args, map: {} };
         const prompt = buildPrompt(task, args, this.config().promptTemplates);
+        attemptPrompt = prompt;
+        if (attempt.mode === InferenceMode.ONLY_IN_CLOUD) markCloud();
         onStage?.(attempt.expected === 'on_device' ? `${attempt.label}: running on-device…` : `${attempt.label}: running in the cloud…`);
         const call = () => this.generate(task, attempt, prompt, map, onText);
         const out = attempt.retry
@@ -201,6 +215,7 @@ export class HybridEngine {
             })
           : await call();
         log.ok = true;
+        if (attempt.mode === InferenceMode.PREFER_ON_DEVICE && out.source === 'in_cloud') markCloud();
         return {
           task,
           ...out,
@@ -210,11 +225,14 @@ export class HybridEngine {
           decision,
           attempts: logs,
           fellBack: i > 0,
-          redaction: attempt.shield ? redaction : undefined,
+          redaction,
           sentPrompt: prompt,
+          cloudPrompt,
         };
       } catch (err) {
         log.error = friendlyError(err);
+        // A failed PREFER_ON_DEVICE call may already have gone to the cloud: report it conservatively.
+        if (attempt.mode === InferenceMode.PREFER_ON_DEVICE && attemptPrompt !== undefined) markCloud();
         failures.push({ label: attempt.label, error: err });
         console.warn(`[engine] ${attempt.label} failed`, err);
         const next = chain[i + 1];

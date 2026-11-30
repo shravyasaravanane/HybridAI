@@ -179,3 +179,23 @@ describe('cloud-only plain-text rule', () => {
     expect(calls.every((c) => !c.prompt.includes('LaTeX'))).toBe(true);
   });
 });
+
+describe('privacy receipt data from the engine', () => {
+  it('pure on-device answer: no cloudPrompt', async () => {
+    const engine = new HybridEngine(null, () => config, fakeFactory({ [InferenceMode.ONLY_ON_DEVICE]: [() => 'ok'] }, []));
+    const r = await engine.run({ task: 'summarize', args: NOTE, decision: route(base), context: ctx });
+    expect(r.cloudPrompt).toBeUndefined();
+  });
+
+  it('cloud failed then Nano answered: the redacted cloud prompt is still reported', async () => {
+    const engine = new HybridEngine(null, () => config, fakeFactory({
+      [InferenceMode.ONLY_IN_CLOUD]: [() => new Error('[403] PERMISSION_DENIED app-check')],
+      [InferenceMode.ONLY_ON_DEVICE]: [() => 'ok'],
+    }, []));
+    const r = await engine.run({ task: 'summarize', args: NOTE, decision: route({ ...base, routing: 'cloud' }), context: ctx });
+    expect(r.source).toBe('on_device');
+    expect(r.cloudPrompt).toContain('[EMAIL_1]');
+    expect(r.cloudPrompt).not.toContain('priya@x.example');
+    expect(r.attempts[0].mayHaveReachedCloud).toBe(true);
+  });
+});
