@@ -3,7 +3,8 @@
 **On-device first, cloud when it counts.**
 A notes app that runs AI on your device with Gemini Nano when it can, and falls back to the cloud only when it needs to. Built with Firebase AI Logic Hybrid Inference for #BuildHybridAI.
 
-- - **Live app:** https://hybridai-bfc6d.web.app
+- **Website:** https://hybridai-bfc6d.web.app
+- **App:** https://hybridai-bfc6d.web.app/app/ (one click from the website)
 - **Demo video (3 min):** [YOUR_YOUTUBE_LINK]
 - **License:** Apache-2.0
 
@@ -29,8 +30,26 @@ Note apps with AI send your private notes to a server, and they stop working whe
 | **Device-only notes** | Private notes that never sync to Firestore. AI on them always runs on Gemini Nano |
 | **Privacy Shield** | Redacts sensitive details on-device before any text goes to the cloud |
 | **Routing modes** | Auto, Local or Cloud, chosen by the user |
+| **Privacy receipt** | After every answer: where it ran, characters sent, each redaction (placeholder ← original kept on device) and the exact text that left |
+| **Savings counter** | Cloud calls avoided and characters kept on-device, from Insights metadata only |
+| **Routing playground** | Try a different on-device budget or turn the Privacy Shield off for this browser only. Remote Config is never changed |
+| **Study mode** | Flashcards and a 3-question quiz from the open note, on the same routing policy |
+| **Installable, works offline** | Install as an app. The website and the app shell load in airplane mode |
 
 Every answer shows a badge (**On-device** or **Cloud**), the latency, and what, if anything, left the device.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Website hero with live Gemini Nano status](docs/screenshots/website-hero.png) | ![Animated benchmark: on-device 14.1 s vs cloud 21.8 s](docs/screenshots/website-benchmark.png) |
+| **Website.** The live status chip reads this browser's real Gemini Nano availability. | **Benchmark.** Measured medians, n=7. Cloud time includes the Privacy Shield pass. |
+| ![Cloud answer with privacy receipt](docs/screenshots/app-receipt.png) | ![Study mode flashcards and quiz](docs/screenshots/app-study.png) |
+| **Privacy receipt.** Exactly what left the device, with redactions highlighted. | **Study mode.** Flip cards and a quick quiz from the open note. |
+| ![Routing playground](docs/screenshots/app-playground.png) | ![Insights with savings counter and routing log](docs/screenshots/app-insights.png) |
+| **Routing playground.** Lower the budget and the same note routes to the cloud. | **Insights.** Savings, on-device share, latency and the routing log. |
+
+<img src="docs/screenshots/website-mobile.png" alt="Website on a phone" width="260" />
 
 ## How hybrid routing works
 
@@ -63,11 +82,14 @@ Edge states handled: model not downloaded, downloading (with progress), unavaila
 
 ## How Firebase AI Logic is used
 
-- **Hybrid Inference SDK** (`firebase/ai`) runs prompts on-device when Gemini Nano is available and in the cloud otherwise. Modes used: `InferenceMode.ONLY_ON_DEVICE` for local and device-only notes, and the cloud/prefer-on-device modes for Auto and Cloud. [CHECK this against your code and list the exact modes you use.]
+- **Hybrid Inference SDK** (`firebase/ai`) runs prompts on-device when Gemini Nano is available and in the cloud otherwise. Modes used: `InferenceMode.PREFER_ON_DEVICE` (Auto, letting the SDK fall back when Nano is not ready), `InferenceMode.ONLY_ON_DEVICE` (Local mode, offline, device-only notes, and the Nano leg of the fallback chain) and `InferenceMode.ONLY_IN_CLOUD` (Cloud mode, long documents, and the redacted cloud leg).
 - **Where it is imported and called:**
-  - Initialization: `[src/firebase.js, line X]` (`getAI`)
-  - Model creation: `[src/ai/..., line X]` (`getGenerativeModel` with the hybrid mode)
-  - Calls: `[src/ai/..., line X]` (`generateContent` / `generateContentStream`)
+  - Import and initialization: [src/firebase.ts:27](src/firebase.ts#L27) and [src/firebase.ts:146](src/firebase.ts#L146) (`getAI` with `GoogleAIBackend` and limited-use App Check tokens). App Check: [src/firebase.ts:119](src/firebase.ts#L119)
+  - Model creation: [src/ai/engine.ts:102](src/ai/engine.ts#L102) (`getGenerativeModel` with `mode`, `onDeviceParams`, `inCloudParams`), parameters at [src/ai/engine.ts:111](src/ai/engine.ts#L111)
+  - Calls: [src/ai/engine.ts:261](src/ai/engine.ts#L261) (`generateContent`, structured JSON) and [src/ai/engine.ts:270](src/ai/engine.ts#L270) (`generateContentStream`), reading `inferenceSource` for the badge
+  - Gemini Nano download: [src/ai/device.ts:50](src/ai/device.ts#L50) (`initializeDeviceModel`)
+  - Routing policy: [src/ai/router.ts:42](src/ai/router.ts#L42). Fallback chain: [src/ai/fallback.ts:49](src/ai/fallback.ts#L49)
+- **Cloud-only style rule:** a `systemInstruction` in `inCloudParams` ([src/ai/engine.ts:118](src/ai/engine.ts#L118)) asks for plain text with no LaTeX. The Chrome adapter never passes `systemInstruction` to Gemini Nano, so on-device prompts are unchanged.
 - **Cloud model:** `gemini-3.5-flash-lite` through the Gemini Developer API.
 
 ## Other Firebase products
@@ -76,9 +98,9 @@ Edge states handled: model not downloaded, downloading (with progress), unavaila
 |---|---|
 | **App Check** | Protects AI Logic and Firestore from abuse. Debug tokens for local development |
 | **Remote Config** | Controls the on-device character budget, Privacy Shield on/off, cloud model and prompts, without redeploying |
-| **Authentication** | [Google sign-in / anonymous] so notes and settings follow the user |
+| **Authentication** | Anonymous sign-in on first visit, upgradeable to Google, so notes and settings follow the user |
 | **Firestore** | Syncs notes and stores Insights as metadata only (never note text). Device-only notes are never written. Security rules are in `firestore.rules` |
-| **Hosting** | Serves the live app |
+| **Hosting** | Serves the website (/) and the installable app (/app/) from one deployment |
 
 ## Performance: on-device vs cloud
 
@@ -109,7 +131,7 @@ Measured on an HP OmniBook 7 14 (Intel Core Ultra 5 225H, 16 GB LPDDR5 RAM, inte
 ## Run it locally
 
 ```bash
-git clone [YOUR_REPO_URL]
+git clone https://github.com/shravyasaravanane/HybridAI.git
 cd hybridAI
 npm install
 cp .env.example .env     # then fill in your Firebase values
@@ -163,7 +185,7 @@ VITE_APPCHECK_DEBUG_TOKEN=
 npm test
 ```
 
-Covers the routing policy and fallback logic. [Remove this section if you have no tests yet.]
+71 tests across 9 files: routing policy, fallback chain and retries, engine fallback with fake models, Privacy Shield, privacy receipt, savings counter, routing playground overrides, Study mode validation and routing, prompts, and the cloud-only style rule.
 
 ## Deploy
 
@@ -171,6 +193,8 @@ Covers the routing policy and fallback logic. [Remove this section if you have n
 npm run build
 firebase deploy --only hosting
 ```
+
+The build produces two pages (`/` website, `/app/` app) and a generated service worker (`/sw.js`). `firebase.json` rewrites `/app/**` to the app.
 
 ## Try the offline demo
 
@@ -182,22 +206,34 @@ firebase deploy --only hosting
 ## Project structure
 
 ```
-src/        app source (UI, routing policy, AI calls, Firebase setup)
-docs/       demo video script and notes
-firestore.rules   Firestore security rules
-.env.example      placeholder environment variables
-LICENSE           Apache-2.0
+index.html            website (/), no Firebase SDK
+app/index.html        the app (/app/)
+src/firebase.ts       Firebase App, App Check, Auth, Firestore, Remote Config, AI Logic
+src/main.ts           app UI
+src/site/             website behaviour (live Nano chip, nav, counters)
+src/ai/               router, fallback chain, engine (AI Logic calls), Privacy Shield, prompts, playground
+src/data/             notes, Insights ledger, savings summary, settings, auth
+src/ui/               DOM helpers, onboarding, privacy receipt
+src/styles/           theme.css (Lavender Aurora tokens), interactions, app, site
+src/pwa/              service worker template (precache list generated at build)
+public/               manifest, icons
+tests/                Vitest (71 tests)
+docs/                 screenshots, demo script, Devpost text, checklist
+firestore.rules       Firestore security rules
 ```
-
-(Adjust to match your real folders.)
 
 ## Platforms
 
-Built for **Web (Chrome)** with Gemini Nano via Firebase AI Logic. [If you add Android or iOS later, list them here. The routing policy is written so it can be shared across platforms.]
+Built for **Web (Chrome)** with Gemini Nano via Firebase AI Logic. Other browsers, including mobile, use the cloud path automatically. The routing policy, fallback chain, Privacy Shield and prompts (`src/ai/`) are plain TypeScript with no browser or Firebase dependencies, and their tests double as the spec for an Android or iOS client using the same Firestore data and Remote Config.
 
-## What's new (only if the app existed before the submission period)
+## What's new
 
-[Delete this section if you started it during the hackathon. Otherwise write 3 to 5 bullets of what you built during the submission period.]
+Tandem Notes was built during the submission period. The latest update turned it into a website plus app:
+
+- **Lavender Aurora redesign:** a light violet theme with frosted panels, mint for on-device and amber for cloud everywhere, Fraunces and Manrope fonts bundled for offline use, and hover, focus and reduced-motion states throughout.
+- **A website in front of the app** at `/`, with a live Gemini Nano status chip, how it works, features, the measured benchmark, a privacy counter from your own Insights, and the Firebase stack. The app moved to `/app/`, one click away.
+- **New features:** a privacy receipt after every answer, a savings counter, a routing playground (local overrides only), Study mode, and an installable app that loads in airplane mode.
+- **Plain-text cloud answers:** a cloud-only instruction removes LaTeX like `$q$`. On-device prompts are unchanged.
 
 ## Free to use
 
