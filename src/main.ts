@@ -1,5 +1,5 @@
 import './styles/theme.css';
-import './styles.css';
+import './styles/app.css';
 import type { User } from 'firebase/auth';
 import { InferenceMode } from 'firebase/ai';
 import { initFirebase, isConfigured, loadAppConfig, RC_DEFAULTS, type AppConfig, type FirebaseServices } from './firebase';
@@ -104,7 +104,7 @@ function start(): void {
   if (!isConfigured) return renderSetup();
   boot().catch((err) => {
     console.error(err);
-    root.replaceChildren(h('div', { class: 'setup' }, h('h1', {}, 'Something went wrong'), h('p', {}, friendlyError(err))));
+    root.replaceChildren(h('div', { class: 'setup glass' }, h('h1', {}, 'Something went wrong'), h('p', {}, friendlyError(err))));
   });
 }
 
@@ -391,8 +391,8 @@ function renderHeader(): void {
           (u.displayName ?? u.email ?? '?').slice(0, 1).toUpperCase());
 
   el.header.replaceChildren(
-    h('div', { class: 'brand' },
-      h('img', { src: '/icon.svg', alt: '', width: 28, height: 28 }),
+    h('a', { class: 'brand', href: '/', title: 'Tandem Notes home' },
+      h('img', { src: '/icon.svg', alt: '', width: 32, height: 32 }),
       h('div', {}, h('div', { class: 'brand-name' }, 'Tandem Notes'), h('div', { class: 'brand-sub' }, 'On-device first · cloud when it counts'))),
     h('div', { class: 'topbar-right' },
       netPill, devicePill, seg,
@@ -1032,7 +1032,7 @@ function renderInsights(): void {
     : h('p', { class: 'muted small' }, 'Run an AI action to start the ledger.');
 
   const rows = state.events.slice(0, 40).map((e) =>
-    h('tr', {},
+    h('tr', { class: `row-${e.source}` },
       h('td', {}, timeAgo(e.at)),
       h('td', {}, TASKS[e.task as TaskId]?.label ?? e.task),
       h('td', {}, sourceBadge(e.source)),
@@ -1078,7 +1078,7 @@ function renderInsights(): void {
 
 function renderSetup(): void {
   root.replaceChildren(
-    h('div', { class: 'setup' },
+    h('div', { class: 'setup glass' },
       h('img', { src: '/icon.svg', alt: '', width: 48, height: 48 }),
       h('h1', {}, 'Tandem Notes needs a Firebase project'),
       h('p', {}, 'Copy ', h('code', {}, '.env.example'), ' to ', h('code', {}, '.env.local'), ', fill in your Firebase web app config and App Check settings, then restart ', h('code', {}, 'npm run dev'), '.'),
