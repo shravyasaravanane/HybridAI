@@ -20,6 +20,8 @@ import { signInWithGoogle, signOutUser, watchUser } from './data/auth';
 import { SAMPLE_NOTES } from './data/samples';
 import { saveSettings, watchSettings } from './data/settings';
 import { computeSavings, describeSavings, writeSummary } from './data/savings';
+import { buildLedgerEvent } from './data/ledger-event';
+import { inputProblem } from './ui/guards';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { h, renderMarkdown, timeAgo } from './ui/dom';
@@ -797,7 +799,8 @@ async function runTask(task: TaskId, question?: string): Promise<void> {
   flushSave();
   await refreshDevice();
   const { body } = workingText();
-  if (!body.trim()) return toast('Write something first.');
+  const problem = inputProblem(body);
+  if (problem) return toast(problem);
   const decision = decide(body.length + note.title.length, note);
   if (decision.blocked) return toast(decision.blocked);
 
@@ -820,7 +823,8 @@ async function runCompare(): Promise<void> {
   flushSave();
   await refreshDevice();
   const { body } = workingText();
-  if (!body.trim()) return toast('Write something first.');
+  const problem = inputProblem(body);
+  if (problem) return toast(problem);
   if (note.private) return toast('Device-only notes never go to the cloud, so there is nothing to compare.');
   if (!state.online) return toast('You are offline: the cloud side of the comparison is unavailable.');
   if (!state.config.cloudEnabled) return toast('Cloud AI is paused by the admin (Remote Config), so there is nothing to compare.');
@@ -876,18 +880,7 @@ async function execute(
     view.result = result;
     view.text = result.text;
     view.source = result.source;
-    ledger?.log({
-      task,
-      source: result.source,
-      mode: result.mode,
-      reason: result.fellBack
-        ? `${decision.reason}; fell back after ${result.attempts.filter((a) => !a.ok).map((a) => a.label).join(', ')} failed`
-        : decision.reason,
-      latencyMs: result.latencyMs,
-      chars: args.body.length,
-      redactions: result.redaction?.entities.reduce((s, e) => s + e.count, 0) ?? 0,
-      offline: !state.online,
-    });
+    ledger?.log(buildLedgerEvent(task, result, decision, args.body.length, state.online));
   } catch (err) {
     console.error(err);
     view.error = friendlyError(err);
