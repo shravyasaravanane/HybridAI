@@ -24,6 +24,8 @@ import { buildLedgerEvent } from './data/ledger-event';
 import { inputProblem } from './ui/guards';
 import { pickInitialNote } from './ui/landing';
 import { renderOfflineGuide } from './ui/offline-guide';
+import { isPaletteShortcut, type Command } from './ui/commands';
+import { openPalette } from './ui/palette';
 import { setupPageTransitions } from './ui/page-transition';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
@@ -149,6 +151,12 @@ async function boot(): Promise<void> {
   setupPageTransitions();
   // Escape closes the Offline guide even if focus left it (e.g. after a live re-render).
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.guideOpen) closeOfflineGuide(); });
+  // Ctrl/Cmd+K: command palette.
+  document.addEventListener('keydown', (e) => {
+    if (!isPaletteShortcut(e)) return;
+    e.preventDefault();
+    openPalette(paletteCommands);
+  });
 
   window.addEventListener('online', () => syncOnline());
   window.addEventListener('offline', () => syncOnline());
@@ -477,13 +485,7 @@ function renderHeader(): void {
         role: 'radio', 'aria-checked': String(state.routing === r), class: state.routing === r ? 'is-on' : '',
         title: r === 'auto' ? 'Hybrid: on-device first, cloud for long docs or when no local model'
           : r === 'local' ? 'Never leave the device (Gemini Nano only)' : 'Always use the cloud model (with Privacy Shield)',
-        onclick: () => {
-          state.routing = r;
-          writePref(ROUTING_KEY, r);
-          if (state.user) saveSettings(fb.db, state.user.uid, { routing: r });
-          renderHeader();
-          renderRoute();
-        },
+        onclick: () => setRouting(r),
       }, r === 'auto' ? 'Auto' : r === 'local' ? 'Local' : 'Cloud')));
 
   const u = state.user;
@@ -501,6 +503,7 @@ function renderHeader(): void {
     h('div', { class: 'topbar-right' },
       netPill, devicePill, seg,
       h('button', { class: 'btn btn-ghost', onclick: () => { state.insightsOpen = true; renderInsights(); } }, chartIcon(), 'Insights'),
+      h('button', { class: 'btn btn-ghost kbd-btn', onclick: () => openPalette(paletteCommands), 'aria-label': 'Open the command palette (Ctrl or Cmd + K)', title: 'Command palette (Ctrl/⌘ K)' }, h('kbd', {}, '⌘K')),
       h('button', { class: 'btn btn-ghost help-btn', onclick: openOnboarding, 'aria-label': 'How Tandem Notes works', title: 'How it works' }, '?'),
       account),
   );
@@ -1205,6 +1208,46 @@ function applyToNote(fn: (body: string) => string, msg: string): void {
 // ---------------------------------------------------------------------------
 // Routing playground
 // ---------------------------------------------------------------------------
+
+function setRouting(r: Routing): void {
+  state.routing = r;
+  writePref(ROUTING_KEY, r);
+  if (state.user) saveSettings(fb.db, state.user.uid, { routing: r });
+  renderHeader();
+  renderRoute();
+}
+
+/** Everything the command palette can do; built fresh each time it opens. */
+function paletteCommands(): Command[] {
+  const note = current();
+  const blocked = note ? decide(workingText().body.length + note.title.length, note).blocked : undefined;
+  const aiReason = !note ? 'open a note first' : state.busy ? 'AI is busy' : blocked ? 'not available right now' : undefined;
+  const ai = (id: TaskId, keywords: string[]): Command => ({
+    id: `ai-${id}`, label: TASKS[id].label, hint: 'AI', keywords, disabledReason: aiReason, run: () => void runTask(id),
+  });
+  const mode = (r: Routing, label: string, keywords: string[]): Command => ({
+    id: `mode-${r}`, label, hint: state.routing === r ? 'Mode · current' : 'Mode', keywords, run: () => { setRouting(r); toast(`Routing: ${label.replace('Switch to ', '')}`); },
+  });
+  return [
+    ai('summarize', ['tldr', 'bullets', 'summary']),
+    ai('actions', ['todo', 'tasks', 'checklist']),
+    ai('tags', ['title', 'label']),
+    ai('rewrite', ['tone', 'polish']),
+    ai('study', ['flashcards', 'quiz', 'exam']),
+    { id: 'ai-compare', label: 'Compare on-device vs cloud', hint: 'AI', keywords: ['race', 'speed', 'latency'], disabledReason: aiReason, run: () => void runCompare() },
+    mode('auto', 'Switch to Auto mode', ['hybrid', 'mode']),
+    mode('local', 'Switch to Local mode', ['on-device', 'nano', 'private', 'mode']),
+    mode('cloud', 'Switch to Cloud mode', ['gemini', 'online', 'mode']),
+    { id: 'note-new', label: 'New note', hint: 'Notes', keywords: ['create', 'add'], run: () => void newNote(false) },
+    { id: 'note-private', label: 'New device-only note', hint: 'Notes', keywords: ['private', 'create', 'local'], run: () => void newNote(true) },
+    { id: 'view-insights', label: 'Open Insights', hint: 'View', keywords: ['stats', 'log', 'savings'], run: () => { state.insightsOpen = true; renderInsights(); } },
+    { id: 'offline-guide', label: 'Open Offline guide', hint: 'Offline', keywords: ['airplane', 'offline', 'network'], run: openOfflineGuide },
+    { id: 'offline-demo', label: state.simOffline ? 'End offline demo' : 'Start offline demo (simulated)', hint: 'Offline', keywords: ['airplane', 'simulate'], disabledReason: !navigator.onLine ? 'you are really offline' : undefined, run: () => void setSimulatedOffline(!state.simOffline) },
+    { id: 'help', label: 'How it works', hint: 'Help', keywords: ['help', 'onboarding', 'about'], run: openOnboarding },
+    { id: 'selftest', label: 'Run AI self-test', hint: 'Help', keywords: ['test', 'check', 'debug'], run: () => void launchSelfTest() },
+    { id: 'website', label: 'Go to the website', hint: 'Help', keywords: ['home', 'landing'], run: () => { location.href = '/'; } },
+  ];
+}
 
 /** Loaded on demand so the self-test adds nothing to normal page loads. */
 async function launchSelfTest(autoRun = false): Promise<void> {
