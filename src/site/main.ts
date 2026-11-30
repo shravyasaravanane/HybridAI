@@ -10,6 +10,7 @@ import { probeDevice } from '../ai/device';
 import type { DeviceStatus } from '../ai/router';
 import { APP_URL, DEMO_VIDEO_URL } from './config';
 import { readSummary } from '../data/savings';
+import { setupPageTransitions } from '../ui/page-transition';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -150,21 +151,12 @@ function setupLinks(): void {
     });
   });
 
-  // Chrome animates the page change with a cross-document view transition
-  // (theme.css). Other browsers get a short fade-out before navigating.
-  const hasViewTransitions = 'onpagereveal' in window;
+  // 400 ms wipe to the app: native view transition in Chrome, overlay elsewhere (ui/page-transition.ts).
   document.querySelectorAll<HTMLAnchorElement>('[data-app-link]').forEach((a) => {
     a.href = APP_URL;
-    if (hasViewTransitions || reducedMotion) return;
-    a.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-      e.preventDefault();
-      document.body.classList.add('is-leaving');
-      setTimeout(() => { location.href = APP_URL; }, 180);
-    });
+    a.dataset.transition = '';
   });
-  // Coming back with the back button: undo the fade.
-  window.addEventListener('pageshow', () => document.body.classList.remove('is-leaving'));
+  setupPageTransitions();
 }
 
 // ---------------------------------------------------------------------------

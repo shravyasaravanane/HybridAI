@@ -22,6 +22,8 @@ import { saveSettings, watchSettings } from './data/settings';
 import { computeSavings, describeSavings, writeSummary } from './data/savings';
 import { buildLedgerEvent } from './data/ledger-event';
 import { inputProblem } from './ui/guards';
+import { pickInitialNote } from './ui/landing';
+import { setupPageTransitions } from './ui/page-transition';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { h, renderMarkdown, timeAgo } from './ui/dom';
@@ -66,6 +68,8 @@ interface State {
   /** Routing playground: local-only overrides of two Remote Config values. */
   overrides: Overrides;
   playgroundOpen: boolean;
+  /** One-time "start here" tooltip next to Summarize. */
+  welcomeHint: boolean;
 }
 
 const ROUTING_KEY = 'tandem.routing';
@@ -100,6 +104,7 @@ const state: State = {
   pane: 'editor',
   overrides: loadOverrides(),
   playgroundOpen: false,
+  welcomeHint: false,
 };
 
 /** Effective config = Remote Config + this browser's playground overrides (Remote Config is never written). */
@@ -108,6 +113,10 @@ function cfg(): AppConfig {
 }
 
 const ONBOARDED_KEY = 'tandem.onboarded';
+const WELCOME_KEY = 'tandem.welcomeTip.v1';
+const lastNoteKey = (uid: string) => `tandem.lastNote.${uid}`;
+/** True once the landing note is settled (or the user picked one). */
+let landingFinal = false;
 let settingsUnsub: (() => void) | undefined;
 let fb: FirebaseServices;
 let engine: HybridEngine;
@@ -133,10 +142,10 @@ async function boot(): Promise<void> {
   fb = initFirebase();
   engine = new HybridEngine(fb.ai, cfg);
   buildShell();
+  setupPageTransitions();
 
   window.addEventListener('online', () => syncOnline());
   window.addEventListener('offline', () => syncOnline());
-  if (!readPref(ONBOARDED_KEY)) openOnboarding();
 
   // Remote Config (non-blocking: defaults are already in place)
   loadAppConfig(fb.remoteConfig).then((cfg) => {
@@ -186,6 +195,7 @@ function onUser(user: User): void {
   state.currentId = null;
   state.events = [];
 
+  landingFinal = false;
   store = new NoteStore(fb.db, user.uid);
   ledger = new Ledger(fb.db, user.uid);
   let seededCheck = false;
@@ -193,10 +203,23 @@ function onUser(user: User): void {
     state.notes = notes;
     if (!seededCheck && store!.cloudLoaded) {
       seededCheck = true;
-      void seedIfEmpty(user.uid);
+      // Deferred: seeding emits new notes synchronously, which would re-enter this
+      // callback while it still holds the old (empty) list.
+      queueMicrotask(() => void seedIfEmpty(user.uid));
     }
-    if (!state.currentId || !notes.some((n) => n.id === state.currentId)) {
-      state.currentId = notes[0]?.id ?? null;
+    if (!landingFinal) {
+      // Land on the last-opened note, else the Lecture 7 demo (see ui/landing.ts).
+      const pick = pickInitialNote(notes, readPref(lastNoteKey(user.uid)), store!.cloudLoaded);
+      if (pick.id !== state.currentId) {
+        state.currentId = pick.id;
+        renderEditor();
+      }
+      if (pick.final) {
+        landingFinal = true;
+        maybeShowWelcome();
+      }
+    } else if (!state.currentId || !state.notes.some((n) => n.id === state.currentId)) {
+      state.currentId = state.notes[0]?.id ?? null;
       renderEditor();
     }
     renderList();
@@ -429,7 +452,7 @@ function renderHeader(): void {
           (u.displayName ?? u.email ?? '?').slice(0, 1).toUpperCase());
 
   el.header.replaceChildren(
-    h('a', { class: 'brand', href: '/', title: 'Tandem Notes home' },
+    h('a', { class: 'brand', href: '/', title: 'Tandem Notes home', 'data-transition': '' },
       h('img', { src: '/icon.svg', alt: '', width: 32, height: 32 }),
       h('div', {}, h('div', { class: 'brand-name' }, 'Tandem Notes'), h('div', { class: 'brand-sub' }, 'On-device first · cloud when it counts'))),
     h('div', { class: 'topbar-right' },
@@ -516,6 +539,8 @@ function renderList(): void {
 function selectNote(id: string): void {
   flushSave();
   state.currentId = id;
+  landingFinal = true;
+  if (state.user) writePref(lastNoteKey(state.user.uid), id);
   state.selection = null;
   state.runs = [];
   state.pane = 'editor';
@@ -767,7 +792,7 @@ function renderActions(): void {
   const blocked = note ? Boolean(decide(workingText().body.length + note.title.length, note).blocked) : true;
   const disabled = state.busy || !note || blocked;
   const btn = (id: TaskId) =>
-    h('button', { class: 'action', disabled, onclick: () => void runTask(id) },
+    h('button', { class: `action${state.welcomeHint && id === 'summarize' ? ' is-recommended' : ''}`, disabled, onclick: () => void runTask(id) },
       h('span', { class: 'action-label' }, TASKS[id].label), h('span', { class: 'action-hint' }, TASKS[id].hint));
   const toneSel = h('select', {
     class: 'select', 'aria-label': 'Rewrite tone', disabled,
@@ -780,6 +805,13 @@ function renderActions(): void {
   const askGo = () => { const q = ask.value.trim(); if (q) void runTask('ask', q); };
   ask.addEventListener('keydown', (e) => { if (e.key === 'Enter') askGo(); });
 
+  const welcome = state.welcomeHint && h('div', { class: 'welcome-tip', role: 'note' },
+    h('span', { class: 'sticker sticker-lime' }, 'Start here'),
+    h('p', {}, h('strong', {}, 'Tap Summarize. '), 'The badge on the answer shows whether Gemini Nano on this device or Gemini in the cloud answered, and the receipt shows what (if anything) left your device.'),
+    h('div', { class: 'row gap-s' },
+      h('button', { class: 'btn btn-small btn-primary', onclick: dismissWelcome }, 'Got it'),
+      h('button', { class: 'btn btn-small btn-ghost', onclick: () => { dismissWelcome(); openOnboarding(); } }, 'How it works')));
+
   el.actions.replaceChildren(
     h('div', { class: 'action-grid' }, btn('summarize'), btn('actions'), btn('tags'),
       h('div', { class: 'action-combo' }, btn('rewrite'), toneSel),
@@ -791,13 +823,35 @@ function renderActions(): void {
       onclick: () => void runCompare(),
     }, compareIcon(), 'Compare on-device vs cloud'),
   );
+  if (welcome) el.actions.prepend(welcome);
 }
 
 // ---------------------------------------------------------------------------
 // Running AI
 // ---------------------------------------------------------------------------
 
+/** First visit: highlight Summarize with a one-time tooltip (replaces the auto-opening modal). */
+function maybeShowWelcome(): void {
+  if (readPref(WELCOME_KEY) || state.welcomeHint) return;
+  state.welcomeHint = true;
+  // Small screens show one pane at a time: open the AI pane where Summarize lives.
+  if (window.matchMedia('(max-width: 860px)').matches) {
+    state.pane = 'ai';
+    el.main.dataset.pane = 'ai';
+    renderTabs();
+  }
+  renderActions();
+}
+
+function dismissWelcome(): void {
+  if (!state.welcomeHint) return;
+  state.welcomeHint = false;
+  writePref(WELCOME_KEY, '1');
+  renderActions();
+}
+
 async function runTask(task: TaskId, question?: string): Promise<void> {
+  dismissWelcome();
   const note = current();
   if (!note || state.busy) return;
   flushSave();

@@ -219,8 +219,6 @@
 .footer { border-top: 1px solid var(--border); background: rgb(255 255 255 / 0.5); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
 .footer-inner { max-width: 1180px; margin: 0 auto; padding: 28px 20px; color: var(--ink-3); }
 
-/* Page-leave fade for browsers without cross-document view transitions */
-body.is-leaving main, body.is-leaving .footer { opacity: 0; transform: translateY(-8px); transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
 
 /* ---------- Responsive (mobile first breakpoints: 375 / 768 / 1280) ---------- */
 @media (max-width: 1024px) {
@@ -273,5 +271,4 @@ body.is-leaving main, body.is-leaving .footer { opacity: 0; transform: translate
   .art-line { transform: none; }
   .bench-bar { transition: none; }
   .nav-link::after { transition: opacity 120ms; }
-  body.is-leaving main, body.is-leaving .footer { transform: none; }
 }

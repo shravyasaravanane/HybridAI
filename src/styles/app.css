@@ -421,6 +421,21 @@
 .pg-warn { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); font-size: 12.5px; font-weight: 650; }
 .pg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
+/* ---------- Landing: one-time welcome tooltip + Summarize highlight ---------- */
+.welcome-tip {
+  position: relative; display: grid; gap: 8px; padding: 22px 14px 12px; margin-top: 6px; border-radius: 14px;
+  background: var(--surface-solid); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+}
+.welcome-tip p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.welcome-tip .sticker { position: absolute; top: -12px; left: 12px; }
+.welcome-tip::after {
+  content: ''; position: absolute; left: 28px; bottom: -9px; width: 14px; height: 14px;
+  background: var(--surface-solid); border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg);
+}
+.action.is-recommended { border: 2px solid var(--primary); box-shadow: 0 0 0 4px rgb(124 58 237 / 0.18); animation: recommend 1.8s var(--ease) infinite; }
+@keyframes recommend { 50% { box-shadow: 0 0 0 9px rgb(124 58 237 / 0.06); } }
+@media (prefers-reduced-motion: reduce) { .action.is-recommended { animation: none; } }
+
 /* ---------- Study mode ---------- */
 .action-wide { grid-column: 1 / -1; }
 .study { display: grid; gap: 10px; }

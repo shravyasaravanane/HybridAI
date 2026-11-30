@@ -47,6 +47,9 @@
   --cloud-ink: #b45309;
   --cloud-soft: #fef3e2;
 
+  /* One electric accent, used sparingly for stickers and highlights. */
+  --lime: #c6f432;
+
   /* Status */
   --good: #15803d;
   --warn: #b45309;
@@ -78,6 +81,28 @@
 @view-transition {
   navigation: auto;
 }
+/* 400 ms wipe between / and /app/ (Chrome cross-document view transitions). */
+::view-transition-old(root) { animation: 400ms var(--ease) both vt-recede; }
+::view-transition-new(root) { animation: 400ms var(--ease) both vt-wipe-in; }
+@keyframes vt-recede { to { opacity: 0.4; transform: scale(0.985); } }
+@keyframes vt-wipe-in { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+/* Fallback wipe for browsers without view transitions (ui/page-transition.ts). */
+.page-wipe {
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background: var(--grad); transform: translateX(100%); animation: page-wipe 400ms var(--ease) forwards;
+}
+@keyframes page-wipe { to { transform: translateX(0); } }
+
+/* Stickers: tilted, high-energy labels (lime used sparingly). */
+.sticker {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px;
+  font-weight: 800; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+  transform: rotate(-3deg); box-shadow: 0 6px 16px -8px rgb(36 27 61 / 0.5);
+  background: var(--grad); color: #fff; border: 2px solid #fff;
+}
+.sticker-lime { background: var(--lime); color: var(--ink); }
+.sticker-mint { background: var(--device); color: var(--ink); }
+.sticker-amber { background: var(--cloud); color: var(--ink); }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -209,6 +234,9 @@ code, pre { font-family: var(--mono); }
   .aurora span { animation: none; }
   .btn::after { display: none; }
   .reveal { opacity: 1; transform: none; }
+  .page-wipe { display: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .sticker { transform: none; }
   .skeleton i { animation: none; }
   @view-transition { navigation: none; }
 }
