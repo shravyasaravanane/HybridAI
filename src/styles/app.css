@@ -413,3 +413,47 @@
 .pg-switch input:focus-visible + .pg-track { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pg-warn { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); font-size: 12.5px; font-weight: 650; }
 .pg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Study mode ---------- */
+.action-wide { grid-column: 1 / -1; }
+.study { display: grid; gap: 10px; }
+.study-title { margin: 6px 0 0; font-size: 16px; }
+.study > .small { margin: -6px 0 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.flashcard {
+  position: relative; min-height: 132px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  perspective: 900px; border-radius: 14px; text-align: left;
+}
+.flashcard-inner {
+  position: absolute; inset: 0; display: block; border-radius: 14px; transform-style: preserve-3d;
+  transition: transform 450ms var(--ease);
+}
+.flashcard.is-flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; font-size: 13.5px; font-weight: 650; overflow: auto;
+}
+.flashcard-front { background: var(--surface-solid); border: 1px solid var(--border-strong); color: var(--ink); }
+.flashcard-back { background: var(--grad); color: #fff; transform: rotateY(180deg); }
+.flashcard-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.flashcard:hover .flashcard-front { border-color: var(--primary); box-shadow: var(--shadow-lift); }
+.quiz { display: grid; gap: 12px; }
+.quiz-q { margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-solid); display: grid; gap: 6px; }
+.quiz-q legend { padding: 0 4px; font-weight: 750; font-size: 14px; }
+.quiz-opt {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
+  cursor: pointer; font-size: 13.5px; transition: background var(--t) var(--ease), border-color var(--t) var(--ease);
+}
+.quiz-opt:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.quiz-opt input { accent-color: var(--primary); }
+.quiz-opt.is-correct { background: var(--device-soft); border-color: var(--device); color: var(--device-ink); font-weight: 700; }
+.quiz-opt.is-wrong { background: var(--bad-soft); border-color: rgb(185 28 28 / 0.45); color: var(--bad); }
+.quiz-explain { margin: 2px 0 0; color: var(--ink-2); }
+.quiz-score { margin: 0; font-weight: 750; color: var(--primary); }
+@media (prefers-reduced-motion: reduce) {
+  /* Swap faces without the 3D turn. */
+  .flashcard-inner { transform: none !important; transition: none; }
+  .flashcard-back { transform: none; opacity: 0; }
+  .flashcard.is-flipped .flashcard-back { opacity: 1; }
+  .flashcard.is-flipped .flashcard-front { opacity: 0; }
+}

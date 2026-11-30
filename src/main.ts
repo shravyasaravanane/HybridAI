@@ -13,7 +13,7 @@ import {
   type Overrides,
 } from './ai/playground';
 import { attemptChain, type Attempt, type ChainContext } from './ai/fallback';
-import { TASKS, type ActionItem, type TagsResult, type TaskId, type Tone } from './ai/tasks';
+import { normalizeStudy, TASKS, type ActionItem, type TagsResult, type TaskId, type Tone } from './ai/tasks';
 import { NoteStore, type Note } from './data/notes';
 import { computeStats, Ledger, type LedgerEvent } from './data/ledger';
 import { signInWithGoogle, signOutUser, watchUser } from './data/auth';
@@ -776,7 +776,8 @@ function renderActions(): void {
 
   el.actions.replaceChildren(
     h('div', { class: 'action-grid' }, btn('summarize'), btn('actions'), btn('tags'),
-      h('div', { class: 'action-combo' }, btn('rewrite'), toneSel)),
+      h('div', { class: 'action-combo' }, btn('rewrite'), toneSel),
+      h('div', { class: 'action-wide' }, btn('study'))),
     h('div', { class: 'ask-row' }, ask, h('button', { class: 'btn btn-primary', disabled, onclick: askGo }, 'Ask')),
     h('button', {
       class: 'btn compare-btn', disabled,
@@ -929,6 +930,8 @@ function renderRun(v: RunView): HTMLElement {
       h('div', { class: 'skeleton', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
   } else if (r?.task === 'actions') {
     body.append(renderActionItems(r));
+  } else if (r?.task === 'study') {
+    body.append(renderStudy(r));
   } else if (r?.task === 'tags') {
     body.append(renderTagSuggestion(r));
   } else {
@@ -992,6 +995,73 @@ function renderActionItems(r: RunResult): HTMLElement {
       onclick: () => applyToNote((b) => `${b.trimEnd()}\n\nAction items:\n${items.map((x) => `- [ ] ${fmtItem(x)}`).join('\n')}\n`, 'Action items appended to the note.'),
     }, 'Append to note'),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Study mode: flip cards + quiz (same routing policy as every other task)
+// ---------------------------------------------------------------------------
+
+function renderStudy(r: RunResult): HTMLElement {
+  const set = normalizeStudy(r.data);
+  if (!set) return h('p', { class: 'muted' }, 'The model did not return usable study material. Try again, or on a longer note.');
+  const wrap = h('div', { class: 'study' });
+
+  if (set.flashcards.length) {
+    wrap.append(h('h4', { class: 'study-title' }, `Flashcards (${set.flashcards.length})`),
+      h('p', { class: 'small muted' }, 'Click a card (or press Enter) to flip it.'),
+      h('div', { class: 'cards' }, ...set.flashcards.map((c, i) => {
+        const card = h('button', { class: 'flashcard', type: 'button', 'aria-pressed': 'false', 'aria-label': `Flashcard ${i + 1}: ${c.front}. Press to reveal the answer.` },
+          h('span', { class: 'flashcard-inner' },
+            h('span', { class: 'flashcard-face flashcard-front' }, h('span', { class: 'flashcard-kicker' }, `Q${i + 1}`), c.front),
+            h('span', { class: 'flashcard-face flashcard-back', 'aria-hidden': 'true' }, h('span', { class: 'flashcard-kicker' }, 'Answer'), c.back)));
+        card.addEventListener('click', () => {
+          const flipped = card.classList.toggle('is-flipped');
+          card.setAttribute('aria-pressed', String(flipped));
+          card.querySelector('.flashcard-back')!.setAttribute('aria-hidden', String(!flipped));
+          card.querySelector('.flashcard-front')!.setAttribute('aria-hidden', String(flipped));
+        });
+        return card;
+      })));
+  }
+
+  if (set.quiz.length) {
+    const result = h('p', { class: 'quiz-score', role: 'status', 'aria-live': 'polite' });
+    const form = h('form', { class: 'quiz' }, ...set.quiz.map((q, qi) =>
+      h('fieldset', { class: 'quiz-q' },
+        h('legend', {}, `${qi + 1}. ${q.question}`),
+        ...q.options.map((opt, oi) =>
+          h('label', { class: 'quiz-opt', 'data-q': qi, 'data-o': oi },
+            h('input', { type: 'radio', name: `q${qi}-${r.latencyMs}`, value: oi }), h('span', {}, opt))),
+        h('p', { class: 'quiz-explain small', hidden: true }, q.explain ?? ''))));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let score = 0;
+      set.quiz.forEach((q, qi) => {
+        const chosen = form.querySelector<HTMLInputElement>(`input[name="q${qi}-${r.latencyMs}"]:checked`);
+        const picked = chosen ? Number(chosen.value) : -1;
+        if (picked === q.answer) score++;
+        form.querySelectorAll<HTMLElement>(`.quiz-opt[data-q="${qi}"]`).forEach((l) => {
+          const oi = Number(l.dataset.o);
+          l.classList.toggle('is-correct', oi === q.answer);
+          l.classList.toggle('is-wrong', oi === picked && picked !== q.answer);
+        });
+        const ex = form.querySelectorAll<HTMLElement>('.quiz-explain')[qi];
+        if (ex && ex.textContent) ex.hidden = false;
+      });
+      result.textContent = `You scored ${score} / ${set.quiz.length}.`;
+    });
+    form.append(h('div', { class: 'row gap-s wrap' }, h('button', { class: 'btn btn-small btn-primary', type: 'submit' }, 'Check answers'), result));
+    wrap.append(h('h4', { class: 'study-title' }, 'Quick quiz'), form);
+  }
+
+  wrap.append(h('button', {
+    class: 'btn btn-small', type: 'button',
+    onclick: () => applyToNote(
+      (b) => `${b.trimEnd()}\n\nFlashcards:\n${set.flashcards.map((c) => `- ${c.front} :: ${c.back}`).join('\n')}\n`,
+      'Flashcards added to the note.',
+    ),
+  }, 'Add flashcards to note'));
+  return wrap;
 }
 
 function renderTagSuggestion(r: RunResult): HTMLElement {

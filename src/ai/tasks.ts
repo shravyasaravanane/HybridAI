@@ -6,7 +6,7 @@
  * on-device `responseConstraint` and the cloud `responseJsonSchema`.
  */
 
-export type TaskId = 'summarize' | 'actions' | 'tags' | 'rewrite' | 'ask';
+export type TaskId = 'summarize' | 'actions' | 'tags' | 'rewrite' | 'ask' | 'study';
 
 export type Tone = 'clearer' | 'concise' | 'formal' | 'friendly';
 
@@ -36,6 +36,24 @@ export interface ActionItem {
   task: string;
   owner?: string;
   due?: string;
+}
+
+export interface Flashcard {
+  front: string;
+  back: string;
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  /** Index into options. */
+  answer: number;
+  explain?: string;
+}
+
+export interface StudySet {
+  flashcards: Flashcard[];
+  quiz: QuizQuestion[];
 }
 
 export interface TagsResult {
@@ -76,6 +94,35 @@ export const ACTIONS_SCHEMA = {
     },
   },
   required: ['items'],
+} as const;
+
+/** Study mode: same schema for Gemini Nano (responseConstraint) and the cloud (responseJsonSchema). */
+export const STUDY_SCHEMA = {
+  type: 'object',
+  properties: {
+    flashcards: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { front: { type: 'string' }, back: { type: 'string' } },
+        required: ['front', 'back'],
+      },
+    },
+    quiz: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          question: { type: 'string' },
+          options: { type: 'array', items: { type: 'string' } },
+          answer: { type: 'integer' },
+          explain: { type: 'string' },
+        },
+        required: ['question', 'options', 'answer'],
+      },
+    },
+  },
+  required: ['flashcards', 'quiz'],
 } as const;
 
 export const TAGS_SCHEMA = {
@@ -148,7 +195,46 @@ export const TASKS: Record<TaskId, TaskDef> = {
       `QUESTION: ${a.question ?? ''}`,
     ],
   },
+  study: {
+    id: 'study',
+    label: 'Study mode',
+    hint: 'Flashcards + a 3-question quiz',
+    structured: true,
+    schema: STUDY_SCHEMA,
+    instructions: () => [
+      'Turn the note below into study material, using only facts from the note.',
+      'Write 5 to 6 flashcards: "front" is a short question or term, "back" is a one-sentence answer.',
+      'Write exactly 3 multiple-choice questions, each with 4 short "options", the index (0 to 3) of the correct option as "answer", and a one-sentence "explain".',
+    ],
+  },
 };
+
+const clean = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/**
+ * Validates model output for Study mode: keeps only complete flashcards and
+ * quiz questions with 2 to 5 distinct options and a valid answer index.
+ * Returns null when nothing usable remains (the engine then shows a message).
+ */
+export function normalizeStudy(raw: unknown): StudySet | null {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const flashcards: Flashcard[] = (Array.isArray(o.flashcards) ? o.flashcards : [])
+    .map((c) => ({ front: clean((c as Flashcard)?.front, 200), back: clean((c as Flashcard)?.back, 400) }))
+    .filter((c) => c.front && c.back)
+    .slice(0, 10);
+  const quiz: QuizQuestion[] = [];
+  for (const q of Array.isArray(o.quiz) ? o.quiz : []) {
+    const item = q as Record<string, unknown>;
+    const question = clean(item?.question, 300);
+    const options = (Array.isArray(item?.options) ? item.options : []).map((x) => clean(x, 160)).filter(Boolean);
+    const answer = typeof item?.answer === 'number' ? Math.trunc(item.answer) : -1;
+    if (!question || options.length < 2 || options.length > 5 || new Set(options).size !== options.length) continue;
+    if (answer < 0 || answer >= options.length) continue;
+    quiz.push({ question, options, answer, explain: clean(item?.explain, 300) || undefined });
+    if (quiz.length === 5) break;
+  }
+  return flashcards.length || quiz.length ? { flashcards, quiz } : null;
+}
 
 /**
  * Builds the full prompt for a task. A Remote Config template replaces only the
