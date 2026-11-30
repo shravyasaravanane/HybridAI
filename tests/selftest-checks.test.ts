@@ -84,6 +84,7 @@ describe('grounding calibration', () => {
   it('accepts acronym expansions from the note', () => {
     const note = 'FCFS is simple. SJF is optimal.';
     expect(C.inventedNames('First-Come First-Served and Shortest Job First.', note)).toEqual([]);
+    expect(C.inventedNames('Algorithms: First-Come, First-Served (real model output).', note)).toEqual([]);
     expect(C.inventedNames('Earliest Deadline First is best.', note)).toEqual(['Earliest Deadline First']);
   });
 });

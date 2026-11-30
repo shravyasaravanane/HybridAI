@@ -154,9 +154,9 @@ export function inventedNumbers(answer: string, source: string): string[] {
 export function inventedNames(answer: string, source: string): string[] {
   const src = source.toLowerCase();
   // Hyphens join words so "First-Come First-Served" is one name (initials FCFS).
-  const names = answer.match(/\b[A-Z][a-z]+(?:[-\s]+[A-Z][a-z]+)+\b/g) ?? [];
+  const names = answer.match(/\b[A-Z][a-z]+(?:(?:-|,?\s+)[A-Z][a-z]+)+\b/g) ?? [];
   return [...new Set(names)].filter((n) => {
-    const words = n.split(/[-\s]+/);
+    const words = n.split(/[-,\s]+/);
     if (words.every((w) => src.includes(w.toLowerCase()))) return false;
     // An expansion of an acronym in the note (SJF -> Shortest Job First) is not invented.
     const initials = words.map((w) => w[0]).join('');
