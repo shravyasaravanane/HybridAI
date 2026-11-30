@@ -9,15 +9,25 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script>
+      // Preloader once per session (before first paint, so there is no flash or layout shift).
+      try { if (sessionStorage.getItem('tandem.preloaded')) document.documentElement.classList.add('preloaded'); sessionStorage.setItem('tandem.preloaded', '1'); } catch (e) { document.documentElement.classList.add('preloaded'); }
+    </script>
   </head>
   <body class="site">
+    <div class="preloader" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="96" height="96">
+        <circle cx="25" cy="32" r="11" class="pre-ring pre-a" />
+        <circle cx="39" cy="32" r="11" class="pre-ring pre-b" />
+      </svg>
+    </div>
     <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- 1. Sticky nav -->
     <header class="nav" id="top">
       <div class="nav-inner">
-        <a class="logo" href="#top" aria-label="Tandem Notes, back to top">
+        <a class="logo" href="#top" aria-label="Tandem Notes, back to top" data-easter-logo>
           <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
             <rect width="64" height="64" rx="16" fill="#fff" fill-opacity=".85" />
             <circle cx="25" cy="32" r="11" fill="none" stroke="#7c3aed" stroke-width="5" />
@@ -34,7 +44,7 @@
           <a class="nav-link" href="#benchmark">Benchmark</a>
           <a class="nav-link" href="#privacy">Privacy</a>
           <a class="nav-link" href="#offline">Offline</a>
-          <a class="btn btn-primary nav-cta" href="/app/" data-app-link>Try the app</a>
+          <a class="btn btn-primary nav-cta magnetic" href="/app/" data-app-link data-cursor="Try it">Try the app</a>
         </nav>
       </div>
     </header>
@@ -44,24 +54,25 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow">Built for #BuildHybridAI · Firebase AI Logic</p>
-          <h1 id="hero-title">Your device <span class="grad-text">thinks first.</span></h1>
+          <h1 id="hero-title" class="mega" aria-label="On-device first. Cloud when it counts.">
+            <span class="line" aria-hidden="true"><span>On-device</span></span>
+            <span class="line" aria-hidden="true"><span class="outline">first.</span></span>
+            <span class="line" aria-hidden="true"><span>Cloud when</span></span>
+            <span class="line" aria-hidden="true"><span class="grad-text">it counts.</span></span>
+          </h1>
           <p class="lead">Private AI notes that run on Gemini Nano right in your browser, and hand long documents to Gemini in the cloud only when they need to.</p>
           <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="/app/" data-app-link>Try the app</a>
-            <a class="btn btn-lg" href="#how" data-demo-link>
+            <a class="btn btn-primary btn-lg btn-wipe magnetic" href="/app/" data-app-link data-cursor="Try it">Try the app</a>
+            <a class="btn btn-lg btn-wipe magnetic" href="#how" data-demo-link data-cursor="Play">
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
               Watch demo
             </a>
           </div>
-          <p class="live-chip" data-live-chip data-state="checking" role="status">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span><strong data-live-label>Checking this device…</strong> <span class="live-sub" data-live-sub></span></span>
-          </p>
           <p class="demo-note" data-demo-note hidden>The demo video is coming soon. Meanwhile, here is how it works.</p>
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-          <div class="mock glass float">
+          <div class="mock glass float" data-parallax="0.12">
             <div class="mock-head">
               <span class="mock-title">Lecture 7: CPU scheduling</span>
               <span class="badge badge-on_device"><span class="dot dot-device"></span>On-device</span>
@@ -76,34 +87,58 @@
               <span class="latency">Gemini Nano</span>
             </div>
           </div>
-          <div class="mock mock-small glass float-late">
+          <div class="mock mock-small glass float-late" data-parallax="0.22">
             <span class="badge badge-in_cloud"><span class="dot dot-cloud"></span>Cloud</span>
             <span class="mock-redact">Call <mark>[PERSON_1]</mark> at <mark>[PHONE_1]</mark></span>
           </div>
+          <div class="mock mock-tiny glass float" data-parallax="0.32">
+            <span class="sticker sticker-mint">0 uploads</span>
+            <span class="small">Device-only note</span>
+          </div>
         </div>
+
+        <!-- Live Gemini Nano status, as a tilted sticker -->
+        <p class="live-chip live-sticker" data-live-chip data-state="checking" role="status">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span><strong data-live-label>Checking this device…</strong> <span class="live-sub" data-live-sub></span></span>
+        </p>
       </section>
 
-      <!-- 3. How it works -->
-      <section class="section" id="how" aria-labelledby="how-title">
-        <div class="section-head reveal">
-          <p class="eyebrow">How it works</p>
-          <h2 id="how-title">One note, the right engine, every time.</h2>
-          <p class="section-lead">A small, tested router picks a Firebase AI Logic inference mode for every request, then the app shows you where it actually ran.</p>
+      <div class="marquee" data-marquee role="region" aria-label="Private, offline, hybrid, free">
+        <div class="marquee-track" aria-hidden="true">
+          <span>Private</span><i>✦</i><span class="outline">Offline</span><i>✦</i><span>Hybrid</span><i>✦</i><span class="outline">Free</span><i>✦</i><span>On-device first</span><i>✦</i>
+          <span>Private</span><i>✦</i><span class="outline">Offline</span><i>✦</i><span>Hybrid</span><i>✦</i><span class="outline">Free</span><i>✦</i><span>On-device first</span><i>✦</i>
         </div>
-        <ol class="steps">
-          <li class="step glass lift reveal">
-            <span class="step-num">1</span>
+        <button class="marquee-pause" type="button" aria-pressed="false" aria-label="Pause the scrolling text">Pause</button>
+      </div>
+
+      <!-- 3. How it works: stacking cards -->
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title" class="mega-2 reveal-lines"><span class="line"><span>One note.</span></span><span class="line"><span class="outline">The right engine.</span></span></h2>
+          <p class="section-lead reveal">A small, tested router picks a Firebase AI Logic inference mode for every request, then the app shows you where it actually ran.</p>
+        </div>
+        <ol class="steps stack-cards">
+          <li class="step glass">
+            <span class="step-num">01</span>
+            <div class="step-text">
+              <h3>Your note</h3>
+              <p>Write or import a note. Mark it <strong>device-only</strong> if it should never leave this browser.</p>
+            </div>
             <svg class="step-art art-note" viewBox="0 0 200 120" aria-hidden="true">
               <rect x="20" y="10" width="160" height="100" rx="14" class="art-paper" />
               <rect x="38" y="30" width="110" height="9" rx="4.5" class="art-line l1" />
               <rect x="38" y="50" width="124" height="9" rx="4.5" class="art-line l2" />
               <rect x="38" y="70" width="86" height="9" rx="4.5" class="art-line l3" />
             </svg>
-            <h3>Your note</h3>
-            <p>Write or import a note. Mark it <strong>device-only</strong> if it should never leave this browser.</p>
           </li>
-          <li class="step glass lift reveal">
-            <span class="step-num">2</span>
+          <li class="step glass">
+            <span class="step-num">02</span>
+            <div class="step-text">
+              <h3>The router decides</h3>
+              <p>Fits Gemini Nano's budget and the model is ready? <span class="t-device">On-device.</span> Long document or no local model? <span class="t-cloud">Cloud</span>, after the Privacy Shield redacts personal data.</p>
+            </div>
             <svg class="step-art art-router" viewBox="0 0 200 120" aria-hidden="true">
               <path d="M20 60 H80" class="art-path" />
               <path d="M80 60 C110 60 115 28 150 28 H182" class="art-path art-path-device" />
@@ -116,87 +151,109 @@
                 <animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path="M20 60 H80 C110 60 115 92 150 92 H182" />
               </circle>
             </svg>
-            <h3>The router decides</h3>
-            <p>Fits Gemini Nano's budget and the model is ready? <span class="t-device">On-device.</span> Long document or no local model? <span class="t-cloud">Cloud</span>, after the Privacy Shield redacts personal data.</p>
           </li>
-          <li class="step glass lift reveal">
-            <span class="step-num">3</span>
+          <li class="step glass">
+            <span class="step-num">03</span>
+            <div class="step-text">
+              <h3>The badge shows where it ran</h3>
+              <p>Every answer carries an <span class="t-device">On-device</span> or <span class="t-cloud">Cloud</span> badge taken from the SDK's <code>inferenceSource</code>, plus latency and a privacy receipt.</p>
+            </div>
             <svg class="step-art art-badge" viewBox="0 0 200 120" aria-hidden="true">
               <g class="art-badge-a"><rect x="38" y="44" width="124" height="32" rx="16" class="art-chip-device" /><circle cx="58" cy="60" r="6" class="art-dot-device" /><rect x="72" y="55" width="72" height="10" rx="5" class="art-chip-text-device" /></g>
               <g class="art-badge-b"><rect x="38" y="44" width="124" height="32" rx="16" class="art-chip-cloud" /><circle cx="58" cy="60" r="6" class="art-dot-cloud" /><rect x="72" y="55" width="72" height="10" rx="5" class="art-chip-text-cloud" /></g>
             </svg>
-            <h3>The badge shows where it ran</h3>
-            <p>Every answer carries an <span class="t-device">On-device</span> or <span class="t-cloud">Cloud</span> badge taken from the SDK's <code>inferenceSource</code>, plus latency and a privacy line.</p>
           </li>
         </ol>
       </section>
 
-      <!-- 4. Features -->
-      <section class="section" id="features" aria-labelledby="features-title">
-        <div class="section-head reveal">
-          <p class="eyebrow">Features</p>
-          <h2 id="features-title">Study smarter, keep it private.</h2>
+      <!-- 4. Features: drag-scrollable snap strip -->
+      <section class="section section-wide" id="features" aria-labelledby="features-title">
+        <div class="section-head section-head-row">
+          <div>
+            <p class="eyebrow">Features</p>
+            <h2 id="features-title" class="mega-2 reveal-lines"><span class="line"><span>Study smarter.</span></span><span class="line"><span class="outline">Keep it private.</span></span></h2>
+          </div>
+          <div class="strip-nav">
+            <button class="strip-btn" type="button" data-strip-prev aria-label="Previous features">←</button>
+            <button class="strip-btn" type="button" data-strip-next aria-label="Next features">→</button>
+          </div>
         </div>
-        <div class="features">
-          <article class="feature glass lift reveal" data-spotlight>
-            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /></svg></div>
+        <div class="strip" data-strip tabindex="0" role="region" aria-label="Features (scroll sideways or drag)">
+          <article class="feature glass" data-tilt data-spotlight tabindex="0" data-cursor="Open">
+            <span class="sticker sticker-pop sticker-mint">On-device</span>
+            <div class="feature-icon"><svg class="icon-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /></svg><svg class="icon-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" /></svg></div>
             <h3>Summarize</h3>
             <p>A streaming 3–5 bullet TL;DR of any note, on-device when it fits.</p>
-            <span class="feature-tag"><span class="dot dot-device"></span>On-device first</span>
           </article>
-          <article class="feature glass lift reveal" data-spotlight>
-            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 4-4M4 17l2 2 4-4M13 7h7M13 17h7" /></svg></div>
+          <article class="feature glass" data-tilt data-spotlight tabindex="0" data-cursor="Open">
+            <span class="sticker sticker-pop sticker-lime">JSON</span>
+            <div class="feature-icon"><svg class="icon-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 4-4M4 17l2 2 4-4M13 7h7M13 17h7" /></svg><svg class="icon-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6v16h3M15 4h3v16h-3" /></svg></div>
             <h3>Action items</h3>
             <p>To-dos as a checklist, using the same JSON schema on Gemini Nano and in the cloud.</p>
-            <span class="feature-tag"><span class="dot dot-device"></span>Structured output</span>
           </article>
-          <article class="feature glass lift reveal" data-spotlight>
-            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></svg></div>
+          <article class="feature glass" data-tilt data-spotlight tabindex="0" data-cursor="Open">
+            <span class="sticker sticker-pop sticker-amber">Before upload</span>
+            <div class="feature-icon"><svg class="icon-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></svg><svg class="icon-b" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="6" rx="2" /></svg></div>
             <h3>Privacy Shield</h3>
             <p>Names, emails, phone numbers, addresses and IDs become placeholders on-device before anything goes to the cloud.</p>
-            <span class="feature-tag"><span class="dot dot-cloud"></span>Before every cloud call</span>
           </article>
-          <article class="feature glass lift reveal" data-spotlight>
-            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></div>
+          <article class="feature glass" data-tilt data-spotlight tabindex="0" data-cursor="Open">
+            <span class="sticker sticker-pop">Never synced</span>
+            <div class="feature-icon"><svg class="icon-a" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg><svg class="icon-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 9l6 6 6-6M4 21h16" /></svg></div>
             <h3>Device-only notes</h3>
             <p>Never synced to Firestore and never sent to the cloud, even in Cloud mode.</p>
-            <span class="feature-tag"><span class="dot dot-device"></span>Always on-device</span>
           </article>
-          <article class="feature glass lift reveal" data-spotlight>
-            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h5M16 16h5" /></svg></div>
+          <article class="feature glass" data-tilt data-spotlight tabindex="0" data-cursor="Open">
+            <span class="sticker sticker-pop sticker-lime">Race</span>
+            <div class="feature-icon"><svg class="icon-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h5M16 16h5" /></svg><svg class="icon-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l6-8 4 4 6-10" /></svg></div>
             <h3>Compare</h3>
             <p>Race Gemini Nano against the cloud model on the same prompt and see both latencies.</p>
-            <span class="feature-tag"><span class="dot dot-device"></span><span class="dot dot-cloud"></span>Both paths</span>
           </article>
-          <article class="feature glass lift reveal" data-spotlight>
-            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></div>
+          <article class="feature glass" data-tilt data-spotlight tabindex="0" data-cursor="Open">
+            <span class="sticker sticker-pop sticker-mint">Flashcards</span>
+            <div class="feature-icon"><svg class="icon-a" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2" /><path d="M7 3h11a3 3 0 0 1 3 3v9" /></svg><svg class="icon-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8V14M12 18h.01" /></svg></div>
+            <h3>Study mode</h3>
+            <p>Flip cards and a quick quiz from the open note, on the same routing policy.</p>
+          </article>
+          <article class="feature glass" data-tilt data-spotlight tabindex="0" data-cursor="Open">
+            <span class="sticker sticker-pop">Metadata only</span>
+            <div class="feature-icon"><svg class="icon-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><svg class="icon-b" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg></div>
             <h3>Insights</h3>
-            <p>Where every request ran and why, with on-device share and latency. Metadata only, never note text.</p>
-            <span class="feature-tag">Routing log</span>
+            <p>Where every request ran and why, with on-device share and latency. Never note text.</p>
           </article>
         </div>
       </section>
-      <!-- 5. Benchmark -->
+
+      <div class="marquee marquee-alt" data-marquee data-reverse role="region" aria-label="Gemini Nano, Firebase AI Logic, Privacy Shield, works offline">
+        <div class="marquee-track" aria-hidden="true">
+          <span class="outline">Gemini Nano</span><i>●</i><span>Firebase AI Logic</span><i>●</i><span class="outline">Privacy Shield</span><i>●</i><span>Works offline</span><i>●</i>
+          <span class="outline">Gemini Nano</span><i>●</i><span>Firebase AI Logic</span><i>●</i><span class="outline">Privacy Shield</span><i>●</i><span>Works offline</span><i>●</i>
+        </div>
+        <button class="marquee-pause" type="button" aria-pressed="false" aria-label="Pause the scrolling text">Pause</button>
+      </div>
+
+      <!-- 5. Benchmark: racing bars -->
       <section class="section" id="benchmark" aria-labelledby="bench-title">
-        <div class="section-head reveal">
+        <div class="section-head">
           <p class="eyebrow">Benchmark</p>
-          <h2 id="bench-title">On-device was 1.5× faster.</h2>
-          <p class="section-lead">Median time for the same Summarize request, measured on a thin-and-light laptop with integrated graphics. Lower is better.</p>
+          <h2 id="bench-title" class="mega-2 reveal-lines"><span class="line"><span>On-device was</span></span><span class="line"><span class="grad-text">1.5× faster.</span></span></h2>
+          <p class="section-lead reveal">Median time for the same Summarize request, measured on a thin-and-light laptop with integrated graphics. Lower is better: both bars race at the same speed, so the shorter time finishes first.</p>
         </div>
         <div class="bench glass reveal" data-bench>
+          <span class="sticker sticker-lime bench-winner" data-bench-winner>Winner: on-device</span>
           <div class="bench-row">
             <div class="bench-label"><span class="dot dot-device"></span>On-device · Gemini Nano</div>
             <div class="bench-track" title="On-device median 14.1 s (range 12.4 to 15.1 s, n=7)">
-              <span class="bench-bar bench-bar-device" style="--w: 64.7%"></span>
+              <span class="bench-bar bench-bar-device" style="--w: 64.7%; --race: 1.41s"></span>
             </div>
-            <div class="bench-value"><span data-count-to="14.1" data-decimals="1">14.1</span> s</div>
+            <div class="bench-value"><span data-count-to="14.1" data-decimals="1" data-duration="1410">14.1</span> s</div>
           </div>
           <div class="bench-row">
             <div class="bench-label"><span class="dot dot-cloud"></span>Cloud · gemini-3.5-flash-lite</div>
             <div class="bench-track" title="Cloud median 21.8 s (range 16.8 to 24.4 s, n=7), includes the Privacy Shield pass">
-              <span class="bench-bar bench-bar-cloud" style="--w: 100%"></span>
+              <span class="bench-bar bench-bar-cloud" style="--w: 100%; --race: 2.18s"></span>
             </div>
-            <div class="bench-value"><span data-count-to="21.8" data-decimals="1">21.8</span> s</div>
+            <div class="bench-value"><span data-count-to="21.8" data-decimals="1" data-duration="2180">21.8</span> s</div>
           </div>
           <div class="bench-row bench-yours" data-bench-yours hidden>
             <div class="bench-label">Your runs in this browser</div>
@@ -336,16 +393,17 @@
       <section class="section" id="app" aria-labelledby="cta-title">
         <div class="cta reveal">
           <div>
-            <h2 id="cta-title">Your notes are waiting.</h2>
+            <h2 id="cta-title" class="mega-2">Your notes are <span class="outline outline-light">waiting.</span></h2>
             <p>No sign-up needed. Works offline once loaded. Free and open source.</p>
           </div>
-          <a class="btn btn-lg cta-btn" href="/app/" data-app-link>Open the app</a>
+          <a class="btn btn-lg cta-btn btn-wipe magnetic" href="/app/" data-app-link data-cursor="Try it">Try the app</a>
         </div>
       </section>
     </main>
 
     <!-- 9. Footer -->
     <footer class="footer">
+      <p class="footer-mega outline" aria-hidden="true">Tandem Notes</p>
       <div class="footer-inner">
         <a class="logo" href="#top">
           <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">

@@ -6,12 +6,14 @@
 import '../styles/theme.css';
 import '../styles/interactions.css';
 import '../styles/site.css';
+import '../styles/energy.css';
 import { probeDevice } from '../ai/device';
 import type { DeviceStatus } from '../ai/router';
 import { APP_URL, DEMO_VIDEO_URL } from './config';
 import { readSummary } from '../data/savings';
 import { setupPageTransitions } from '../ui/page-transition';
 import { offlineStatus } from '../ui/offline';
+import { initFx, startRace } from './fx';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -117,7 +119,7 @@ function setupNav(): void {
 // ---------------------------------------------------------------------------
 
 export function setupReveal(root: ParentNode = document, onVisible?: (el: Element) => void): void {
-  const els = [...root.querySelectorAll('.reveal')];
+  const els = [...root.querySelectorAll('.reveal, .reveal-lines')];
   if (reducedMotion || !('IntersectionObserver' in window)) {
     els.forEach((el) => { el.classList.add('is-visible'); onVisible?.(el); });
     return;
@@ -191,7 +193,7 @@ function countUp(el: HTMLElement, to: number, decimals = 0): void {
     return;
   }
   const start = performance.now();
-  const dur = 1100;
+  const dur = Number(el.dataset.duration ?? 1100);
   const tick = (t: number) => {
     const p = Math.min(1, (t - start) / dur);
     el.textContent = format(to * (1 - (1 - p) ** 3));
@@ -204,6 +206,7 @@ function onReveal(el: Element): void {
   el.querySelectorAll<HTMLElement>('[data-count-to]').forEach((n) =>
     countUp(n, Number(n.dataset.countTo), Number(n.dataset.decimals ?? 0)),
   );
+  if (el.matches('[data-bench]')) startRace(el as HTMLElement);
 }
 
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
@@ -254,6 +257,9 @@ function init(): void {
   setupLinks();
   pauseSvgAnimations();
   void updateLiveChip();
+  // Motion effects start once the page is idle, so they never delay first paint.
+  const idle = (window as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1));
+  idle(initFx);
   // Installable PWA: one service worker (scope /) precaches the website and the app.
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('[sw] registration failed', err));
