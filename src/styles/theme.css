@@ -1,0 +1,214 @@
+/*
+ * Lavender Aurora: the single source of truth for Tandem Notes' look.
+ * Shared by the website (/) and the app (/app/). Every colour, radius, shadow,
+ * font and motion value lives here as a CSS variable.
+ *
+ * Contrast notes (WCAG AA, 4.5:1 for text):
+ *  - Mint #14B8A6 and amber #F59E0B are too light for text on white, so they
+ *    are used for dots, fills, bars and borders. Text on those labels uses the
+ *    darker --device-ink (#0F766E) and --cloud-ink (#B45309).
+ *  - Ink #241B3D and muted #6B5F8A both pass on the #F6F2FF background and on white.
+ */
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/manrope';
+
+:root {
+  color-scheme: light;
+
+  /* Base */
+  --bg: #f6f2ff;
+  --surface: rgb(255 255 255 / 0.72);
+  --surface-strong: rgb(255 255 255 / 0.88);
+  --surface-solid: #ffffff;
+  --surface-2: rgb(124 58 237 / 0.06);
+  --surface-3: rgb(124 58 237 / 0.1);
+  --border: rgb(124 58 237 / 0.16);
+  --border-strong: rgb(124 58 237 / 0.32);
+  --blur: blur(16px) saturate(150%);
+
+  /* Ink */
+  --ink: #241b3d;
+  --ink-2: #463a66;
+  --ink-3: #6b5f8a;
+
+  /* Brand */
+  --primary: #7c3aed;
+  --primary-ink: #ffffff;
+  --primary-hover: #6d28d9;
+  --secondary: #c026d3;
+  --grad: linear-gradient(135deg, var(--primary), var(--secondary));
+  --grad-soft: linear-gradient(135deg, rgb(124 58 237 / 0.12), rgb(192 38 211 / 0.12));
+
+  /* Hybrid story: mint = on-device, amber = cloud. Used everywhere. */
+  --device: #14b8a6;
+  --device-ink: #0f766e;
+  --device-soft: #e3f8f5;
+  --cloud: #f59e0b;
+  --cloud-ink: #b45309;
+  --cloud-soft: #fef3e2;
+
+  /* Status */
+  --good: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --bad-soft: #fdecec;
+  --focus: #7c3aed;
+
+  /* Shape & depth */
+  --radius: 16px;
+  --radius-s: 10px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgb(36 27 61 / 0.05), 0 10px 30px -12px rgb(76 29 149 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(36 27 61 / 0.05), 0 22px 44px -14px rgb(124 58 237 / 0.38);
+  --glow: 0 0 0 1px rgb(124 58 237 / 0.18), 0 18px 40px -12px rgb(124 58 237 / 0.45);
+
+  /* Type */
+  --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 160ms;
+  --t: 220ms;
+  --t-slow: 600ms;
+}
+
+/* Smooth cross-page transition between the website and the app (Chrome). */
+@view-transition {
+  navigation: auto;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--primary); }
+code, pre { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgb(192 38 211 / 0.22); }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Aurora background: soft blurred blobs that drift slowly ---------- */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora span {
+  position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; will-change: transform;
+  animation: drift 26s var(--ease) infinite alternate;
+}
+.aurora span:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: #c4b5fd; }
+.aurora span:nth-child(2) { width: 38vw; height: 38vw; right: -10vw; top: 8vh; background: #f0abfc; animation-duration: 32s; animation-delay: -6s; }
+.aurora span:nth-child(3) { width: 34vw; height: 34vw; left: 30vw; bottom: -16vw; background: #ddd6fe; animation-duration: 38s; animation-delay: -12s; }
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+  100% { transform: translate3d(-3vw, 5vh, 0) scale(0.96); }
+}
+
+/* ---------- Frosted glass surface ---------- */
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+}
+
+/* ---------- Logo (two overlapping rings) ---------- */
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.logo svg { flex: none; }
+.logo-word { font-family: var(--font-display); font-weight: 650; font-size: 19px; letter-spacing: -0.01em; }
+
+/* ---------- Buttons (shared) ---------- */
+.btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 38px; padding: 0 16px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong); background: var(--surface-strong); color: var(--ink);
+  font-weight: 650; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t) var(--ease),
+    background var(--t) var(--ease), color var(--t) var(--ease), border-color var(--t) var(--ease);
+}
+/* Shimmer sweep */
+.btn::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn:hover:not(:disabled)::after { transition: transform 650ms var(--ease); transform: translateX(120%); }
+/* Secondary buttons fill with the gradient on hover */
+.btn:hover:not(:disabled) { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--glow); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); box-shadow: none; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 22px -10px rgb(124 58 237 / 0.7); }
+.btn-primary:hover:not(:disabled) { box-shadow: var(--glow); filter: saturate(1.1); }
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-3); color: var(--ink); box-shadow: none; }
+.btn-lg { height: 48px; padding: 0 24px; font-size: 16px; }
+.btn-small { height: 30px; padding: 0 12px; font-size: 13px; }
+.btn.danger { color: var(--bad); }
+.btn.danger:hover:not(:disabled) { background: var(--bad); color: #fff; }
+
+/* ---------- Hybrid badges (mint = on-device, amber = cloud) ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px;
+  border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  border: 1px solid var(--border); background: var(--surface-strong); color: var(--ink-2);
+}
+.badge-on_device { background: var(--device-soft); border-color: rgb(20 184 166 / 0.45); color: var(--device-ink); }
+.badge-in_cloud { background: var(--cloud-soft); border-color: rgb(245 158 11 / 0.5); color: var(--cloud-ink); }
+.badge-blocked { background: var(--bad); color: #fff; border-color: transparent; }
+.badge-pending { color: var(--ink-3); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.dot-device { background: var(--device); box-shadow: 0 0 0 3px rgb(20 184 166 / 0.18); }
+.dot-cloud { background: var(--cloud); box-shadow: 0 0 0 3px rgb(245 158 11 / 0.2); }
+.dot-online { background: var(--good); }
+.dot-offline { background: var(--ink-3); }
+
+/* One-time pulse when an answer arrives */
+.pulse-once { animation: pulse-once 900ms var(--ease) 1; }
+@keyframes pulse-once {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(124 58 237 / 0.45); }
+  40% { transform: scale(1.08); box-shadow: 0 0 0 8px rgb(124 58 237 / 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(124 58 237 / 0); }
+}
+
+/* Skeleton shimmer */
+.skeleton { display: grid; gap: 10px; }
+.skeleton i {
+  display: block; height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-3) 25%, rgb(192 38 211 / 0.14) 50%, var(--surface-3) 75%);
+  background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
+}
+.skeleton i:nth-child(2) { width: 86%; }
+.skeleton i:nth-child(3) { width: 64%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Scroll reveal (website + app). JS adds .is-visible. */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity var(--t-slow) var(--ease), transform var(--t-slow) var(--ease); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* ---------- Reduced motion: keep colour changes, drop movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 120ms !important; scroll-behavior: auto !important;
+  }
+  .aurora span { animation: none; }
+  .btn::after { display: none; }
+  .reveal { opacity: 1; transform: none; }
+  .skeleton i { animation: none; }
+  @view-transition { navigation: none; }
+}

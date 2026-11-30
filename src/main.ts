@@ -1,3 +1,4 @@
+import './styles/theme.css';
 import './styles.css';
 import type { User } from 'firebase/auth';
 import { InferenceMode } from 'firebase/ai';
