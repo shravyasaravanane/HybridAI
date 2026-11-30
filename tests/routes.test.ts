@@ -90,3 +90,13 @@ describe('nav and footer', () => {
     expect(footer).toContain('#BuildHybridAI');
   });
 });
+
+describe('reset demo', () => {
+  it('re-creates only the demo notes that are missing, never the user\'s', async () => {
+    const { missingSamples, SAMPLE_NOTES } = await import('../src/data/samples');
+    expect(missingSamples([])).toHaveLength(SAMPLE_NOTES.length);
+    const some = [{ title: SAMPLE_NOTES[0].title! }, { title: 'My own note' }];
+    expect(missingSamples(some).map((n) => n.title)).toEqual(SAMPLE_NOTES.slice(1).map((n) => n.title));
+    expect(missingSamples(SAMPLE_NOTES.map((n) => ({ title: n.title! })))).toEqual([]);
+  });
+});

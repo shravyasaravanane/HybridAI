@@ -70,3 +70,9 @@ Try it:
 5. Open Insights to see where every request ran and why.`,
   },
 ];
+
+/** Demo notes that are missing (matched by title), for "Reset demo". Never touches the user's own notes. */
+export function missingSamples(existing: { title: string }[], samples: Partial<Note>[] = SAMPLE_NOTES): Partial<Note>[] {
+  const titles = new Set(existing.map((n) => n.title));
+  return samples.filter((s) => s.title && !titles.has(s.title));
+}

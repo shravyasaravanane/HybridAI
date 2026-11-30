@@ -17,12 +17,12 @@ import { normalizeStudy, TASKS, type ActionItem, type TagsResult, type TaskId, t
 import { NoteStore, type Note } from './data/notes';
 import { computeStats, Ledger, type LedgerEvent } from './data/ledger';
 import { signInWithGoogle, signOutUser, watchUser } from './data/auth';
-import { SAMPLE_NOTES } from './data/samples';
+import { missingSamples, SAMPLE_NOTES } from './data/samples';
 import { saveSettings, watchSettings } from './data/settings';
 import { computeSavings, describeSavings, writeSummary } from './data/savings';
 import { buildLedgerEvent } from './data/ledger-event';
 import { inputProblem } from './ui/guards';
-import { pickInitialNote } from './ui/landing';
+import { LANDING_TITLE_PREFIX, pickInitialNote } from './ui/landing';
 import { renderOfflineGuide } from './ui/offline-guide';
 import { isPaletteShortcut, type Command } from './ui/commands';
 import { openPalette } from './ui/palette';
@@ -1284,7 +1284,32 @@ function paletteCommands(): Command[] {
     { id: 'help', label: 'How it works', hint: 'Help', keywords: ['help', 'onboarding', 'about'], run: openOnboarding },
     { id: 'selftest', label: 'Run AI self-test', hint: 'Help', keywords: ['test', 'check', 'debug'], run: () => void launchSelfTest() },
     { id: 'website', label: 'Go to the website', hint: 'Help', keywords: ['home', 'landing'], run: () => { location.href = '/'; } },
+    { id: 'reset-demo', label: 'Reset demo (for a clean video take)', hint: 'Demo', keywords: ['reset', 'demo', 'video', 'record'], run: () => void resetDemo() },
   ];
+}
+
+/**
+ * Reset demo: restore missing demo notes, the welcome tooltip and default settings, then open
+ * Lecture 7. Never deletes anything (the user's notes and Insights stay).
+ */
+async function resetDemo(): Promise<void> {
+  if (!store || !state.user) return;
+  flushSave();
+  const missing = missingSamples(state.notes);
+  for (const n of missing) {
+    await store.create(n);
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  if (state.simOffline) await setSimulatedOffline(false);
+  setOverrides({});
+  setRouting('auto');
+  try { localStorage.removeItem(WELCOME_KEY); localStorage.removeItem(lastNoteKey(state.user.uid)); } catch { /* ignore */ }
+  const lecture = state.notes.find((n) => n.title.startsWith(LANDING_TITLE_PREFIX));
+  if (lecture) selectNote(lecture.id);
+  state.runs = [];
+  renderOutput();
+  maybeShowWelcome();
+  toast(missing.length ? `Demo reset: restored ${missing.length} demo note${missing.length === 1 ? '' : 's'}.` : 'Demo reset. Your notes were not changed.');
 }
 
 /** Loaded on demand so the self-test adds nothing to normal page loads. */
