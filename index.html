@@ -178,12 +178,120 @@
           </article>
         </div>
       </section>
-      <!-- SITE:MORE -->
+      <!-- 5. Benchmark -->
+      <section class="section" id="benchmark" aria-labelledby="bench-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">Benchmark</p>
+          <h2 id="bench-title">On-device was 1.5× faster.</h2>
+          <p class="section-lead">Median time for the same Summarize request, measured on a thin-and-light laptop with integrated graphics. Lower is better.</p>
+        </div>
+        <div class="bench glass reveal" data-bench>
+          <div class="bench-row">
+            <div class="bench-label"><span class="dot dot-device"></span>On-device · Gemini Nano</div>
+            <div class="bench-track" title="On-device median 14.1 s (range 12.4 to 15.1 s, n=7)">
+              <span class="bench-bar bench-bar-device" style="--w: 64.7%"></span>
+            </div>
+            <div class="bench-value"><span data-count-to="14.1" data-decimals="1">14.1</span> s</div>
+          </div>
+          <div class="bench-row">
+            <div class="bench-label"><span class="dot dot-cloud"></span>Cloud · gemini-3.5-flash-lite</div>
+            <div class="bench-track" title="Cloud median 21.8 s (range 16.8 to 24.4 s, n=7), includes the Privacy Shield pass">
+              <span class="bench-bar bench-bar-cloud" style="--w: 100%"></span>
+            </div>
+            <div class="bench-value"><span data-count-to="21.8" data-decimals="1">21.8</span> s</div>
+          </div>
+          <div class="bench-row bench-yours" data-bench-yours hidden>
+            <div class="bench-label">Your runs in this browser</div>
+            <div class="bench-yours-text" data-bench-yours-text></div>
+          </div>
+          <table class="sr-only">
+            <caption>Median latency, n=7 paired runs</caption>
+            <thead><tr><th>Path</th><th>Median</th><th>Range</th></tr></thead>
+            <tbody>
+              <tr><td>On-device (Gemini Nano)</td><td>14.1 s</td><td>12.4 to 15.1 s</td></tr>
+              <tr><td>Cloud (gemini-3.5-flash-lite, incl. Privacy Shield)</td><td>21.8 s</td><td>16.8 to 24.4 s</td></tr>
+            </tbody>
+          </table>
+          <p class="bench-note">n=7 paired runs on an HP OmniBook 7 (Intel Core Ultra 5 225H, integrated Intel Arc GPU, no dedicated GPU), Chrome 158, same note, online. The cloud figure includes the on-device Privacy Shield pass that runs before upload, so cloud time = redaction + network + model. Results vary with hardware and network.</p>
+        </div>
+      </section>
+
+      <!-- 6. Privacy -->
+      <section class="section" id="privacy" aria-labelledby="privacy-title">
+        <div class="privacy-grid">
+          <div class="section-head reveal">
+            <p class="eyebrow">Privacy</p>
+            <h2 id="privacy-title">What stays on your device, stays there.</h2>
+            <p class="section-lead">Device-only notes are never synced or uploaded. Everything else is redacted on-device before a cloud call, and every answer comes with a receipt of exactly what left.</p>
+            <ul class="checks">
+              <li>Device-only notes live in this browser, never in Firestore</li>
+              <li>Names, emails, phone numbers and IDs become placeholders before upload</li>
+              <li>Insights store metadata only: never note text</li>
+            </ul>
+          </div>
+          <div class="privacy-card glass lift reveal" data-privacy>
+            <p class="privacy-kicker" data-privacy-kicker>Example</p>
+            <p class="privacy-number"><span data-privacy-chars data-count-to="48320">48,320</span></p>
+            <p class="privacy-caption">characters kept on-device</p>
+            <div class="privacy-stats">
+              <div><strong data-privacy-avoided data-count-to="37">37</strong><span>cloud calls avoided</span></div>
+              <div><strong data-privacy-redacted data-count-to="12">12</strong><span>items redacted</span></div>
+            </div>
+            <p class="privacy-source small" data-privacy-source>Illustrative numbers. Use the app in this browser and your own totals appear here.</p>
+            <div class="redact-demo" aria-label="Privacy Shield example">
+              <p><span class="redact-tag">Your note</span>Call Priya Sharma at +1 415-555-0142</p>
+              <p><span class="redact-tag redact-tag-cloud">Sent to cloud</span>Call <mark>[PERSON_1]</mark> at <mark>[PHONE_1]</mark></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Under the hood -->
+      <section class="section" id="stack" aria-labelledby="stack-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">Under the hood</p>
+          <h2 id="stack-title">Built on Firebase, end to end.</h2>
+        </div>
+        <div class="stack">
+          <article class="stack-card glass lift reveal"><h3>Firebase AI Logic</h3><p>Hybrid inference: <code>PREFER_ON_DEVICE</code>, <code>ONLY_ON_DEVICE</code>, <code>ONLY_IN_CLOUD</code>, with the real <code>inferenceSource</code> on every answer.</p></article>
+          <article class="stack-card glass lift reveal"><h3>App Check</h3><p>reCAPTCHA Enterprise with limited-use tokens protects every Gemini call.</p></article>
+          <article class="stack-card glass lift reveal"><h3>Remote Config</h3><p>On-device budget, cloud model, prompt templates and a cloud kill-switch, without redeploying.</p></article>
+          <article class="stack-card glass lift reveal"><h3>Firestore</h3><p>Notes sync with an offline cache and owner-only rules. The routing log holds metadata only.</p></article>
+          <article class="stack-card glass lift reveal"><h3>Authentication</h3><p>Instant anonymous sign-in, upgradeable to Google so notes follow you.</p></article>
+          <article class="stack-card glass lift reveal"><h3>Hosting</h3><p>This site and the installable app, from one deployment.</p></article>
+        </div>
+      </section>
+
+      <!-- 8. The app -->
+      <section class="section" id="app" aria-labelledby="cta-title">
+        <div class="cta reveal">
+          <div>
+            <h2 id="cta-title">Your notes are waiting.</h2>
+            <p>No sign-up needed. Works offline once loaded. Free and open source.</p>
+          </div>
+          <a class="btn btn-lg cta-btn" href="/app/" data-app-link>Open the app</a>
+        </div>
+      </section>
     </main>
 
+    <!-- 9. Footer -->
     <footer class="footer">
       <div class="footer-inner">
-        <p>Built for <strong>#BuildHybridAI</strong> · Apache-2.0</p>
+        <a class="logo" href="#top">
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#fff" fill-opacity=".85" />
+            <circle cx="25" cy="32" r="11" fill="none" stroke="#7c3aed" stroke-width="5" />
+            <circle cx="39" cy="32" r="11" fill="none" stroke="#c026d3" stroke-width="5" />
+          </svg>
+          <span class="logo-word">Tandem Notes</span>
+        </a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://github.com/shravyasaravanane/HybridAI" target="_blank" rel="noopener">GitHub repo</a>
+          <a href="https://github.com/shravyasaravanane/HybridAI/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 license</a>
+          <a href="#how" data-demo-link data-footer-demo>Demo video (coming soon)</a>
+          <a href="/app/" data-app-link>Open app</a>
+        </nav>
+        <p class="footer-built">Built for <strong>#BuildHybridAI</strong> · Free to use</p>
       </div>
     </footer>
 

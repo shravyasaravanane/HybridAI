@@ -14,6 +14,7 @@ import { computeStats, Ledger, type LedgerEvent } from './data/ledger';
 import { signInWithGoogle, signOutUser, watchUser } from './data/auth';
 import { SAMPLE_NOTES } from './data/samples';
 import { saveSettings, watchSettings } from './data/settings';
+import { computeSavings, writeSummary } from './data/savings';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { h, renderMarkdown, timeAgo } from './ui/dom';
@@ -180,6 +181,8 @@ function onUser(user: User): void {
   store.start();
   ledger.start((events) => {
     state.events = events;
+    // Counts only (no note text) so the website can show what was kept on-device.
+    writeSummary(computeSavings(events));
     renderInsights();
   });
 }

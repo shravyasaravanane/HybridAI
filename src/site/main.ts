@@ -9,6 +9,7 @@ import '../styles/site.css';
 import { probeDevice } from '../ai/device';
 import type { DeviceStatus } from '../ai/router';
 import { APP_URL, DEMO_VIDEO_URL } from './config';
+import { readSummary } from '../data/savings';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -139,6 +140,7 @@ function setupLinks(): void {
       a.href = DEMO_VIDEO_URL;
       a.target = '_blank';
       a.rel = 'noopener';
+      if (a.dataset.footerDemo !== undefined) a.textContent = 'Demo video';
       return;
     }
     // No video yet: scroll to "How it works" and say so.
@@ -165,6 +167,68 @@ function setupLinks(): void {
   window.addEventListener('pageshow', () => document.body.classList.remove('is-leaving'));
 }
 
+// ---------------------------------------------------------------------------
+// Benchmark + privacy counters
+// ---------------------------------------------------------------------------
+
+const nf = new Intl.NumberFormat('en-US');
+
+/** Counts an element's number up from 0 when it scrolls into view. */
+function countUp(el: HTMLElement, to: number, decimals = 0): void {
+  const format = (n: number) => (decimals ? n.toFixed(decimals) : nf.format(Math.round(n)));
+  if (reducedMotion) {
+    el.textContent = format(to);
+    return;
+  }
+  const start = performance.now();
+  const dur = 1100;
+  const tick = (t: number) => {
+    const p = Math.min(1, (t - start) / dur);
+    el.textContent = format(to * (1 - (1 - p) ** 3));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function onReveal(el: Element): void {
+  el.querySelectorAll<HTMLElement>('[data-count-to]').forEach((n) =>
+    countUp(n, Number(n.dataset.countTo), Number(n.dataset.decimals ?? 0)),
+  );
+}
+
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+/** Fills benchmark "your runs" and the privacy card from this browser's own Insights summary. */
+function applySummary(): void {
+  const s = readSummary();
+  if (!s || s.requests === 0) return; // keep the clearly labelled example
+
+  const chars = document.querySelector<HTMLElement>('[data-privacy-chars]');
+  const kicker = document.querySelector<HTMLElement>('[data-privacy-kicker]');
+  const source = document.querySelector<HTMLElement>('[data-privacy-source]');
+  if (chars) chars.dataset.countTo = String(s.charsKeptLocal);
+  document.querySelector<HTMLElement>('[data-privacy-avoided]')!.dataset.countTo = String(s.cloudCallsAvoided);
+  document.querySelector<HTMLElement>('[data-privacy-redacted]')!.dataset.countTo = String(s.redactions);
+  if (kicker) {
+    kicker.textContent = 'Your data · this browser';
+    kicker.classList.add('is-yours');
+  }
+  if (source) {
+    source.textContent = `From your own Insights: ${nf.format(s.requests)} AI request${s.requests === 1 ? '' : 's'}, metadata only. Updated ${new Date(s.updatedAt).toLocaleDateString()}.`;
+  }
+
+  const yours = document.querySelector<HTMLElement>('[data-bench-yours]');
+  const text = document.querySelector<HTMLElement>('[data-bench-yours-text]');
+  if (yours && text && (s.medianDeviceMs !== null || s.medianCloudMs !== null)) {
+    const parts = [
+      s.medianDeviceMs !== null && `on-device median ${secs(s.medianDeviceMs)} (${s.onDevice} run${s.onDevice === 1 ? '' : 's'})`,
+      s.medianCloudMs !== null && `cloud median ${secs(s.medianCloudMs)} (${s.inCloud} run${s.inCloud === 1 ? '' : 's'})`,
+    ].filter(Boolean);
+    text.textContent = parts.join(' · ');
+    yours.hidden = false;
+  }
+}
+
 function pauseSvgAnimations(): void {
   if (!reducedMotion) return;
   document.querySelectorAll<SVGSVGElement>('svg.step-art').forEach((svg) => svg.pauseAnimations?.());
@@ -174,7 +238,8 @@ function pauseSvgAnimations(): void {
 
 function init(): void {
   setupNav();
-  setupReveal();
+  applySummary();
+  setupReveal(document, onReveal);
   setupSpotlight();
   setupLinks();
   pauseSvgAnimations();
