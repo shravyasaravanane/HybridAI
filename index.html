@@ -3,15 +3,190 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tandem Notes</title>
-    <meta name="description" content="A private-first AI notebook. Gemini Nano on-device with Firebase AI Logic hybrid inference, cloud fallback and an on-device Privacy Shield." />
+    <title>Tandem Notes · Private AI notes, on-device first</title>
+    <meta name="description" content="Tandem Notes runs AI on Gemini Nano in your browser and falls back to Gemini in the cloud only when it should, through Firebase AI Logic hybrid inference. Free and open source." />
     <meta name="theme-color" content="#7C3AED" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
   </head>
-  <body>
+  <body class="site">
     <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div id="app" aria-live="polite"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- 1. Sticky nav -->
+    <header class="nav" id="top">
+      <div class="nav-inner">
+        <a class="logo" href="#top" aria-label="Tandem Notes, back to top">
+          <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#fff" fill-opacity=".85" />
+            <circle cx="25" cy="32" r="11" fill="none" stroke="#7c3aed" stroke-width="5" />
+            <circle cx="39" cy="32" r="11" fill="none" stroke="#c026d3" stroke-width="5" />
+          </svg>
+          <span class="logo-word">Tandem Notes</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-menu" id="nav-menu" aria-label="Primary">
+          <a class="nav-link" href="#how">How it works</a>
+          <a class="nav-link" href="#features">Features</a>
+          <a class="nav-link" href="#benchmark">Benchmark</a>
+          <a class="nav-link" href="#privacy">Privacy</a>
+          <a class="btn btn-primary nav-cta" href="/app/" data-app-link>Open app</a>
+          <a class="nav-gh" href="https://github.com/shravyasaravanane/HybridAI" target="_blank" rel="noopener" aria-label="Tandem Notes on GitHub (opens in a new tab)">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            <span class="nav-gh-text">GitHub</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 2. Hero -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Built for #BuildHybridAI · Firebase AI Logic</p>
+          <h1 id="hero-title">Your device <span class="grad-text">thinks first.</span></h1>
+          <p class="lead">Private AI notes that run on Gemini Nano right in your browser, and hand long documents to Gemini in the cloud only when they need to.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="/app/" data-app-link>Try the app</a>
+            <a class="btn btn-lg" href="#how" data-demo-link>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              Watch demo
+            </a>
+          </div>
+          <p class="live-chip" data-live-chip data-state="checking" role="status">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span><strong data-live-label>Checking this device…</strong> <span class="live-sub" data-live-sub></span></span>
+          </p>
+          <p class="demo-note" data-demo-note hidden>The demo video is coming soon. Meanwhile, here is how it works.</p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="mock glass float">
+            <div class="mock-head">
+              <span class="mock-title">Lecture 7: CPU scheduling</span>
+              <span class="badge badge-on_device"><span class="dot dot-device"></span>On-device</span>
+            </div>
+            <ul class="mock-lines">
+              <li>Round Robin trades fairness for context-switch overhead.</li>
+              <li>SJF minimises waiting time but needs burst estimates.</li>
+              <li>Aging fixes starvation in priority scheduling.</li>
+            </ul>
+            <div class="mock-foot">
+              <span class="mock-privacy">Nothing left this device</span>
+              <span class="latency">Gemini Nano</span>
+            </div>
+          </div>
+          <div class="mock mock-small glass float-late">
+            <span class="badge badge-in_cloud"><span class="dot dot-cloud"></span>Cloud</span>
+            <span class="mock-redact">Call <mark>[PERSON_1]</mark> at <mark>[PHONE_1]</mark></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. How it works -->
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">One note, the right engine, every time.</h2>
+          <p class="section-lead">A small, tested router picks a Firebase AI Logic inference mode for every request, then the app shows you where it actually ran.</p>
+        </div>
+        <ol class="steps">
+          <li class="step glass lift reveal">
+            <span class="step-num">1</span>
+            <svg class="step-art art-note" viewBox="0 0 200 120" aria-hidden="true">
+              <rect x="20" y="10" width="160" height="100" rx="14" class="art-paper" />
+              <rect x="38" y="30" width="110" height="9" rx="4.5" class="art-line l1" />
+              <rect x="38" y="50" width="124" height="9" rx="4.5" class="art-line l2" />
+              <rect x="38" y="70" width="86" height="9" rx="4.5" class="art-line l3" />
+            </svg>
+            <h3>Your note</h3>
+            <p>Write or import a note. Mark it <strong>device-only</strong> if it should never leave this browser.</p>
+          </li>
+          <li class="step glass lift reveal">
+            <span class="step-num">2</span>
+            <svg class="step-art art-router" viewBox="0 0 200 120" aria-hidden="true">
+              <path d="M20 60 H80" class="art-path" />
+              <path d="M80 60 C110 60 115 28 150 28 H182" class="art-path art-path-device" />
+              <path d="M80 60 C110 60 115 92 150 92 H182" class="art-path art-path-cloud" />
+              <circle cx="80" cy="60" r="11" class="art-node" />
+              <circle r="6" class="art-packet">
+                <animateMotion dur="3.2s" repeatCount="indefinite" path="M20 60 H80 C110 60 115 28 150 28 H182" />
+              </circle>
+              <circle r="6" class="art-packet art-packet-cloud">
+                <animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path="M20 60 H80 C110 60 115 92 150 92 H182" />
+              </circle>
+            </svg>
+            <h3>The router decides</h3>
+            <p>Fits Gemini Nano's budget and the model is ready? <span class="t-device">On-device.</span> Long document or no local model? <span class="t-cloud">Cloud</span>, after the Privacy Shield redacts personal data.</p>
+          </li>
+          <li class="step glass lift reveal">
+            <span class="step-num">3</span>
+            <svg class="step-art art-badge" viewBox="0 0 200 120" aria-hidden="true">
+              <g class="art-badge-a"><rect x="38" y="44" width="124" height="32" rx="16" class="art-chip-device" /><circle cx="58" cy="60" r="6" class="art-dot-device" /><rect x="72" y="55" width="72" height="10" rx="5" class="art-chip-text-device" /></g>
+              <g class="art-badge-b"><rect x="38" y="44" width="124" height="32" rx="16" class="art-chip-cloud" /><circle cx="58" cy="60" r="6" class="art-dot-cloud" /><rect x="72" y="55" width="72" height="10" rx="5" class="art-chip-text-cloud" /></g>
+            </svg>
+            <h3>The badge shows where it ran</h3>
+            <p>Every answer carries an <span class="t-device">On-device</span> or <span class="t-cloud">Cloud</span> badge taken from the SDK's <code>inferenceSource</code>, plus latency and a privacy line.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 4. Features -->
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">Features</p>
+          <h2 id="features-title">Study smarter, keep it private.</h2>
+        </div>
+        <div class="features">
+          <article class="feature glass lift reveal" data-spotlight>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /></svg></div>
+            <h3>Summarize</h3>
+            <p>A streaming 3–5 bullet TL;DR of any note, on-device when it fits.</p>
+            <span class="feature-tag"><span class="dot dot-device"></span>On-device first</span>
+          </article>
+          <article class="feature glass lift reveal" data-spotlight>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 4-4M4 17l2 2 4-4M13 7h7M13 17h7" /></svg></div>
+            <h3>Action items</h3>
+            <p>To-dos as a checklist, using the same JSON schema on Gemini Nano and in the cloud.</p>
+            <span class="feature-tag"><span class="dot dot-device"></span>Structured output</span>
+          </article>
+          <article class="feature glass lift reveal" data-spotlight>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></svg></div>
+            <h3>Privacy Shield</h3>
+            <p>Names, emails, phone numbers and IDs become placeholders on-device before anything goes to the cloud.</p>
+            <span class="feature-tag"><span class="dot dot-cloud"></span>Before every cloud call</span>
+          </article>
+          <article class="feature glass lift reveal" data-spotlight>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></div>
+            <h3>Device-only notes</h3>
+            <p>Never synced to Firestore and never sent to the cloud, even in Cloud mode.</p>
+            <span class="feature-tag"><span class="dot dot-device"></span>Always on-device</span>
+          </article>
+          <article class="feature glass lift reveal" data-spotlight>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h5M16 16h5" /></svg></div>
+            <h3>Compare</h3>
+            <p>Race Gemini Nano against the cloud model on the same prompt and see both latencies.</p>
+            <span class="feature-tag"><span class="dot dot-device"></span><span class="dot dot-cloud"></span>Both paths</span>
+          </article>
+          <article class="feature glass lift reveal" data-spotlight>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></div>
+            <h3>Insights</h3>
+            <p>Where every request ran and why, with on-device share and latency. Metadata only, never note text.</p>
+            <span class="feature-tag">Routing log</span>
+          </article>
+        </div>
+      </section>
+      <!-- SITE:MORE -->
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>Built for <strong>#BuildHybridAI</strong> · Apache-2.0</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/site/main.ts"></script>
   </body>
 </html>
