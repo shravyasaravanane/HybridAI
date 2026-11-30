@@ -185,7 +185,15 @@ VITE_APPCHECK_DEBUG_TOKEN=
 npm test
 ```
 
-71 tests across 9 files: routing policy, fallback chain and retries, engine fallback with fake models, Privacy Shield, privacy receipt, savings counter, routing playground overrides, Study mode validation and routing, prompts, and the cloud-only style rule.
+110 tests across 11 files: routing policy, fallback chain and rate-limit retries, engine fallback with stand-in models, Privacy Shield (including the street-address rule), privacy receipt, savings counter, routing playground overrides, Study mode validation and routing, prompts and output cleanup, the cloud-only style rule, and the AI self-test itself (run end to end on stand-in models, plus negative tests proving its checks catch leaks, LaTeX, loops and timeouts).
+
+### AI self-test (real models, in your browser)
+
+Open **`/app/?selftest`** (or **Routing playground → Run AI self-test**) in Chrome. It runs 45 fixed cases on throwaway in-memory notes, one at a time with a 60 s limit each:
+
+- **Inputs:** normal notes, a note full of personal data, a device-only note, edge cases (empty, one word, exactly at / one over / 3× the on-device budget, Tamil, Hindi, French, emoji, "$4,000", code, a prompt-injection line) and injected failures (Gemini Nano missing, Nano crashing mid-request, offline, App Check rejection, network failure).
+- **Checks:** the path used (on-device / cloud / blocked) per routing mode; output format per task; no LaTeX, loops, prompt leaks or invented numbers and names; answer language; that personal data never appears in the real cloud request or in Insights; that the badge and privacy receipt tell the truth; friendly error messages; latency.
+- **Results:** PASS / WARN (heuristic, read it) / FAIL / SKIP (needs Gemini Nano or the cloud). Click a row for its checks and output; **Copy report** or **Download report (JSON)**. Nothing is written to Firestore, notes or Insights.
 
 ## Deploy
 
