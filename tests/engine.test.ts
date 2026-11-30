@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { InferenceMode, type HybridParams } from 'firebase/ai';
-import { HybridEngine, friendlyError, type ModelLike } from '../src/ai/engine';
+import { CLOUD_STYLE_RULE, HybridEngine, friendlyError, type ModelLike } from '../src/ai/engine';
 import { AllAttemptsFailed } from '../src/ai/fallback';
 import { ENTITY_SCHEMA } from '../src/ai/privacy';
 import { route } from '../src/ai/router';
@@ -159,5 +159,23 @@ describe('HybridEngine fallback', () => {
     }, calls));
     await engine.run({ task: 'summarize', args: NOTE, decision: route(base), context: ctx });
     expect(calls[0].prompt.startsWith('ONE LINE ONLY.')).toBe(true);
+  });
+});
+
+describe('cloud-only plain-text rule', () => {
+  it('is sent as a cloud systemInstruction and never added to prompts', async () => {
+    const params: HybridParams[] = [];
+    const calls: Calls[] = [];
+    const factory = fakeFactory({ [InferenceMode.ONLY_ON_DEVICE]: [() => 'ok'], [InferenceMode.ONLY_IN_CLOUD]: [() => 'ok'] }, calls);
+    const engine = new HybridEngine(null, () => config, (p) => { params.push(p); return factory(p); });
+    await engine.run({ task: 'summarize', args: NOTE, decision: route(base), context: ctx });
+    await engine.run({ task: 'summarize', args: NOTE, decision: route({ ...base, routing: 'cloud' }), context: ctx });
+
+    for (const p of params) {
+      expect(p.inCloudParams?.systemInstruction).toBe(CLOUD_STYLE_RULE);
+      expect(JSON.stringify(p.onDeviceParams ?? {})).not.toContain('LaTeX');
+    }
+    // Prompts themselves (what Gemini Nano receives) are unchanged.
+    expect(calls.every((c) => !c.prompt.includes('LaTeX'))).toBe(true);
   });
 });

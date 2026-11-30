@@ -78,6 +78,10 @@ export interface RunOptions {
 
 const SEP = '\n␞␞␞\n';
 
+/** Cloud answers sometimes used LaTeX such as $q$; plain text renders cleanly in the app. */
+export const CLOUD_STYLE_RULE =
+  'Use plain text only. No LaTeX, and no dollar signs around math or variables (write currency amounts such as $4,000 normally).';
+
 export class HybridEngine {
   private models = new Map<string, ModelLike>();
   private readonly factory: ModelFactory;
@@ -101,6 +105,9 @@ export class HybridEngine {
         onDeviceParams: schema ? { promptOptions: { responseConstraint: schema } } : undefined,
         inCloudParams: {
           model: cloudModel,
+          // Cloud-only style rule. The Chrome adapter never forwards systemInstruction
+          // to Gemini Nano, so on-device prompts and behaviour are unchanged.
+          systemInstruction: CLOUD_STYLE_RULE,
           generationConfig: schema
             ? { responseMimeType: 'application/json', responseJsonSchema: schema as Record<string, unknown>, temperature: 0.2 }
             : { temperature: 0.4 },
