@@ -18,7 +18,7 @@ import {
 } from 'firebase/ai';
 import type { AppConfig } from '../firebase';
 import type { RouteDecision } from './router';
-import { AllAttemptsFailed, attemptChain, withRetry, type Attempt, type ChainContext } from './fallback';
+import { AllAttemptsFailed, attemptChain, isRateLimit, withRetry, type Attempt, type ChainContext } from './fallback';
 import {
   applyRedactions,
   chunkText,
@@ -207,10 +207,11 @@ export class HybridEngine {
         const call = () => this.generate(task, attempt, prompt, map, onText);
         const out = attempt.retry
           ? await withRetry(call, {
-              onRetry: (n) => {
+              onRetry: (n, err, delayMs) => {
                 log.retries = n;
                 onText?.('', undefined);
-                onStage?.(`${attempt.label}: temporary error, retrying (${n}/2)…`);
+                const why = isRateLimit(err) ? 'busy (rate limit)' : 'temporary error';
+                onStage?.(`${attempt.label}: ${why}, retrying in ${Math.ceil(delayMs / 1000)} s (${n}/2)…`);
               },
             })
           : await call();

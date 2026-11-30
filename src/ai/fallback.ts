@@ -99,14 +99,46 @@ export function isTransient(err: unknown): boolean {
   return /\b(408|429|500|502|503|504)\b|RESOURCE_EXHAUSTED|UNAVAILABLE|DEADLINE_EXCEEDED|fetch-error|Failed to fetch|NetworkError|network|timed? ?out/i.test(text);
 }
 
+/** Rate limits (429 / RESOURCE_EXHAUSTED / quota) need longer waits than other transient errors. */
+export function isRateLimit(err: unknown): boolean {
+  const e = err as { message?: string; code?: string; status?: number; customErrorData?: { status?: number } };
+  if ((e?.status ?? e?.customErrorData?.status) === 429) return true;
+  return /\b429\b|RESOURCE_EXHAUSTED|quota/i.test(`${e?.code ?? ''} ${e?.message ?? String(err)}`);
+}
+
+export const RATE_LIMIT_BASE_MS = 3000;
+export const MAX_RETRY_WAIT_MS = 20_000;
+
+/**
+ * Server-suggested wait, if the error carries one: Gemini errors say
+ * "Please retry in 12.3s" or include "retryDelay": "12s". Capped at 20 s.
+ */
+export function retryHintMs(err: unknown): number | null {
+  const text = (err as { message?: string })?.message ?? String(err);
+  const m = text.match(/retry in ([\d.]+)\s*s/i) ?? text.match(/"?retryDelay"?\s*:\s*"?([\d.]+)s/i);
+  if (!m) return null;
+  const ms = Math.ceil(Number(m[1]) * 1000);
+  return Number.isFinite(ms) && ms > 0 ? Math.min(ms, MAX_RETRY_WAIT_MS) : null;
+}
+
+/** How long to wait before retry number `i` (0-based) for this error. */
+export function retryDelayMs(err: unknown, i: number, baseMs: number): number {
+  if (isRateLimit(err)) return retryHintMs(err) ?? Math.min(RATE_LIMIT_BASE_MS * 3 ** i, MAX_RETRY_WAIT_MS);
+  return baseMs * 3 ** i;
+}
+
 export interface RetryOptions {
   retries?: number;
   baseMs?: number;
-  onRetry?: (attempt: number, err: unknown) => void;
+  onRetry?: (attempt: number, err: unknown, delayMs: number) => void;
   sleep?: (ms: number) => Promise<void>;
 }
 
-/** Exponential backoff (base, 3x base, …) for transient errors only. */
+/**
+ * Exponential backoff for transient errors only: base, 3x base for network
+ * and 5xx errors; for rate limits, the server's suggested wait or 3 s then 9 s
+ * (the original 0.6 s / 1.8 s was too short for Gemini's 429s, found by the self-test).
+ */
 export async function withRetry<T>(fn: () => Promise<T>, opts: RetryOptions = {}): Promise<T> {
   const { retries = 2, baseMs = 600, onRetry, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = opts;
   for (let i = 0; ; i++) {
@@ -114,8 +146,9 @@ export async function withRetry<T>(fn: () => Promise<T>, opts: RetryOptions = {}
       return await fn();
     } catch (err) {
       if (i >= retries || !isTransient(err)) throw err;
-      onRetry?.(i + 1, err);
-      await sleep(baseMs * 3 ** i);
+      const delay = retryDelayMs(err, i, baseMs);
+      onRetry?.(i + 1, err, delay);
+      await sleep(delay);
     }
   }
 }
