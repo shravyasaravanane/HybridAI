@@ -8,6 +8,10 @@ import { route, fmt, type DeviceStatus, type Routing, type RouteDecision } from 
 import { describeDevice, downloadDeviceModel, probeDevice } from './ai/device';
 import { CLOUD_STYLE_RULE, friendlyError, HybridEngine, type RunResult, type Source } from './ai/engine';
 import { renderReceipt } from './ui/receipt';
+import {
+  applyOverrides, BUDGET_MAX, BUDGET_MIN, BUDGET_STEP, hasOverrides, loadOverrides, normalizeAgainst, saveOverrides,
+  type Overrides,
+} from './ai/playground';
 import { attemptChain, type Attempt, type ChainContext } from './ai/fallback';
 import { TASKS, type ActionItem, type TagsResult, type TaskId, type Tone } from './ai/tasks';
 import { NoteStore, type Note } from './data/notes';
@@ -57,6 +61,9 @@ interface State {
   question: string;
   selection: { start: number; end: number } | null;
   pane: 'list' | 'editor' | 'ai';
+  /** Routing playground: local-only overrides of two Remote Config values. */
+  overrides: Overrides;
+  playgroundOpen: boolean;
 }
 
 const ROUTING_KEY = 'tandem.routing';
@@ -89,7 +96,14 @@ const state: State = {
   question: '',
   selection: null,
   pane: 'editor',
+  overrides: loadOverrides(),
+  playgroundOpen: false,
 };
+
+/** Effective config = Remote Config + this browser's playground overrides (Remote Config is never written). */
+function cfg(): AppConfig {
+  return applyOverrides(state.config, state.overrides);
+}
 
 const ONBOARDED_KEY = 'tandem.onboarded';
 let settingsUnsub: (() => void) | undefined;
@@ -115,7 +129,7 @@ function start(): void {
 
 async function boot(): Promise<void> {
   fb = initFirebase();
-  engine = new HybridEngine(fb.ai, () => state.config);
+  engine = new HybridEngine(fb.ai, cfg);
   buildShell();
 
   window.addEventListener('online', () => syncOnline());
@@ -125,6 +139,8 @@ async function boot(): Promise<void> {
   // Remote Config (non-blocking: defaults are already in place)
   loadAppConfig(fb.remoteConfig).then((cfg) => {
     state.config = cfg;
+    state.overrides = normalizeAgainst(cfg, state.overrides);
+    renderPlayground();
     if (!readPref(ROUTING_KEY)) state.routing = cfg.defaultRouting;
     renderHeader();
     renderBanner();
@@ -250,7 +266,7 @@ function openOnboarding(): void {
   el.onboarding.replaceChildren(renderOnboarding({
     device: state.device,
     cloudModel: state.config.cloudModel,
-    maxChars: state.config.onDeviceMaxChars,
+    maxChars: cfg().onDeviceMaxChars,
     onDownload: () => { close(); void onDownload(); },
     onTryOffline: () => { close(); void setSimulatedOffline(true); },
     onClose: close,
@@ -271,6 +287,7 @@ const el = {} as {
   editor: HTMLElement;
   meta: HTMLElement;
   route: HTMLElement;
+  playground: HTMLElement;
   savings: HTMLElement;
   actions: HTMLElement;
   output: HTMLElement;
@@ -291,6 +308,7 @@ function buildShell(): void {
   el.editor = h('div', { class: 'editor-inner' });
   el.meta = h('footer', { class: 'editor-meta' });
   el.route = h('div', { class: 'route-card' });
+  el.playground = h('div', {});
   el.savings = h('div', { class: 'savings', role: 'status', 'aria-live': 'polite' });
   el.actions = h('div', { class: 'actions' });
   el.output = h('div', { class: 'output' });
@@ -323,6 +341,7 @@ function buildShell(): void {
     'section',
     { class: 'pane pane-ai', 'aria-label': 'AI assistant' },
     el.route,
+    el.playground,
     el.actions,
     el.savings,
     el.output,
@@ -334,6 +353,7 @@ function buildShell(): void {
   renderHeader();
   renderBanner();
   renderActions();
+  renderPlayground();
   renderSavings();
   renderOutput();
   renderTabs();
@@ -660,7 +680,7 @@ function renderMeta(): void {
   const note = current();
   if (!note) return el.meta.replaceChildren();
   const { body, scope } = workingText();
-  const max = state.config.onDeviceMaxChars;
+  const max = cfg().onDeviceMaxChars;
   const pct = Math.min(100, (body.length / max) * 100);
   const fits = body.length <= max;
   const saveText = saveTimer !== undefined ? 'Saving…' : note.private ? 'Saved on this device only' : !state.online ? 'Saved offline · will sync' : note.pending ? 'Syncing…' : 'Saved · synced';
@@ -684,9 +704,9 @@ function decide(chars: number, note: Note | undefined): RouteDecision {
     online: state.online,
     device: state.device,
     chars,
-    maxOnDeviceChars: state.config.onDeviceMaxChars,
+    maxOnDeviceChars: cfg().onDeviceMaxChars,
     privateNote: Boolean(note?.private),
-    privacyShieldEnabled: state.config.privacyShieldEnabled,
+    privacyShieldEnabled: cfg().privacyShieldEnabled,
     cloudEnabled: state.config.cloudEnabled,
   });
 }
@@ -696,8 +716,8 @@ function chainContext(chars: number): ChainContext {
     deviceReady: state.device === 'available',
     online: state.online,
     cloudEnabled: state.config.cloudEnabled,
-    fitsOnDevice: chars <= state.config.onDeviceMaxChars,
-    privacyShieldEnabled: state.config.privacyShieldEnabled,
+    fitsOnDevice: chars <= cfg().onDeviceMaxChars,
+    privacyShieldEnabled: cfg().privacyShieldEnabled,
   };
 }
 
@@ -725,8 +745,8 @@ function renderRoute(): void {
     !d.blocked && h('p', { class: 'route-shield' }, shieldIcon(),
       !mayReachCloud
         ? 'Privacy: this request cannot leave the device.'
-        : !state.config.privacyShieldEnabled
-          ? 'Privacy Shield is disabled by Remote Config.'
+        : !cfg().privacyShieldEnabled
+          ? (state.overrides.privacyShieldEnabled === false ? 'Privacy Shield is off (your local playground override).' : 'Privacy Shield is disabled by Remote Config.')
           : state.device === 'available'
             ? 'Privacy: before any cloud attempt, Gemini Nano and pattern rules redact personal data.'
             : 'Privacy: before any cloud attempt, pattern rules redact emails, phones, cards & IDs.'),
@@ -804,10 +824,10 @@ async function runCompare(): Promise<void> {
   if (!state.online) return toast('You are offline: the cloud side of the comparison is unavailable.');
   if (!state.config.cloudEnabled) return toast('Cloud AI is paused by the admin (Remote Config), so there is nothing to compare.');
   if (state.device !== 'available') return toast('Compare needs Gemini Nano on this device. Click "Get Gemini Nano" first.');
-  if (body.length > state.config.onDeviceMaxChars) return toast('This text is too long for Gemini Nano. Select a shorter passage to compare.');
+  if (body.length > cfg().onDeviceMaxChars) return toast('This text is too long for Gemini Nano. Select a shorter passage to compare.');
 
   const local: RouteDecision = { mode: InferenceMode.ONLY_ON_DEVICE, expected: 'on_device', reason: 'Compare: forced on-device', shield: false };
-  const cloud: RouteDecision = { mode: InferenceMode.ONLY_IN_CLOUD, expected: 'in_cloud', reason: 'Compare: forced cloud', shield: state.config.privacyShieldEnabled };
+  const cloud: RouteDecision = { mode: InferenceMode.ONLY_IN_CLOUD, expected: 'in_cloud', reason: 'Compare: forced cloud', shield: cfg().privacyShieldEnabled };
   state.compare = true;
   state.runs = [
     { label: 'On-device · Gemini Nano', stage: 'Starting…', text: '', expected: 'on_device' },
@@ -822,7 +842,7 @@ async function runCompare(): Promise<void> {
   const args = { title: note.title, body };
   // Compare runs exactly one attempt per side (no fallback), so each card shows a pure result.
   const localOnly: Attempt[] = [{ mode: InferenceMode.ONLY_ON_DEVICE, expected: 'on_device', shield: false, retry: false, label: 'Gemini Nano' }];
-  const cloudOnly: Attempt[] = [{ mode: InferenceMode.ONLY_IN_CLOUD, expected: 'in_cloud', shield: state.config.privacyShieldEnabled, retry: true, label: 'Cloud' }];
+  const cloudOnly: Attempt[] = [{ mode: InferenceMode.ONLY_IN_CLOUD, expected: 'in_cloud', shield: cfg().privacyShieldEnabled, retry: true, label: 'Cloud' }];
   await Promise.all([execute(0, 'summarize', local, args, localOnly), execute(1, 'summarize', cloud, args, cloudOnly)]);
   state.busy = false;
   renderActions();
@@ -937,7 +957,7 @@ function renderRun(v: RunView): HTMLElement {
   } else if (r?.redaction) {
     parts.push(h('div', { class: 'shield-chip' }, shieldIcon(), 'Privacy Shield found no personal data to redact.'));
   } else if (r?.source === 'in_cloud') {
-    parts.push(h('div', { class: 'shield-chip' }, shieldIcon(), 'Sent to the cloud without redaction (Privacy Shield disabled by Remote Config).'));
+    parts.push(h('div', { class: 'shield-chip' }, shieldIcon(), `Sent to the cloud without redaction (Privacy Shield off: ${state.overrides.privacyShieldEnabled === false ? 'local playground override' : 'Remote Config'}).`));
   }
   parts.push(body);
   if (r && !v.error) parts.push(renderRunFooter(v, r));
@@ -1017,6 +1037,57 @@ function applyToNote(fn: (body: string) => string, msg: string): void {
 // Insights drawer
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Routing playground
+// ---------------------------------------------------------------------------
+
+function setOverrides(next: Overrides): void {
+  state.overrides = normalizeAgainst(state.config, next);
+  saveOverrides(state.overrides);
+  renderPlayground();
+  renderMeta();
+  renderRoute();
+}
+
+function renderPlayground(): void {
+  if (!el.playground) return;
+  // Read "open" from the live element: the toggle event fires asynchronously,
+  // so a re-render right after a click would otherwise collapse the panel.
+  const existing = el.playground.querySelector<HTMLDetailsElement>('details.playground');
+  if (existing) state.playgroundOpen = existing.open;
+  const rc = state.config;
+  const eff = cfg();
+  const active = hasOverrides(state.overrides);
+  const budgetOut = h('output', { class: 'pg-value', for: 'pg-budget' }, `${fmt(eff.onDeviceMaxChars)} chars`);
+  const slider = h('input', {
+    id: 'pg-budget', type: 'range', min: BUDGET_MIN, max: BUDGET_MAX, step: BUDGET_STEP, value: eff.onDeviceMaxChars,
+    'aria-describedby': 'pg-budget-help',
+    oninput: (e: Event) => { budgetOut.textContent = `${fmt(Number((e.target as HTMLInputElement).value))} chars`; },
+    onchange: (e: Event) => setOverrides({ ...state.overrides, onDeviceMaxChars: Number((e.target as HTMLInputElement).value) }),
+  });
+  const shield = h('input', {
+    id: 'pg-shield', type: 'checkbox', role: 'switch', checked: eff.privacyShieldEnabled,
+    onchange: (e: Event) => setOverrides({ ...state.overrides, privacyShieldEnabled: (e.target as HTMLInputElement).checked }),
+  });
+  const details = h('details', { class: 'playground', open: state.playgroundOpen },
+    h('summary', {}, h('span', {}, 'Routing playground'), active && h('span', { class: 'pg-badge' }, 'Local override')),
+    h('div', { class: 'pg-body' },
+      h('div', { class: 'pg-field' },
+        h('div', { class: 'pg-label' }, h('label', { for: 'pg-budget' }, 'On-device character budget'), budgetOut),
+        slider,
+        h('p', { id: 'pg-budget-help', class: 'small muted' }, `Notes longer than this go to the cloud in Auto mode. Remote Config: ${fmt(rc.onDeviceMaxChars)}.`)),
+      h('div', { class: 'pg-field pg-switch' },
+        h('label', { for: 'pg-shield' }, shield, h('span', { class: 'pg-track', 'aria-hidden': 'true' }), 'Privacy Shield before cloud calls'),
+        h('p', { class: 'small muted' }, `Remote Config: ${rc.privacyShieldEnabled ? 'on' : 'off'}.`)),
+      !eff.privacyShieldEnabled && h('p', { class: 'pg-warn', role: 'alert' }, 'Shield off: cloud requests will include names, emails and numbers unredacted. Device-only notes are unaffected and still never leave this device.'),
+      h('div', { class: 'pg-foot' },
+        h('span', { class: 'small muted' }, 'Saved in this browser only. Remote Config is never changed.'),
+        h('button', { class: 'btn btn-small', disabled: !active, onclick: () => setOverrides({}) }, 'Reset to Remote Config'))),
+  );
+  details.addEventListener('toggle', () => { if (details.isConnected) state.playgroundOpen = details.open; });
+  el.playground.replaceChildren(details);
+}
+
 /** Savings counter: cloud calls avoided + characters kept on-device (Insights metadata only). */
 function savingsView(): HTMLElement {
   const d = describeSavings(computeSavings(state.events));
@@ -1081,7 +1152,7 @@ function renderInsights(): void {
           h('tbody', {}, ...rows)))
       : h('p', { class: 'muted small' }, 'No requests yet.'),
     h('div', { class: 'drawer-foot' },
-      h('p', { class: 'small muted' }, `Cloud model: ${state.config.cloudModel} · On-device budget: ${fmt(state.config.onDeviceMaxChars)} chars · Privacy Shield: ${state.config.privacyShieldEnabled ? 'on' : 'off'} (Remote Config)`),
+      h('p', { class: 'small muted' }, `Cloud model: ${state.config.cloudModel} · On-device budget: ${fmt(cfg().onDeviceMaxChars)} chars · Privacy Shield: ${cfg().privacyShieldEnabled ? 'on' : 'off'} (${hasOverrides(state.overrides) ? 'local playground override' : 'Remote Config'})`),
       state.events.length > 0 && h('button', {
         class: 'btn btn-small btn-ghost danger',
         onclick: async () => { if (confirm('Clear your routing history?')) { await ledger?.clear(); toast('History cleared.'); } },
