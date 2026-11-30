@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPrompt, parseJson, parseTemplates, TASKS } from '../src/ai/tasks';
+import { buildPrompt, cleanTextOutput, parseJson, parseTemplates, TASKS } from '../src/ai/tasks';
 
 describe('tasks', () => {
   it('parses fenced or chatty JSON', () => {
@@ -42,5 +42,20 @@ describe('Remote Config prompt templates', () => {
     expect(parseTemplates('not json')).toEqual({});
     expect(parseTemplates('')).toEqual({});
     expect(parseTemplates(JSON.stringify({ summarize: 'ok', hack: 'x', ask: 5, tags: 'y'.repeat(3000) }))).toEqual({ summarize: 'ok' });
+  });
+});
+
+describe('cleanTextOutput (prompt-echo cleanup)', () => {
+  it('strips the scaffolding a model copied back (real self-test output)', () => {
+    const echoed = 'NOTE TITLE: Library hours\nNOTE:\n"""\nThe library closes at 9pm on weekdays during exams. Group study rooms must be booked a day in advance.\n"""';
+    expect(cleanTextOutput(echoed)).toBe('The library closes at 9pm on weekdays during exams. Group study rooms must be booked a day in advance.');
+  });
+
+  it('leaves normal answers untouched', () => {
+    for (const t of ['- One\n- Two', 'He said "hi" and left.', 'Note: bring a pen.', '']) expect(cleanTextOutput(t)).toBe(t);
+  });
+
+  it('the rewrite prompt forbids labels and quotes', () => {
+    expect(buildPrompt('rewrite', { title: 'T', body: 'b', tone: 'formal' })).toMatch(/no "NOTE" labels and no quotation marks/);
   });
 });

@@ -199,3 +199,13 @@ describe('privacy receipt data from the engine', () => {
     expect(r.attempts[0].mayHaveReachedCloud).toBe(true);
   });
 });
+
+describe('text output cleanup', () => {
+  it('a Rewrite that echoes the prompt scaffolding comes back clean', async () => {
+    const engine = new HybridEngine(null, () => config, fakeFactory({
+      [InferenceMode.ONLY_ON_DEVICE]: [() => 'NOTE TITLE: Call\nNOTE:\n"""\nCall Priya Sharma about the demo.\n"""'],
+    }, []));
+    const r = await engine.run({ task: 'rewrite', args: { ...NOTE, tone: 'formal' }, decision: route(base), context: ctx });
+    expect(r.text).toBe('Call Priya Sharma about the demo.');
+  });
+});

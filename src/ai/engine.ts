@@ -30,7 +30,7 @@ import {
   type Entity,
   type Redaction,
 } from './privacy';
-import { buildPrompt, parseJson, TASKS, type TaskArgs, type TaskId } from './tasks';
+import { buildPrompt, cleanTextOutput, parseJson, TASKS, type TaskArgs, type TaskId } from './tasks';
 
 export type Source = 'on_device' | 'in_cloud';
 
@@ -278,12 +278,12 @@ export class HybridEngine {
       text += piece;
       if (chunk.inferenceSource) source = chunk.inferenceSource as Source;
       // Re-hydrate the whole accumulated text: a placeholder may be split across chunks.
-      onText?.(rehydrate(text, map), source);
+      onText?.(cleanTextOutput(rehydrate(text, map)), source);
     }
     const final = await res.response;
     source = (final.inferenceSource as Source | undefined) ?? source;
     if (!text.trim()) throw new Error('The model returned an empty response.');
-    return { text: rehydrate(text, map), source };
+    return { text: cleanTextOutput(rehydrate(text, map)), source };
   }
 }
 

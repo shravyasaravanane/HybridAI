@@ -181,7 +181,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     structured: false,
     instructions: (a) => [
       `Rewrite the note below to be ${TONE_TEXT[a.tone ?? 'clearer']}.`,
-      'Keep the same language, facts, names and Markdown structure. Output only the rewritten note, with no preamble.',
+      'Keep the same language, facts, names and Markdown structure.',
+      'Output only the rewritten note text: no preamble, no title, no "NOTE" labels and no quotation marks around it.',
     ],
   },
   ask: {
@@ -269,6 +270,18 @@ export function parseTemplates(raw: string | undefined): PromptTemplates {
     console.warn('[remote-config] prompt_templates is not valid JSON; using built-in prompts');
     return {};
   }
+}
+
+/**
+ * Removes echoes of the prompt scaffolding that models sometimes copy into
+ * text answers (seen in the self-test: Rewrite returned
+ * 'NOTE TITLE: ... NOTE: """ ... """'). Safe on normal answers.
+ */
+export function cleanTextOutput(text: string): string {
+  let t = text.replace(/^\s*NOTE TITLE:[^\n]*\n/i, '').replace(/^\s*NOTE:\s*\n/i, '');
+  const fenced = t.match(/^\s*"""\s*\n?([\s\S]*?)\n?\s*"""\s*$/);
+  if (fenced) t = fenced[1];
+  return t === text ? text : t.trim();
 }
 
 /** Parses model JSON defensively (models occasionally wrap JSON in code fences). */
