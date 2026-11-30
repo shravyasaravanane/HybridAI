@@ -71,3 +71,22 @@ describe('landing note for /app/', () => {
     expect(pickInitialNote([], null, true)).toEqual({ id: null, final: false });
   });
 });
+
+describe('nav and footer', () => {
+  const html = file('index.html');
+  const nav = html.slice(html.indexOf('<nav class="nav-menu"'), html.indexOf('</nav>', html.indexOf('<nav class="nav-menu"')));
+  const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+
+  it('nav has no GitHub link and exactly one primary "Try the app" button', () => {
+    expect(nav).not.toMatch(/github/i);
+    expect([...nav.matchAll(/class="btn btn-primary[^"]*"/g)]).toHaveLength(1);
+    expect(nav).toMatch(/>Try the app</);
+  });
+
+  it('footer carries the repo, license, demo video and #BuildHybridAI', () => {
+    expect(footer).toContain('https://github.com/shravyasaravanane/HybridAI"');
+    expect(footer).toContain('/blob/main/LICENSE');
+    expect(footer).toMatch(/Demo video/);
+    expect(footer).toContain('#BuildHybridAI');
+  });
+});

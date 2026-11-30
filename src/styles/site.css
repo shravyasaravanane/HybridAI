@@ -37,9 +37,6 @@
 .nav-link:hover, .nav-link.is-active { color: var(--primary); }
 .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
 .nav-cta { margin-left: 6px; }
-.nav-gh { display: inline-flex; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-weight: 650; transition: color var(--t), background var(--t); }
-.nav-gh:hover { color: var(--primary); background: var(--surface-3); }
-.nav-gh-text { display: none; }
 .nav-toggle {
   display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-strong);
   cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
@@ -239,8 +236,6 @@
   .nav-link { padding: 12px 14px; }
   .nav-link::after { left: 14px; right: auto; width: 40px; }
   .nav-cta { margin: 6px 0 0; height: 46px; }
-  .nav-gh { padding: 12px 14px; }
-  .nav-gh-text { display: inline; }
   .hero { grid-template-columns: 1fr; padding: 44px 20px 32px; gap: 36px; }
   .hero-visual { min-height: 300px; }
   .mock:not(.mock-small) { margin: 0 auto; }

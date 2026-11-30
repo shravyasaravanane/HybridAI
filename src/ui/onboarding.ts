@@ -5,6 +5,17 @@
 import type { DeviceStatus } from '../ai/router';
 import { describeDevice } from '../ai/device';
 import { h } from './dom';
+import { DEMO_VIDEO_URL, GITHUB_URL, LICENSE_URL } from '../site/config';
+
+/** Footer links shown at the bottom of the app's help panel. */
+export function helpFooter(): HTMLElement {
+  const ext = { target: '_blank', rel: 'noopener' };
+  return h('nav', { class: 'help-footer', 'aria-label': 'Project links' },
+    h('a', { href: GITHUB_URL, ...ext }, 'GitHub repo'),
+    h('a', { href: LICENSE_URL, ...ext }, 'Apache-2.0 license'),
+    DEMO_VIDEO_URL ? h('a', { href: DEMO_VIDEO_URL, ...ext }, 'Demo video') : h('span', {}, 'Demo video (coming soon)'),
+    h('span', { class: 'help-footer-built' }, 'Built for ', h('strong', {}, '#BuildHybridAI')));
+}
 
 export interface OnboardingProps {
   device: DeviceStatus;
@@ -37,6 +48,7 @@ export function renderOnboarding(p: OnboardingProps): HTMLElement {
     h('div', { class: 'ob-foot' },
       h('button', { class: 'btn', onclick: p.onTryOffline, title: 'Simulates airplane mode: cloud AI and sync pause, Gemini Nano keeps working' }, 'Try the offline demo'),
       h('button', { class: 'btn btn-primary', onclick: p.onClose }, 'Start writing')),
+    helpFooter(),
   );
   const backdrop = h('div', { class: 'ob-backdrop' }, dialog);
   backdrop.addEventListener('keydown', (e) => { if (e.key === 'Escape') p.onClose(); });

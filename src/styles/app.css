@@ -311,6 +311,13 @@
 .ob-shield .ob-swatch { background: var(--grad); }
 .ob-status { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .ob-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
+.help-footer {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid var(--border); font-size: 13px; color: var(--ink-3);
+}
+.help-footer a { color: var(--ink-2); font-weight: 650; text-decoration: none; border-radius: 4px; }
+.help-footer a:hover { color: var(--primary); text-decoration: underline; }
+.help-footer-built { margin-left: auto; }
 
 /* Desktop: the app fills exactly one window and each pane scrolls on its own,
    so long AI results never stretch the page. Mobile keeps normal page scroll. */
