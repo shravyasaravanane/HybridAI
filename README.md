@@ -6,7 +6,7 @@ A notes app that runs AI on your device with Gemini Nano when it can, and falls 
 - **Website:** https://hybridai-bfc6d.web.app
 - **App:** https://hybridai-bfc6d.web.app/app/ (one click from the website)
 - **AI self-test:** https://hybridai-bfc6d.web.app/app/?selftest
-- **Demo video (3 min):** [YOUR_YOUTUBE_LINK]
+- **Demo video (3 min):** https://youtu.be/fhS98y6nHLM
 - **License:** Apache-2.0
 
 > Open the live app in desktop **Chrome** (see "Enable Gemini Nano" below). Without Gemini Nano the app still works, using the cloud path.
