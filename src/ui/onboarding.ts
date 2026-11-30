@@ -22,7 +22,7 @@ export interface OnboardingProps {
   cloudModel: string;
   maxChars: number;
   onDownload: () => void;
-  onTryOffline: () => void;
+  onOfflineGuide: () => void;
   onClose: () => void;
 }
 
@@ -46,7 +46,7 @@ export function renderOnboarding(p: OnboardingProps): HTMLElement {
         'Before anything goes to the cloud, names, emails, phone numbers, addresses and IDs are swapped for placeholders on this device, then restored in the answer. Device-only notes never leave at all.'),
     ),
     h('div', { class: 'ob-foot' },
-      h('button', { class: 'btn', onclick: p.onTryOffline, title: 'Simulates airplane mode: cloud AI and sync pause, Gemini Nano keeps working' }, 'Try the offline demo'),
+      h('button', { class: 'btn', onclick: p.onOfflineGuide, title: 'How to use Tandem Notes offline: a simulated demo or real airplane mode' }, 'Offline guide'),
       h('button', { class: 'btn btn-primary', onclick: p.onClose }, 'Start writing')),
     helpFooter(),
   );

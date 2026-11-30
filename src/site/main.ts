@@ -11,6 +11,7 @@ import type { DeviceStatus } from '../ai/router';
 import { APP_URL, DEMO_VIDEO_URL } from './config';
 import { readSummary } from '../data/savings';
 import { setupPageTransitions } from '../ui/page-transition';
+import { offlineStatus } from '../ui/offline';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -43,10 +44,27 @@ export function liveStatus(device: DeviceStatus, online: boolean): { state: Live
 async function updateLiveChip(): Promise<void> {
   const chip = document.querySelector<HTMLElement>('[data-live-chip]');
   if (!chip) return;
-  const s = liveStatus(await probeDevice(), navigator.onLine);
+  const device = await probeDevice();
+  renderOfflineLive(device, navigator.onLine);
+  const s = liveStatus(device, navigator.onLine);
   chip.dataset.state = s.state;
   chip.querySelector('[data-live-label]')!.textContent = s.label;
   chip.querySelector('[data-live-sub]')!.textContent = s.sub ? `· ${s.sub}` : '';
+}
+
+/** "Works offline" section: live connection + Gemini Nano readiness (shared logic in ui/offline.ts). */
+function renderOfflineLive(device: DeviceStatus, online: boolean): void {
+  const box = document.querySelector<HTMLElement>('[data-offline-live]');
+  if (!box) return;
+  const st = offlineStatus(online ? 'online' : 'offline', device);
+  box.dataset.level = st.level;
+  box.querySelector('[data-conn-label]')!.textContent = online ? 'Connection: online' : 'Connection: offline';
+  box.querySelector('[data-conn] .dot')!.className = `dot ${online ? 'dot-online' : 'dot-offline'}`;
+  box.querySelector('[data-nano-label]')!.textContent = `Gemini Nano: ${device === 'available' ? 'ready' : device === 'unavailable' ? 'not available in this browser' : device === 'unknown' ? 'checking…' : 'not downloaded'}`;
+  box.querySelector('[data-offline-headline]')!.textContent = st.headline;
+  box.querySelector('[data-offline-detail]')!.textContent = st.action === 'download'
+    ? `${st.detail} (Open the app to download it.)`
+    : st.detail;
 }
 
 // ---------------------------------------------------------------------------

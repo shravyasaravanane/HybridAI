@@ -23,6 +23,7 @@ import { computeSavings, describeSavings, writeSummary } from './data/savings';
 import { buildLedgerEvent } from './data/ledger-event';
 import { inputProblem } from './ui/guards';
 import { pickInitialNote } from './ui/landing';
+import { renderOfflineGuide } from './ui/offline-guide';
 import { setupPageTransitions } from './ui/page-transition';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
@@ -68,6 +69,8 @@ interface State {
   /** Routing playground: local-only overrides of two Remote Config values. */
   overrides: Overrides;
   playgroundOpen: boolean;
+  /** In-app Offline guide is open. */
+  guideOpen: boolean;
   /** One-time "start here" tooltip next to Summarize. */
   welcomeHint: boolean;
 }
@@ -104,6 +107,7 @@ const state: State = {
   pane: 'editor',
   overrides: loadOverrides(),
   playgroundOpen: false,
+  guideOpen: false,
   welcomeHint: false,
 };
 
@@ -143,6 +147,8 @@ async function boot(): Promise<void> {
   engine = new HybridEngine(fb.ai, cfg);
   buildShell();
   setupPageTransitions();
+  // Escape closes the Offline guide even if focus left it (e.g. after a live re-render).
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.guideOpen) closeOfflineGuide(); });
 
   window.addEventListener('online', () => syncOnline());
   window.addEventListener('offline', () => syncOnline());
@@ -254,6 +260,7 @@ async function refreshDevice(): Promise<void> {
     renderRoute();
     renderMeta();
     if (el.onboarding && !el.onboarding.hidden) openOnboarding(); // refresh its live status line
+    renderGuide();
   }
 }
 
@@ -269,10 +276,15 @@ function syncOnline(announce = true): void {
   renderHeader();
   renderRoute();
   renderMeta();
+  renderGuide();
   if (announce) {
     toast(v ? 'Back online: cloud model and sync available again.'
-      : state.simOffline ? 'Offline demo: cloud AI and sync paused. Gemini Nano and your notes keep working.'
-        : 'Offline: notes and Gemini Nano keep working on this device.');
+      : state.device === 'downloadable' || state.device === 'downloading'
+        ? 'You are offline and Gemini Nano is not downloaded. Download Gemini Nano first while online; your notes still open and save.'
+        : state.device !== 'available'
+          ? 'You are offline and this browser has no on-device AI, so AI needs a connection. Your notes still open and save.'
+        : state.simOffline ? 'Offline demo (simulated, this tab only): cloud AI and sync paused. Gemini Nano and your notes keep working.'
+          : 'Offline: notes and Gemini Nano keep working on this device.');
   }
 }
 
@@ -297,11 +309,40 @@ function openOnboarding(): void {
     cloudModel: state.config.cloudModel,
     maxChars: cfg().onDeviceMaxChars,
     onDownload: () => { close(); void onDownload(); },
-    onTryOffline: () => { close(); void setSimulatedOffline(true); },
+    onOfflineGuide: () => { close(); openOfflineGuide(); },
     onClose: close,
   }));
   el.onboarding.hidden = false;
   el.onboarding.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
+}
+
+/** Offline guide: opened from the connection pill, the help panel and the command palette. */
+function openOfflineGuide(): void {
+  state.guideOpen = true;
+  renderGuide();
+  el.offlineGuide.querySelector<HTMLButtonElement>('.btn-primary, .btn')?.focus();
+}
+
+function closeOfflineGuide(): void {
+  state.guideOpen = false;
+  renderGuide();
+}
+
+function renderGuide(): void {
+  if (!el.offlineGuide) return;
+  el.offlineGuide.hidden = !state.guideOpen;
+  if (!state.guideOpen) return el.offlineGuide.replaceChildren();
+  // Keep keyboard focus inside the dialog across live re-renders.
+  const hadFocus = el.offlineGuide.contains(document.activeElement);
+  el.offlineGuide.replaceChildren(renderOfflineGuide({
+    connection: state.simOffline ? 'simulated' : navigator.onLine ? 'online' : 'offline',
+    device: state.device,
+    downloading: state.downloadProgress !== null,
+    onToggleDemo: () => void setSimulatedOffline(!state.simOffline),
+    onDownload: () => void onDownload(),
+    onClose: closeOfflineGuide,
+  }));
+  if (hadFocus) el.offlineGuide.querySelector<HTMLElement>('.og-status button, .og-head button')?.focus();
 }
 
 // ---------------------------------------------------------------------------
@@ -323,6 +364,7 @@ const el = {} as {
   insights: HTMLElement;
   toast: HTMLElement;
   onboarding: HTMLElement;
+  offlineGuide: HTMLElement;
   tabs: HTMLElement;
   title?: HTMLInputElement;
   body?: HTMLTextAreaElement;
@@ -344,6 +386,7 @@ function buildShell(): void {
   el.insights = h('div', { class: 'drawer-backdrop', hidden: true });
   el.toast = h('div', { class: 'toast', role: 'status', hidden: true });
   el.onboarding = h('div', { hidden: true });
+  el.offlineGuide = h('div', { hidden: true });
   el.tabs = h('nav', { class: 'mobile-tabs' });
 
   const fileInput = h('input', { type: 'file', accept: '.txt,.md,.markdown,text/plain,text/markdown', hidden: true, onchange: onImport });
@@ -377,7 +420,7 @@ function buildShell(): void {
   );
 
   el.main = h('main', { class: 'layout', 'data-pane': state.pane }, sidebar, editor, ai);
-  root.replaceChildren(el.header, el.banner, el.main, el.tabs, el.insights, el.onboarding, el.toast);
+  root.replaceChildren(el.header, el.banner, el.main, el.tabs, el.insights, el.onboarding, el.offlineGuide, el.toast);
 
   renderHeader();
   renderBanner();
@@ -421,9 +464,9 @@ function renderHeader(): void {
   // The connectivity pill doubles as the offline-demo toggle (simulated airplane mode).
   const netPill = h('button', {
     class: `pill pill-toggle ${state.online ? 'pill-ok' : 'pill-off'}`,
-    'aria-pressed': String(state.simOffline),
-    title: state.simOffline ? 'Offline demo is on. Click to go back online.' : 'Click to simulate airplane mode (offline demo)',
-    onclick: () => void setSimulatedOffline(!state.simOffline),
+    'aria-haspopup': 'dialog', 'data-sim': String(state.simOffline),
+    title: 'Connection status. Click for the Offline guide (simulated demo or real airplane mode).',
+    onclick: openOfflineGuide,
   },
     h('span', { class: `dot ${state.online ? 'dot-online' : 'dot-offline'}` }),
     state.simOffline ? 'Offline demo' : state.online ? 'Online' : 'Offline');
@@ -479,6 +522,7 @@ async function onDownload(): Promise<void> {
     const s = await downloadDeviceModel(engine.deviceBootstrapModel(), (p) => {
       state.downloadProgress = p;
       renderHeader();
+      renderGuide();
     });
     state.device = s;
     toast(s === 'available' ? 'Gemini Nano is ready: AI now runs on this device.' : 'Gemini Nano could not be installed on this device.');

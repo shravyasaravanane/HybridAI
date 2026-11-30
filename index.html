@@ -33,6 +33,7 @@
           <a class="nav-link" href="#features">Features</a>
           <a class="nav-link" href="#benchmark">Benchmark</a>
           <a class="nav-link" href="#privacy">Privacy</a>
+          <a class="nav-link" href="#offline">Offline</a>
           <a class="btn btn-primary nav-cta" href="/app/" data-app-link>Try the app</a>
         </nav>
       </div>
@@ -240,6 +241,78 @@
               <p><span class="redact-tag redact-tag-cloud">Sent to cloud</span>Call <mark>[PERSON_1]</mark> at <mark>[PHONE_1]</mark></p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Works offline (text generated from src/ui/offline.ts; tests keep them in sync) -->
+      <section class="section" id="offline" aria-labelledby="offline-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">Works offline</p>
+          <h2 id="offline-title">Airplane mode? Keep summarizing.</h2>
+          <p class="section-lead">Once Gemini Nano is on your laptop, AI on your notes runs with no connection at all. Here is exactly what works, what does not, and two ways to try it.</p>
+        </div>
+        <div class="offline-live glass reveal" data-offline-live data-level="checking" role="status" aria-live="polite">
+          <div class="offline-live-pills">
+            <span class="pill" data-conn><span class="dot dot-online"></span><span data-conn-label>Checking connection…</span></span>
+            <span class="pill" data-nano><span class="dot dot-device"></span><span data-nano-label>Gemini Nano: checking…</span></span>
+          </div>
+          <strong data-offline-headline>Checking this device…</strong>
+          <p data-offline-detail></p>
+        </div>
+        <div class="offline-grid">
+          <article class="offline-card glass reveal">
+            <span class="sticker sticker-lime">Simulation</span>
+            <h3>Try it: offline demo</h3>
+            <ol class="offline-steps">
+              <li><strong>Check the model</strong><span>While online, open the app and make sure the header pill says &quot;Gemini Nano ready&quot;.</span></li>
+              <li><strong>Start the offline demo</strong><span>Click the Online pill to open the Offline guide, then &quot;Start offline demo&quot;. This is a simulation: it only affects this app tab, your real connection is untouched, and reloading ends it.</span></li>
+              <li><strong>Summarize</strong><span>Open &quot;Lecture 7&quot; and click Summarize. The answer carries the mint On-device badge and the receipt says nothing left your device.</span></li>
+              <li><strong>Go back online</strong><span>Open the guide from the pill again and click &quot;End offline demo&quot;. Edits you made sync automatically.</span></li>
+            </ol>
+          </article>
+          <article class="offline-card glass reveal">
+            <span class="sticker">Real network off</span>
+            <h3>Try it: real airplane mode</h3>
+            <ol class="offline-steps">
+              <li><strong>Prepare while online</strong><span>Open the app once (or install it) and wait for &quot;Gemini Nano ready&quot;. This caches the app and signs you in.</span></li>
+              <li><strong>Cut the network</strong><span>Windows: press Win+A and turn on Airplane mode, or switch Wi-Fi off. Mac: click the Wi-Fi icon in the menu bar and turn Wi-Fi off. Phone or tablet: swipe down and tap the airplane icon (the page still opens, but mobile Chrome has no on-device AI).</span></li>
+              <li><strong>Reopen the app</strong><span>Reload the tab or open the installed app. It loads from this browser's cache and the pill says Offline.</span></li>
+              <li><strong>Summarize</strong><span>Open a note and click Summarize: it runs on Gemini Nano. Reconnect afterwards and your edits sync.</span></li>
+            </ol>
+          </article>
+        </div>
+        <div class="offline-grid">
+          <div class="offline-list offline-works glass reveal">
+            <h3>Works offline</h3>
+            <ul>
+              <li>On-device AI (Summarize, Action items, Title &amp; tags, Rewrite, Ask, Study mode) on notes within the on-device budget</li>
+              <li>Device-only notes (they are stored in this browser)</li>
+              <li>Reading and editing notes already loaded in this browser: edits are saved locally and sync when you are back online</li>
+              <li>Insights from this browser: new on-device runs are added and sync later</li>
+              <li>Privacy receipt and savings counter</li>
+              <li>Opening the website and the app, after one visit while online</li>
+            </ul>
+          </div>
+          <div class="offline-list offline-not glass reveal">
+            <h3>Needs a connection</h3>
+            <ul>
+              <li>Cloud AI (Gemini in the cloud), Compare, and notes longer than the on-device budget</li>
+              <li>Google sign-in or switching accounts</li>
+              <li>Syncing notes to your other devices (queued until you reconnect)</li>
+              <li>Downloading Gemini Nano</li>
+              <li>Your very first visit: the app needs a connection once to sign you in and cache itself</li>
+            </ul>
+          </div>
+        </div>
+        <div class="offline-req reveal">
+          <h3>Requirements for offline AI</h3>
+          <ul>
+            <li>Chrome on a desktop or laptop: Windows 10/11, macOS 13+, Linux or a Chromebook Plus. Mobile Chrome has no Gemini Nano.</li>
+            <li>Gemini Nano downloaded once while online, on an unmetered connection. The download size varies (see chrome://on-device-internals).</li>
+            <li>At least 22 GB free on the drive with your Chrome profile (Chrome removes the model if free space drops below 10 GB).</li>
+            <li>A GPU with more than 4 GB of video memory, or 16 GB of RAM and 4 CPU cores.</li>
+            <li>The header pill must say &quot;Gemini Nano ready&quot; BEFORE you go offline.</li>
+          </ul>
         </div>
       </section>
 
