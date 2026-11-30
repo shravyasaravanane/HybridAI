@@ -28,6 +28,7 @@ import { isPaletteShortcut, type Command } from './ui/commands';
 import { openPalette } from './ui/palette';
 import { renderRace, type Lane } from './ui/race';
 import { badgeViews, loadStreaks, recordRun, saveStreaks } from './data/streaks';
+import { speak, speakableText, speechSupported, stopSpeaking } from './ui/speech';
 import { setupPageTransitions } from './ui/page-transition';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
@@ -1111,6 +1112,7 @@ function renderRunFooter(v: RunView, r: RunResult): HTMLElement {
     btns.push(h('button', { class: 'btn btn-small', onclick: () => applyToNote(() => r.text.trim(), 'Note replaced with the rewrite.') }, 'Replace note'));
   }
   btns.push(h('button', { class: 'btn btn-small btn-ghost', onclick: () => { void navigator.clipboard?.writeText(v.text); toast('Copied.'); } }, 'Copy'));
+  btns.push(readAloudButton(v, r));
 
   const receipt = renderReceipt(r, { cloudModel: state.config.cloudModel, styleRule: CLOUD_STYLE_RULE, modeName: modeName(r.mode) });
   return h('div', { class: 'run-foot' }, h('div', { class: 'row gap-s wrap' }, ...btns), receipt);
@@ -1343,6 +1345,39 @@ function renderPlayground(): void {
   );
   details.addEventListener('toggle', () => { if (details.isConnected) state.playgroundOpen = details.open; });
   el.playground.replaceChildren(details);
+}
+
+// ---------------------------------------------------------------------------
+// Read aloud (on-device voices only; see ui/speech.ts)
+// ---------------------------------------------------------------------------
+
+let speaking: RunView | null = null;
+
+function readAloudButton(v: RunView, r: RunResult): HTMLElement {
+  if (!speechSupported()) {
+    return h('button', { class: 'btn btn-small btn-ghost', disabled: true, title: 'Read aloud is not supported in this browser' }, '🔈 Read aloud');
+  }
+  const on = speaking === v;
+  return h('button', {
+    class: `btn btn-small btn-ghost${on ? ' is-speaking' : ''}`,
+    'aria-pressed': String(on),
+    title: 'Reads the answer with an on-device voice (never an online voice)',
+    onclick: async () => {
+      if (speaking === v) {
+        stopSpeaking();
+        speaking = null;
+        return renderOutput();
+      }
+      speaking = v;
+      renderOutput();
+      const err = await speak(speakableText(r.task, r.text, r.data), () => { if (speaking === v) { speaking = null; renderOutput(); } });
+      if (err) {
+        speaking = null;
+        renderOutput();
+        toast(err);
+      }
+    },
+  }, on ? '⏹ Stop reading' : '🔈 Read aloud');
 }
 
 // ---------------------------------------------------------------------------

@@ -622,3 +622,4 @@
 .badge-card .sticker { justify-self: start; }
 .sticker-locked { background: var(--surface-3); color: var(--ink-2); border-color: var(--surface-solid); box-shadow: none; }
 @media (max-width: 860px) { .badge-list { grid-template-columns: 1fr; } }
+.btn.is-speaking { background: var(--lime); color: var(--ink); border-color: var(--ink); }
