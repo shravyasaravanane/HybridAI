@@ -128,3 +128,24 @@ describe('isolation: the self-test never stores anything', () => {
     expect(JSON.stringify(entry)).not.toContain('Priya');
   });
 });
+
+describe('calibration', () => {
+  it('a 429 on a correctly routed cloud call is a WARN, not a routing FAIL', async () => {
+    const base = fakeGemini({ nano: false });
+    const rateLimited: typeof base = (p) => {
+      const m = base(p);
+      return { ...m, generateContentStream: (async () => { throw new Error('[429 ] RESOURCE_EXHAUSTED: quota exceeded'); }) as unknown as typeof m.generateContentStream };
+    };
+    const row = await runCase(CASES.find((c) => c.id === 'A9')!, { baseFactory: rateLimited, env: envNoNano });
+    expect(row.status).toBe('WARN');
+    expect(row.checks.find((c) => c.name === 'routing: path')?.status).toBe('PASS');
+    expect(row.reason).toMatch(/rate limit/);
+  }, 20_000);
+
+  it('a real routing mistake is still a FAIL', async () => {
+    // Device-only note but the stand-in pretends it ran in the cloud: badge/routing checks must fail.
+    const liar = fakeGemini({ nano: true });
+    const row = await runCase(CASES.find((c) => c.id === 'A11')!, { baseFactory: (p) => liar({ ...p, mode: InferenceMode.ONLY_IN_CLOUD }), env: envWithNano });
+    expect(row.status).toBe('FAIL');
+  });
+});

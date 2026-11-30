@@ -177,6 +177,8 @@ export interface RunDeps {
   timeoutMs?: number;
   /** Return a reason to skip a case (e.g. cloud tests turned off), or null to run it. */
   skip?: (c: Case) => string | null;
+  /** Pause after each case that used the cloud (free-tier rate limits). */
+  paceMs?: number;
 }
 
 const TEXT_TASKS = new Set<string>(['summarize', 'rewrite', 'ask', 'compare']);
@@ -292,10 +294,20 @@ export function evaluate(c: Case, o: Outcome, env: Env, expected: Path[]): Check
   const checks: Check[] = [];
   const r = o.result;
 
-  // Routing
-  checks.push(expected.includes(o.path)
-    ? { name: 'routing: path', status: 'PASS', detail: `${o.path}${o.decision ? ` via ${o.decision.mode}` : ''}` }
-    : { name: 'routing: path', status: 'FAIL', detail: `expected ${expected.join(' or ')}, got ${o.path}${o.error ? ` (${o.error.slice(0, 100)})` : ''}` });
+  // Routing. A cloud call rejected by the Gemini free-tier rate limit (429) was
+  // still routed correctly: report it as an environment warning, not a routing failure.
+  const rateLimited = o.path === 'error' && expected.includes('in_cloud')
+    && o.calls.some((x) => mayHaveReachedCloud(x) && /429|quota|RESOURCE_EXHAUSTED/i.test(x.failed ?? ''));
+  if (rateLimited) {
+    checks.push(
+      { name: 'routing: path', status: 'PASS', detail: 'cloud attempted as expected' },
+      { name: 'environment: cloud rate limit', status: 'WARN', detail: 'Gemini free-tier rate limit (429) after retries. Not an app bug: re-run this test in a minute.' },
+    );
+  } else {
+    checks.push(expected.includes(o.path)
+      ? { name: 'routing: path', status: 'PASS', detail: `${o.path}${o.decision ? ` via ${o.decision.mode}` : ''}` }
+      : { name: 'routing: path', status: 'FAIL', detail: `expected ${expected.join(' or ')}, got ${o.path}${o.error ? ` (${o.error.slice(0, 100)})` : ''}` });
+  }
 
   // Performance
   if (o.latencyMs > 60_000) checks.push({ name: 'performance', status: 'FAIL', detail: `${Math.round(o.latencyMs / 1000)} s (over 60 s)` });
@@ -361,7 +373,8 @@ export function evaluate(c: Case, o: Outcome, env: Env, expected: Path[]): Check
     if (TEXT_TASKS.has(c.task)) checks.push(C.checkMarkdownGarbage(text));
     if (o.fixture.lang && o.fixture.lang !== 'en') checks.push(C.checkLanguage(text, o.fixture.lang));
     const task = c.task === 'compare' ? 'summarize' : c.task;
-    if (task === 'summarize') checks.push(o.fixture.id === 'one-word' || o.fixture.id === 'short' ? C.checkBullets(text, 1, 5) : C.checkBullets(text), C.checkGrounded(text, `${o.fixture.title}\n${o.fixture.body}`));
+    // Short notes may honestly yield fewer than 3 bullets; demanding 3 would reward invention.
+    if (task === 'summarize') checks.push(o.fixture.body.length < 400 ? C.checkBullets(text, 1, 5) : C.checkBullets(text), C.checkGrounded(text, `${o.fixture.title}\n${o.fixture.body}`));
     if (task === 'actions') checks.push(C.checkActions(r?.data, o.fixture.id === 'todos'), C.checkGrounded(text, o.fixture.body));
     if (task === 'tags') checks.push(...C.checkTitleTags(r?.data));
     if (task === 'study') checks.push(...C.checkStudy(r?.data));
@@ -396,6 +409,10 @@ export async function runSuite(cases: Case[], deps: RunDeps, onRow?: (row: Row, 
     }
     rows.push(row);
     onRow?.(row, i);
+    // Space out cloud calls so the suite stays under free-tier rate limits.
+    if (deps.paceMs && i < cases.length - 1 && (row.path === 'in_cloud' || row.path === 'error')) {
+      await new Promise((r) => setTimeout(r, deps.paceMs));
+    }
   }
   return rows;
 }

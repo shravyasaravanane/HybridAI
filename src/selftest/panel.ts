@@ -36,7 +36,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
   let running = false;
   let includeCloud = true;
 
-  const status = h('p', { class: 'st-status', role: 'status', 'aria-live': 'polite' }, 'Ready. Each test has a 60 s limit.');
+  const status = h('p', { class: 'st-status', role: 'status', 'aria-live': 'polite' }, 'Ready. Each test has a 60 s limit; cloud tests are spaced 4 s apart to stay under free-tier rate limits.');
   const bar = h('div', { class: 'st-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(CASES.length), 'aria-valuenow': '0', 'aria-label': 'Self-test progress' }, h('span'));
   const summaryEl = h('div', { class: 'st-summary' });
   const tbody = h('tbody');
@@ -130,7 +130,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
       !includeCloud && (c.needs?.includes('cloud') || c.expect(env).includes('in_cloud') || c.task === 'compare')
         ? 'cloud tests turned off'
         : null;
-    await runSuite(cases, { baseFactory: deps.baseFactory, env, timeoutMs: 60_000, skip }, (row, i) => {
+    await runSuite(cases, { baseFactory: deps.baseFactory, env, timeoutMs: 60_000, skip, paceMs: 4000 }, (row, i) => {
       rows.push(row);
       status.textContent = i + 1 < cases.length ? `Ran ${i + 1} of ${cases.length}: ${row.id} ${row.name} → ${row.status}. Next: ${cases[i + 1].name}…` : `Done: ${cases.length} tests.`;
       renderRow(row, i);
