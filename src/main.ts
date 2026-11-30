@@ -2,7 +2,7 @@ import './styles/theme.css';
 import './styles/app.css';
 import './styles/interactions.css';
 import type { User } from 'firebase/auth';
-import { InferenceMode } from 'firebase/ai';
+import { getGenerativeModel, InferenceMode } from 'firebase/ai';
 import { initFirebase, isConfigured, loadAppConfig, RC_DEFAULTS, type AppConfig, type FirebaseServices } from './firebase';
 import { route, fmt, type DeviceStatus, type Routing, type RouteDecision } from './ai/router';
 import { describeDevice, downloadDeviceModel, probeDevice } from './ai/device';
@@ -154,6 +154,10 @@ async function boot(): Promise<void> {
   setInterval(refreshDevice, 15_000);
 
   watchUser(fb.auth, onUser);
+
+  // /app/?selftest opens the AI self-test; /app/?selftest=run also starts it.
+  const selftest = new URLSearchParams(location.search).get('selftest');
+  if (selftest !== null) void launchSelfTest(selftest === 'run');
 
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('[sw] registration failed', err));
@@ -1104,6 +1108,18 @@ function applyToNote(fn: (body: string) => string, msg: string): void {
 // Routing playground
 // ---------------------------------------------------------------------------
 
+/** Loaded on demand so the self-test adds nothing to normal page loads. */
+async function launchSelfTest(autoRun = false): Promise<void> {
+  const { openSelfTest } = await import('./selftest/panel');
+  openSelfTest({
+    baseFactory: (params) => getGenerativeModel(fb.ai, params),
+    getConfig: cfg,
+    online: () => state.online,
+    playgroundActive: () => hasOverrides(state.overrides),
+    autoRun,
+  });
+}
+
 function setOverrides(next: Overrides): void {
   state.overrides = normalizeAgainst(state.config, next);
   saveOverrides(state.overrides);
@@ -1145,7 +1161,8 @@ function renderPlayground(): void {
       !eff.privacyShieldEnabled && h('p', { class: 'pg-warn', role: 'alert' }, 'Shield off: cloud requests will include names, emails and numbers unredacted. Device-only notes are unaffected and still never leave this device.'),
       h('div', { class: 'pg-foot' },
         h('span', { class: 'small muted' }, 'Saved in this browser only. Remote Config is never changed.'),
-        h('button', { class: 'btn btn-small', disabled: !active, onclick: () => setOverrides({}) }, 'Reset to Remote Config'))),
+        h('button', { class: 'btn btn-small', disabled: !active, onclick: () => setOverrides({}) }, 'Reset to Remote Config')),
+      h('button', { class: 'btn btn-small pg-selftest', onclick: () => void launchSelfTest() }, 'Run AI self-test')),
   );
   details.addEventListener('toggle', () => { if (details.isConnected) state.playgroundOpen = details.open; });
   el.playground.replaceChildren(details);
