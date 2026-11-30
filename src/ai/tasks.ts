@@ -149,6 +149,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     structured: false,
     instructions: () => [
       'Summarize the note below as 3 to 5 short Markdown bullet points ("- ").',
+      'If the note is very short, use fewer bullets rather than adding anything that is not in the note.',
       'Lead with the single most important point. Use only facts from the note. Output only the bullets.',
     ],
   },

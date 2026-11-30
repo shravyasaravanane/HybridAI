@@ -59,3 +59,11 @@ describe('cleanTextOutput (prompt-echo cleanup)', () => {
     expect(buildPrompt('rewrite', { title: 'T', body: 'b', tone: 'formal' })).toMatch(/no "NOTE" labels and no quotation marks/);
   });
 });
+
+describe('summarize prompt', () => {
+  it('allows fewer bullets on short notes instead of inviting invented facts', () => {
+    const p = buildPrompt('summarize', { title: 'T', body: 'Two facts. Only.' });
+    expect(p).toMatch(/3 to 5 short Markdown bullet points/);
+    expect(p).toMatch(/use fewer bullets rather than adding anything that is not in the note/);
+  });
+});
