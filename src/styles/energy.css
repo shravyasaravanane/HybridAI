@@ -15,8 +15,8 @@
 .mega-2 { font-size: clamp(40px, 7vw, 108px); line-height: 0.9; }
 .mega .line, .mega-2 .line { display: block; overflow: hidden; padding: 0.02em 0 0.06em; }
 .mega .line > span, .mega-2 .line > span { display: inline-block; }
-.outline { color: transparent; -webkit-text-stroke: 2px var(--ink); text-stroke: 2px var(--ink); }
-.outline-light { -webkit-text-stroke-color: #fff; }
+.outline { color: var(--ink); -webkit-text-fill-color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.outline-light { color: #fff; -webkit-text-stroke-color: #fff; }
 .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Line-by-line reveal: hero on load, other headings when scrolled into view. */
@@ -33,11 +33,12 @@ html:not(.preloaded) .mega { --base: 0.95s; } /* wait for the preloader on first
 /* ---------- Hero ---------- */
 .hero {
   position: relative; max-width: 1320px; min-height: calc(100vh - 66px);
-  grid-template-columns: 1.15fr 0.85fr; gap: 32px; padding: 56px 24px 64px; align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 32px; padding: 56px 24px 64px; align-items: start;
 }
 .hero .eyebrow { margin-bottom: 20px; }
 .hero .lead { margin-top: 24px; }
-.hero-visual { min-height: 420px; }
+.hero-visual { min-height: 420px; margin-top: 40px; }
+.hero-visual > .mock:not(.mock-small):not(.mock-tiny) { width: 100%; } /* fixed box: the web-font swap cannot move it */
 .mock.mock-tiny { position: absolute; right: 2%; bottom: 0; margin: 0; max-width: 220px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; border-radius: 16px; }
 .mock, .mock-small, .mock-tiny { will-change: transform; }
 
@@ -46,6 +47,7 @@ html:not(.preloaded) .mega { --base: 0.95s; } /* wait for the preloader on first
   position: absolute; right: 24px; bottom: 34px; margin: 0; transform: rotate(-4deg);
   border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink);
   background: #fff; padding: 10px 14px; z-index: 2;
+  width: min(390px, calc(100% - 48px)); min-height: 64px; display: flex; align-items: center;
 }
 .live-sticker[data-state='ready'] { background: var(--lime); }
 .live-sticker[data-state='cloud'] { background: var(--cloud-soft); }
@@ -71,8 +73,8 @@ main { overflow-x: clip; }
 .marquee[data-reverse] .marquee-track { animation-direction: reverse; }
 .marquee.is-paused .marquee-track, .marquee.is-offscreen .marquee-track { animation-play-state: paused; }
 .marquee-track span { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(30px, 5vw, 64px); letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
-.marquee .outline { -webkit-text-stroke-color: #fff; }
-.marquee-alt .outline { -webkit-text-stroke-color: var(--ink); }
+.marquee .outline { color: #fff; -webkit-text-stroke-color: #fff; }
+.marquee-alt .outline { color: var(--ink); -webkit-text-stroke-color: var(--ink); }
 .marquee-track i { font-style: normal; color: var(--lime); font-size: clamp(20px, 3vw, 36px); }
 .marquee-alt .marquee-track i { color: var(--primary); }
 .marquee-pause {

@@ -11,6 +11,10 @@
  */
 @import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/manrope';
+/* Metric-matched fallbacks (measured against the real fonts): text keeps the same size while the
+   web fonts load, so the swap does not move anything (no layout shift). */
+@font-face { font-family: 'Manrope Fallback'; src: local('Arial'), local('Helvetica'); size-adjust: 101.91%; ascent-override: 105%; descent-override: 29.44%; line-gap-override: 0%; }
+@font-face { font-family: 'Fraunces Fallback'; src: local('Georgia'); size-adjust: 93.56%; ascent-override: 104.75%; descent-override: 27.79%; line-gap-override: 0%; }
 
 :root {
   color-scheme: light;
@@ -44,7 +48,7 @@
   --device-ink: #0f766e;
   --device-soft: #e3f8f5;
   --cloud: #f59e0b;
-  --cloud-ink: #b45309;
+  --cloud-ink: #a14a07; /* 5.0:1 on the lavender cards, 5.5:1 on cloud-soft */
   --cloud-soft: #fef3e2;
 
   /* One electric accent, used sparingly for stickers and highlights. */
@@ -66,8 +70,8 @@
   --glow: 0 0 0 1px rgb(124 58 237 / 0.18), 0 18px 40px -12px rgb(124 58 237 / 0.45);
 
   /* Type */
-  --font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font: 'Manrope Variable', 'Manrope', 'Manrope Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces', 'Fraunces Fallback', Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 
   /* Motion */
