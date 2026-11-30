@@ -26,6 +26,7 @@ import { pickInitialNote } from './ui/landing';
 import { renderOfflineGuide } from './ui/offline-guide';
 import { isPaletteShortcut, type Command } from './ui/commands';
 import { openPalette } from './ui/palette';
+import { renderRace, type Lane } from './ui/race';
 import { setupPageTransitions } from './ui/page-transition';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
@@ -953,7 +954,14 @@ async function runCompare(): Promise<void> {
   // Compare runs exactly one attempt per side (no fallback), so each card shows a pure result.
   const localOnly: Attempt[] = [{ mode: InferenceMode.ONLY_ON_DEVICE, expected: 'on_device', shield: false, retry: false, label: 'Gemini Nano' }];
   const cloudOnly: Attempt[] = [{ mode: InferenceMode.ONLY_IN_CLOUD, expected: 'in_cloud', shield: cfg().privacyShieldEnabled, retry: true, label: 'Cloud' }];
-  await Promise.all([execute(0, 'summarize', local, args, localOnly), execute(1, 'summarize', cloud, args, cloudOnly)]);
+  raceStart = performance.now();
+  const ticker = setInterval(updateRace, 100); // timers only; the answers stream separately
+  try {
+    await Promise.all([execute(0, 'summarize', local, args, localOnly), execute(1, 'summarize', cloud, args, cloudOnly)]);
+  } finally {
+    clearInterval(ticker);
+  }
+  updateRace();
   state.busy = false;
   renderActions();
 }
@@ -1010,6 +1018,32 @@ function renderOutput(): void {
   }
   el.output.className = `output ${state.compare ? 'is-compare' : ''}`;
   el.output.replaceChildren(...state.runs.map(renderRun));
+  if (state.compare) el.output.prepend(raceView());
+}
+
+// ---------------------------------------------------------------------------
+// Route Race (Compare): live timers, real numbers, winner sticker
+// ---------------------------------------------------------------------------
+
+let raceStart = 0;
+
+function raceLanes(): Lane[] {
+  return state.runs.slice(0, 2).map((v, i) => ({
+    label: i === 0 ? 'On-device' : 'Cloud',
+    kind: i === 0 ? 'on_device' : 'in_cloud',
+    latencyMs: v.result?.latencyMs,
+    failed: Boolean(v.error),
+  }));
+}
+
+function raceView(): HTMLElement {
+  return renderRace(raceLanes(), raceStart ? performance.now() - raceStart : 0);
+}
+
+/** Refresh just the race strip (cheap), leaving the streaming answers alone. */
+function updateRace(): void {
+  if (!state.compare) return;
+  el.output.querySelector('.race')?.replaceWith(raceView());
 }
 
 function renderRun(v: RunView): HTMLElement {

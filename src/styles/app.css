@@ -592,3 +592,22 @@
 .cp-empty { padding: 14px; color: var(--ink-3); text-align: center; }
 .cp-foot { margin: 0; padding: 8px 16px 12px; border-top: 1px solid var(--border); }
 @media (max-width: 860px) { .kbd-btn { display: none; } }
+
+/* ---------- Route Race (Compare) ---------- */
+.race { display: grid; gap: 10px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface-solid); box-shadow: 5px 5px 0 var(--ink); }
+.race-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.race-lane { position: relative; display: grid; grid-template-columns: 74px 1fr 58px; align-items: center; gap: 10px; }
+.race-name { font-weight: 800; font-size: 13px; }
+.race-on_device .race-name { color: var(--device-ink); }
+.race-in_cloud .race-name { color: var(--cloud-ink); }
+.race-track { position: relative; height: 14px; border-radius: 0 7px 7px 0; background: var(--surface-3); }
+.race-fill { position: absolute; inset: 0; border-radius: 0 7px 7px 0; transform-origin: left; transition: transform 100ms linear; }
+.race-on_device .race-fill { background: var(--device); }
+.race-in_cloud .race-fill { background: var(--cloud); }
+.race-runner { position: absolute; top: -3px; width: 18px; height: 20px; border-radius: 6px; background: var(--ink); transition: left 100ms linear; }
+.race-time { font-family: var(--mono); font-size: 12.5px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.race-lane.is-failed .race-time { color: var(--bad); }
+.race-winner { position: absolute; right: -6px; top: -20px; z-index: 1; animation: winner-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes winner-pop { from { transform: scale(0) rotate(-14deg); } to { transform: scale(1) rotate(-6deg); } }
+.race-summary { margin: 2px 0 0; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .race-fill, .race-runner { transition: none; } .race-winner { animation: none; } }
