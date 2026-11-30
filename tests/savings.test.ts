@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeSavings, median, readSummary, SUMMARY_KEY, writeSummary, type SavingsInput } from '../src/data/savings';
+import { computeSavings, describeSavings, median, readSummary, SUMMARY_KEY, writeSummary, type SavingsInput } from '../src/data/savings';
 
 const ev = (source: 'on_device' | 'in_cloud', chars: number, latencyMs: number, redactions = 0): SavingsInput => ({ source, chars, latencyMs, redactions });
 
@@ -63,5 +63,17 @@ describe('summary storage', () => {
     const throwing = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
     expect(() => writeSummary(computeSavings([]), throwing)).not.toThrow();
     expect(readSummary(throwing)).toBeNull();
+  });
+});
+
+describe('describeSavings', () => {
+  it('pluralises and formats', () => {
+    expect(describeSavings({ cloudCallsAvoided: 1, charsKeptLocal: 1, requests: 1 })).toEqual({
+      calls: '1 cloud call avoided', chars: '1 character kept on-device', empty: false,
+    });
+    expect(describeSavings({ cloudCallsAvoided: 1234, charsKeptLocal: 56789, requests: 2000 })).toMatchObject({
+      calls: '1,234 cloud calls avoided', chars: '56,789 characters kept on-device',
+    });
+    expect(describeSavings({ cloudCallsAvoided: 0, charsKeptLocal: 0, requests: 0 }).empty).toBe(true);
   });
 });

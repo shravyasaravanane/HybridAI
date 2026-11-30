@@ -93,3 +93,17 @@ export function readSummary(storage: KV | null = defaultStorage()): SavingsSumma
     return null;
   }
 }
+
+/** Short, correctly pluralised savings text for the app's counter. */
+export function describeSavings(s: Pick<SavingsSummary, 'cloudCallsAvoided' | 'charsKeptLocal' | 'requests'>): {
+  calls: string;
+  chars: string;
+  empty: boolean;
+} {
+  const nf = new Intl.NumberFormat('en-US');
+  return {
+    calls: `${nf.format(s.cloudCallsAvoided)} cloud call${s.cloudCallsAvoided === 1 ? '' : 's'} avoided`,
+    chars: `${nf.format(s.charsKeptLocal)} character${s.charsKeptLocal === 1 ? '' : 's'} kept on-device`,
+    empty: s.requests === 0,
+  };
+}

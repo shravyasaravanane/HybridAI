@@ -15,7 +15,7 @@ import { computeStats, Ledger, type LedgerEvent } from './data/ledger';
 import { signInWithGoogle, signOutUser, watchUser } from './data/auth';
 import { SAMPLE_NOTES } from './data/samples';
 import { saveSettings, watchSettings } from './data/settings';
-import { computeSavings, writeSummary } from './data/savings';
+import { computeSavings, describeSavings, writeSummary } from './data/savings';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { h, renderMarkdown, timeAgo } from './ui/dom';
@@ -184,6 +184,7 @@ function onUser(user: User): void {
     state.events = events;
     // Counts only (no note text) so the website can show what was kept on-device.
     writeSummary(computeSavings(events));
+    renderSavings();
     renderInsights();
   });
 }
@@ -270,6 +271,7 @@ const el = {} as {
   editor: HTMLElement;
   meta: HTMLElement;
   route: HTMLElement;
+  savings: HTMLElement;
   actions: HTMLElement;
   output: HTMLElement;
   insights: HTMLElement;
@@ -289,6 +291,7 @@ function buildShell(): void {
   el.editor = h('div', { class: 'editor-inner' });
   el.meta = h('footer', { class: 'editor-meta' });
   el.route = h('div', { class: 'route-card' });
+  el.savings = h('div', { class: 'savings', role: 'status', 'aria-live': 'polite' });
   el.actions = h('div', { class: 'actions' });
   el.output = h('div', { class: 'output' });
   el.insights = h('div', { class: 'drawer-backdrop', hidden: true });
@@ -321,6 +324,7 @@ function buildShell(): void {
     { class: 'pane pane-ai', 'aria-label': 'AI assistant' },
     el.route,
     el.actions,
+    el.savings,
     el.output,
   );
 
@@ -330,6 +334,7 @@ function buildShell(): void {
   renderHeader();
   renderBanner();
   renderActions();
+  renderSavings();
   renderOutput();
   renderTabs();
   renderEditor();
@@ -1012,6 +1017,20 @@ function applyToNote(fn: (body: string) => string, msg: string): void {
 // Insights drawer
 // ---------------------------------------------------------------------------
 
+/** Savings counter: cloud calls avoided + characters kept on-device (Insights metadata only). */
+function savingsView(): HTMLElement {
+  const d = describeSavings(computeSavings(state.events));
+  return h('div', { class: 'savings-inner' },
+    h('span', { class: 'savings-icon', 'aria-hidden': 'true' }, shieldIcon()),
+    d.empty
+      ? h('span', {}, 'Your savings appear here: every on-device answer is a cloud call avoided.')
+      : h('span', {}, h('strong', {}, d.calls), ' · ', h('strong', {}, d.chars)));
+}
+
+function renderSavings(): void {
+  if (el.savings) el.savings.replaceChildren(savingsView());
+}
+
 function renderInsights(): void {
   el.insights.hidden = !state.insightsOpen;
   if (!state.insightsOpen) return;
@@ -1045,6 +1064,7 @@ function renderInsights(): void {
     h('div', { class: 'drawer-head' },
       h('div', {}, h('h2', {}, 'Insights'), h('p', { class: 'muted small' }, 'Where your AI requests ran, and why. Stored in Firestore as metadata only, never note text.')),
       h('button', { class: 'btn btn-ghost', onclick: close, 'aria-label': 'Close insights' }, '✕')),
+    h('div', { class: 'savings savings-lg' }, savingsView()),
     h('div', { class: 'tiles' },
       tile('Requests', fmt(s.total)),
       tile('Ran on-device', `${devPct}%`, `${fmt(s.onDevice)} requests · ${fmt(s.charsKeptLocal)} chars never uploaded`),

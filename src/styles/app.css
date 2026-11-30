@@ -372,3 +372,12 @@
 .receipt-arrow { color: var(--ink-3); }
 .receipt-kept { font-weight: 700; color: var(--device-ink); }
 .receipt-text { background: var(--surface-solid); }
+
+/* ---------- Savings counter ---------- */
+.savings-inner {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: 14px; font-size: 13px; color: var(--ink-2);
+  background: var(--device-soft); border: 1px solid rgb(20 184 166 / 0.35);
+}
+.savings-inner strong { color: var(--device-ink); font-variant-numeric: tabular-nums; }
+.savings-icon { color: var(--device-ink); display: inline-flex; margin-top: 2px; }
+.savings-lg .savings-inner { font-size: 15px; padding: 14px 16px; }
