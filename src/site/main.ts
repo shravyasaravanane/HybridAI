@@ -244,6 +244,10 @@ function init(): void {
   setupLinks();
   pauseSvgAnimations();
   void updateLiveChip();
+  // Installable PWA: one service worker (scope /) precaches the website and the app.
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('[sw] registration failed', err));
+  }
   window.addEventListener('online', () => void updateLiveChip());
   window.addEventListener('offline', () => void updateLiveChip());
 }

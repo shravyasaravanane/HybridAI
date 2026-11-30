@@ -1,12 +1,22 @@
 {
+  "id": "/app/",
   "name": "Tandem Notes",
   "short_name": "Tandem",
-  "description": "Private-first AI notebook: on-device Gemini Nano with cloud fallback via Firebase AI Logic.",
-  "start_url": "/",
+  "description": "Private-first AI notebook: Gemini Nano on-device with cloud fallback via Firebase AI Logic.",
+  "start_url": "/app/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F6F2FF",
   "theme_color": "#7C3AED",
+  "categories": ["productivity", "education"],
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Open my notes", "short_name": "Notes", "url": "/app/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "How Tandem Notes works", "short_name": "About", "url": "/" }
   ]
 }
