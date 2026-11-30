@@ -1,5 +1,6 @@
 import './styles/theme.css';
 import './styles/app.css';
+import './styles/interactions.css';
 import type { User } from 'firebase/auth';
 import { InferenceMode } from 'firebase/ai';
 import { initFirebase, isConfigured, loadAppConfig, RC_DEFAULTS, type AppConfig, type FirebaseServices } from './firebase';
@@ -29,6 +30,8 @@ interface RunView {
   expected: Source;
   result?: RunResult;
   error?: string;
+  /** The source badge has already pulsed for this result (pulse exactly once). */
+  pulsed?: boolean;
 }
 
 interface State {
@@ -885,7 +888,7 @@ function renderRun(v: RunView): HTMLElement {
   const r = v.result;
   const header = h('div', { class: 'run-head' },
     h('span', { class: 'run-label' }, v.label),
-    v.source ? sourceBadge(v.source) : h('span', { class: 'badge badge-pending' }, v.error ? 'Failed' : 'Working…'),
+    v.source ? pulseOnce(v, sourceBadge(v.source)) : h('span', { class: 'badge badge-pending' }, v.error ? 'Failed' : 'Working…'),
     r && h('span', { class: 'latency', title: r.shieldMs > 30 ? `Includes ${fmt(r.shieldMs)} ms of on-device Privacy Shield` : '' }, `${fmt(r.latencyMs)} ms`),
   );
 
@@ -893,7 +896,8 @@ function renderRun(v: RunView): HTMLElement {
   if (v.error) {
     body.append(h('p', { class: 'error' }, v.error));
   } else if (!r && !v.text) {
-    body.append(h('p', { class: 'muted small stage' }, h('span', { class: 'spinner' }), v.stage));
+    body.append(h('p', { class: 'muted small stage', role: 'status' }, h('span', { class: 'spinner' }), v.stage),
+      h('div', { class: 'skeleton', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
   } else if (r?.task === 'actions') {
     body.append(renderActionItems(r));
   } else if (r?.task === 'tags') {
@@ -1142,3 +1146,12 @@ const googleIcon = () => svg(`<path d="M21 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.1a4.
 
 // Start the app once every module-level binding above is initialized.
 start();
+
+/** Adds a one-time pulse to the source badge when a result first arrives. */
+function pulseOnce(v: RunView, badge: HTMLElement): HTMLElement {
+  if (v.result && !v.pulsed) {
+    v.pulsed = true;
+    badge.classList.add('pulse-once');
+  }
+  return badge;
+}

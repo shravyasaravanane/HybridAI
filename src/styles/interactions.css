@@ -1,0 +1,82 @@
+/*
+ * Hover, active and focus states (shared by the website and the app).
+ * Every movement here is switched off under prefers-reduced-motion at the
+ * bottom of this file, leaving only colour changes.
+ */
+
+/* ---------- Cards: lift 6px, violet glow, gradient border fades in ---------- */
+.lift, .action, .tile, .ob-card, .run {
+  transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease), border-color var(--t) var(--ease);
+}
+.lift::after, .action::after, .tile::after, .ob-card::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity var(--t) var(--ease);
+}
+.tile, .ob-card { position: relative; }
+.lift:hover, .action:hover:not(:disabled), .tile:hover, .ob-card:hover {
+  transform: translateY(-6px); box-shadow: var(--shadow-lift);
+}
+.lift:hover::after, .action:hover:not(:disabled)::after, .tile:hover::after, .ob-card:hover::after,
+.lift:focus-within::after, .action:focus-visible::after { opacity: 1; }
+.action:active:not(:disabled) { transform: translateY(-2px) scale(0.99); box-shadow: var(--shadow); }
+.run:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+
+/* ---------- Note list items ---------- */
+.note-item { transition: background var(--t) var(--ease), border-color var(--t) var(--ease), transform var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+.note-item:hover:not(.is-active) { background: var(--surface-strong); border-color: var(--border); transform: translateX(3px); }
+.note-item:active { transform: scale(0.99); }
+.note-item:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+/* ---------- Tags ---------- */
+.chip-tag { transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+.chip-tag:hover { background: var(--grad-soft); color: var(--primary); transform: translateY(-1px); }
+.chip-x { transition: background var(--t-fast), color var(--t-fast); }
+.chip-x:hover { background: var(--bad-soft); color: var(--bad); }
+.tag-input:hover { border-color: var(--primary); }
+.tag-input:focus { border-style: solid; border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgb(124 58 237 / 0.2); }
+
+/* ---------- Mode switch ---------- */
+.segmented button { transition: background var(--t) var(--ease), color var(--t) var(--ease), transform var(--t-fast) var(--ease); }
+.segmented button:hover:not(.is-on) { background: var(--surface-3); color: var(--ink); }
+.segmented button:active { transform: scale(0.95); }
+.segmented button:focus-visible { outline-offset: 0; }
+
+/* ---------- Header pills ---------- */
+.pill { transition: border-color var(--t) var(--ease), background var(--t) var(--ease), transform var(--t-fast) var(--ease), box-shadow var(--t) var(--ease); }
+.pill-toggle:hover { border-color: var(--border-strong); background: var(--surface-solid); transform: translateY(-1px); box-shadow: var(--shadow); }
+.pill-toggle:active { transform: translateY(0) scale(0.97); }
+.pill-btn { transition: box-shadow var(--t) var(--ease), transform var(--t-fast) var(--ease); }
+.pill-btn:hover { box-shadow: var(--glow); }
+.pill-btn:active { transform: scale(0.95); }
+.avatar { transition: box-shadow var(--t) var(--ease), transform var(--t-fast); }
+.avatar:hover { box-shadow: var(--glow); }
+.brand { transition: opacity var(--t-fast); }
+.brand:hover { opacity: 0.85; }
+
+/* ---------- Inputs ---------- */
+.search, .ask-input, .select { transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+.search:hover, .ask-input:hover:not(:disabled), .select:hover:not(:disabled) { border-color: var(--border-strong); }
+.search:focus, .ask-input:focus, .select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgb(124 58 237 / 0.2); }
+.title-input:focus-visible, .body-input:focus-visible { outline: none; }
+.pane-editor:focus-within { border-color: var(--border-strong); }
+
+/* ---------- Mobile tabs ---------- */
+.tab { transition: background var(--t) var(--ease), color var(--t) var(--ease), transform var(--t-fast); }
+.tab:hover:not(.is-active) { background: var(--surface-3); color: var(--ink); }
+.tab:active { transform: scale(0.97); }
+
+/* ---------- Details / disclosure ---------- */
+.sent summary { transition: color var(--t-fast); border-radius: 6px; }
+.sent summary:hover { color: var(--primary); }
+
+/* ---------- Reduced motion: colour only ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover, .action:hover:not(:disabled), .tile:hover, .ob-card:hover, .run:hover,
+  .note-item:hover:not(.is-active), .chip-tag:hover, .pill-toggle:hover,
+  .action:active:not(:disabled), .note-item:active, .segmented button:active, .tab:active,
+  .pill-toggle:active, .pill-btn:active, .btn:active:not(:disabled) { transform: none; }
+  .pulse-once { animation: none; }
+}
