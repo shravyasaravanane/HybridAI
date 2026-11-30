@@ -151,7 +151,6 @@ code, pre { font-family: var(--mono); }
   background: var(--surface);
   border: 1px solid var(--border);
   backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
 }
 
 /* ---------- Logo (two overlapping rings) ---------- */

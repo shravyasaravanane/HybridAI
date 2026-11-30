@@ -16,7 +16,7 @@ export const SAMPLE_NOTES: Partial<Note>[] = [
 
 TODO: redo problem set 4 Q2 (Gantt chart for RR with q=4) before Thursday's lab. Ask the TA about preemptive SJF in office hours.
 
-Tip: turn on the offline demo (click "Online" in the header) and press Summarize or Action items: Gemini Nano answers with no network.`,
+Tip: click "Online" in the header, choose "Start offline demo", then press Summarize or Action items: Gemini Nano answers with no network.`,
   },
   {
     title: 'Client call: Priya Sharma (try Privacy Shield)',

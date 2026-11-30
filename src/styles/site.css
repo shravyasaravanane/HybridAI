@@ -20,7 +20,7 @@
 .nav {
   position: sticky; top: 0; z-index: 50;
   background: rgb(246 242 255 / 0.72); border-bottom: 1px solid var(--border);
-  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 .nav-inner { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
 .nav .logo { margin-right: auto; border-radius: 12px; }
@@ -58,7 +58,7 @@
 .live-chip {
   display: inline-flex; align-items: center; gap: 10px; margin: 26px 0 0; padding: 9px 16px; border-radius: var(--radius-pill);
   background: var(--surface-strong); border: 1px solid var(--border); font-size: 14px; color: var(--ink-2);
-  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 .live-chip strong { color: var(--ink); }
 .live-sub { color: var(--ink-3); }
@@ -238,7 +238,7 @@
 .footer-built { margin: 0; color: var(--ink-3); }
 
 /* ---------- Footer ---------- */
-.footer { border-top: 1px solid var(--border); background: rgb(255 255 255 / 0.5); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+.footer { border-top: 1px solid var(--border); background: rgb(255 255 255 / 0.5); backdrop-filter: var(--blur); }
 .footer-inner { max-width: 1180px; margin: 0 auto; padding: 28px 20px; color: var(--ink-3); }
 
 
@@ -253,7 +253,7 @@
     position: absolute; left: 12px; right: 12px; top: calc(100% + 8px);
     flex-direction: column; align-items: stretch; gap: 4px; padding: 12px; border-radius: 18px;
     background: rgb(253 251 255 / 0.985); border: 1px solid var(--border); box-shadow: var(--shadow-lift);
-    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
     opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden;
     transition: opacity var(--t) var(--ease), transform var(--t) var(--ease), visibility 0s linear var(--t);
   }
