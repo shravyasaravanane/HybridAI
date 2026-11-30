@@ -16,7 +16,7 @@
 
 **How we use Firebase AI Logic.** All AI runs through the Hybrid Inference SDK (`firebase/ai`). A tested router picks `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE` or `ONLY_IN_CLOUD` for each request, and we report where it really ran from the SDK's `inferenceSource`. We stream with `generateContentStream`, use one JSON Schema as both the on-device `responseConstraint` and the cloud `responseJsonSchema`, and download Nano with `initializeDeviceModel`. We read the SDK source and found that its fallback doesn't cover a mid-request Nano failure, and doesn't redact what it sends. So we built an explicit chain on top: Nano first, then a redacted cloud retry with backoff, and Nano as the backup when the cloud is down.
 
-**Privacy Shield.** Before any cloud attempt, Gemini Nano and pattern rules replace names, emails, phone numbers and IDs with placeholders on the device. The answer is restored locally, and "What left my device" shows the exact prompt the cloud received.
+**Privacy Shield.** Before any cloud attempt, Gemini Nano and pattern rules replace names, emails, phone numbers, addresses and IDs with placeholders on the device. The answer is restored locally, and "What left my device" shows the exact prompt the cloud received.
 
 **Firebase, each with a job.** App Check with limited-use tokens protects every Gemini call. Remote Config controls the routing threshold, cloud model, prompt templates and a cloud kill-switch, with no redeploy. Anonymous Auth upgrades to Google so notes follow you. Firestore syncs notes, settings and a metadata-only routing ledger with offline cache, under owner-only rules. Hosting serves an offline-capable app.
 

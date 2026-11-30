@@ -32,7 +32,7 @@ export function renderOnboarding(p: OnboardingProps): HTMLElement {
       card('ob-cloud', `Cloud · ${p.cloudModel}`,
         `Documents over ${p.maxChars.toLocaleString('en-US')} characters, or browsers without a local model, use Gemini in the cloud through Firebase AI Logic. If one side fails, the other takes over.`),
       card('ob-shield', 'Privacy Shield',
-        'Before anything goes to the cloud, names, emails, phone numbers and IDs are swapped for placeholders on this device, then restored in the answer. Device-only notes never leave at all.'),
+        'Before anything goes to the cloud, names, emails, phone numbers, addresses and IDs are swapped for placeholders on this device, then restored in the answer. Device-only notes never leave at all.'),
     ),
     h('div', { class: 'ob-foot' },
       h('button', { class: 'btn', onclick: p.onTryOffline, title: 'Simulates airplane mode: cloud AI and sync pause, Gemini Nano keeps working' }, 'Try the offline demo'),

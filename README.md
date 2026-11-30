@@ -28,7 +28,7 @@ Note apps with AI send your private notes to a server, and they stop working whe
 | **Compare on-device vs cloud** | Runs the same task on both paths and shows timings |
 | **Insights** | Shows where each request ran, why, how long it took, and how much text never left the device |
 | **Device-only notes** | Private notes that never sync to Firestore. AI on them always runs on Gemini Nano |
-| **Privacy Shield** | Redacts sensitive details on-device before any text goes to the cloud |
+| **Privacy Shield** | Redacts personal data on-device before any text goes to the cloud: emails, phone numbers, street addresses, card and ID numbers by pattern rules (always on), plus names and organisations when Gemini Nano is available |
 | **Routing modes** | Auto, Local or Cloud, chosen by the user |
 | **Privacy receipt** | After every answer: where it ran, characters sent, each redaction (placeholder ← original kept on device) and the exact text that left |
 | **Savings counter** | Cloud calls avoided and characters kept on-device, from Insights metadata only |

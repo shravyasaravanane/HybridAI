@@ -92,3 +92,44 @@ describe('chunking', () => {
     expect(Math.max(...chunks.map((c) => c.length))).toBeLessThanOrEqual(5000);
   });
 });
+
+describe('street address rule (works without Gemini Nano)', () => {
+  const addresses = (t: string) => findPatternEntities(t).filter((e) => e.type === 'ADDRESS').map((e) => e.text);
+
+  it('finds common street address formats', () => {
+    expect(addresses('Office address: 1180 Harbor Street, Suite 4, Oakland CA 94607.')).toEqual(['1180 Harbor Street, Suite 4']);
+    expect(addresses('Meet at 12 MG Road tomorrow')).toEqual(['12 MG Road']);
+    expect(addresses('221B Baker Street, London')).toEqual(['221B Baker Street']);
+    expect(addresses('Flat at 45 Anna Salai, Chennai')).toEqual(['45 Anna Salai']);
+    expect(addresses('Ship to 9 North Park Ave. by Friday')).toEqual(['9 North Park Ave.']);
+  });
+
+  it('does not flag ordinary study text, dates or amounts', () => {
+    for (const t of [
+      'Revise chapters 4 to 6 for the 12 Dec quiz',
+      'Lecture 7: CPU scheduling. Round Robin uses a time quantum.',
+      'The molar mass of water is 18 g/mol.',
+      'Budget: $4,000 approved for parts and $1,250 for travel.',
+      'Book a meeting with Prof. Rao on 5 Dec at 2pm',
+      'Problem set 4 Q2 before Thursday lab',
+    ]) expect(addresses(t), t).toEqual([]);
+  });
+
+  it('the redacted text keeps the city but not the street', () => {
+    const r = applyRedactions('Office: 1180 Harbor Street, Suite 4, Oakland CA', findPatternEntities('Office: 1180 Harbor Street, Suite 4, Oakland CA'));
+    expect(r.redacted).toBe('Office: [ADDRESS_1], Oakland CA');
+  });
+});
+
+describe('address rule on real app content', () => {
+  it('flags only the real address across all demo notes and self-test fixtures', async () => {
+    const { SAMPLE_NOTES } = await import('../src/data/samples');
+    const F = await import('../src/selftest/fixtures');
+    const texts = [
+      ...SAMPLE_NOTES.map((n) => `${n.title}\n${n.body}`),
+      ...[F.LECTURE, F.SHORT, F.TODOS, F.DEVICE_ONLY, F.TAMIL, F.HINDI, F.FRENCH, F.EMOJI, F.DOLLARS, F.CODE, F.INJECTION].map((f) => `${f.title}\n${f.body}`),
+    ];
+    const found = texts.flatMap((t) => findPatternEntities(t).filter((e) => e.type === 'ADDRESS').map((e) => e.text));
+    expect(found).toEqual(['1180 Harbor Street, Suite 4']);
+  });
+});

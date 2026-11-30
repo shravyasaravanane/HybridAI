@@ -1,7 +1,7 @@
 /**
  * Privacy Shield: before any prompt can reach the cloud model, personal data is
  * replaced by placeholders like [PERSON_1] / [EMAIL_1]. Detection runs locally:
- *   1. deterministic patterns (emails, phones, cards w/ Luhn, IDs, IPs), always on
+ *   1. deterministic patterns (emails, phones, cards w/ Luhn, IDs, IPs, street addresses), always on
  *   2. Gemini Nano entity extraction (names, addresses, places, orgs) when the
  *      on-device model is available. See engine.ts `detectEntitiesOnDevice`.
  * The cloud response is then re-hydrated locally, so the user sees real names
@@ -46,6 +46,12 @@ const PATTERNS: { type: EntityType; re: RegExp; accept?: (m: string) => boolean 
   { type: 'ID', re: /\b\d{3}-\d{2}-\d{4}\b/g }, // US SSN format
   { type: 'ID', re: /\b\d{4}[ -]\d{4}[ -]\d{4}\b/g }, // 12-digit national IDs (e.g. Aadhaar)
   { type: 'IP', re: /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g },
+  // Street addresses: house number + 1-4 capitalised words + street type (+ optional unit).
+  // Lets the shield redact addresses even when Gemini Nano is not available.
+  {
+    type: 'ADDRESS',
+    re: /\b\d{1,5}[A-Z]?\s+(?:[A-Z][A-Za-z'.-]*\s+){1,4}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Terrace|Highway|Hwy|Square|Sq|Nagar|Marg|Salai|Cross)\b\.?(?:,?\s+(?:Suite|Apt|Apartment|Unit|Flat|Floor)\s+[\w-]+)?/g,
+  },
   {
     type: 'PHONE',
     re: /(?<![\w.])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{1,4}\)[\s.-]?)?\d{2,5}(?:[\s.-]?\d{2,5}){1,4}(?![\w])/g,

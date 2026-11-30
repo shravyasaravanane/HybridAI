@@ -36,7 +36,7 @@ Next steps:
 - Daniel to check WhatsApp Business API pricing by next Wednesday.
 - Schedule a demo with Dr. Okafor in the first week of December.
 
-Tip: switch routing to "Cloud" and run Summarize, then open "What left my device" to see that the cloud model only received placeholders like [PERSON_1] and [EMAIL_1]. Emails, phones, card and ID numbers are caught by pattern rules everywhere; names and addresses are detected by Gemini Nano, so click "Get Gemini Nano" first.`,
+Tip: switch routing to "Cloud" and run Summarize, then open "What left my device" to see that the cloud model only received placeholders like [PERSON_1] and [EMAIL_1]. Emails, phones, card and ID numbers and street addresses are caught by pattern rules everywhere; names and organisations are detected by Gemini Nano, so click "Get Gemini Nano" first.`,
   },
   {
     title: 'Journal: rough week (device-only)',

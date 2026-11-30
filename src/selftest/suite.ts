@@ -337,7 +337,7 @@ export function evaluate(c: Case, o: Outcome, env: Env, expected: Path[]): Check
       ? { name: 'privacy: names/places redacted', status: 'PASS', detail: `"${s}" never sent` }
       : nanoReady(env) && !(c.faults ?? []).includes('nano-missing')
         ? { name: 'privacy: names/places redacted', status: 'WARN', detail: `"${s}" was sent: Gemini Nano's entity scan missed it` }
-        : { name: 'privacy: names/places redacted', status: 'WARN', detail: `"${s}" was sent: names and addresses need Gemini Nano, which is not available here (pattern rules cover emails, phones, cards, IDs)` });
+        : { name: 'privacy: names/places redacted', status: 'WARN', detail: `"${s}" was sent: names and organisations need Gemini Nano, which is not available here (pattern rules cover emails, phones, cards, IDs and street addresses)` });
   }
   if (o.ledger) {
     const ledgerJson = JSON.stringify(o.ledger);

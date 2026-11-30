@@ -755,7 +755,7 @@ function renderRoute(): void {
           ? (state.overrides.privacyShieldEnabled === false ? 'Privacy Shield is off (your local playground override).' : 'Privacy Shield is disabled by Remote Config.')
           : state.device === 'available'
             ? 'Privacy: before any cloud attempt, Gemini Nano and pattern rules redact personal data.'
-            : 'Privacy: before any cloud attempt, pattern rules redact emails, phones, cards & IDs.'),
+            : 'Privacy: before any cloud attempt, pattern rules redact emails, phones, cards, IDs & street addresses. Names need Gemini Nano.'),
     scope === 'selection' && h('p', { class: 'small muted' }, 'Using your text selection only.'),
   ));
   renderActions();
