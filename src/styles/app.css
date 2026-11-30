@@ -555,3 +555,19 @@
 .og-req li::before { content: '•'; position: absolute; left: 6px; color: var(--primary); font-weight: 900; }
 .og-req { border-style: dashed; border-color: var(--border-strong); }
 @media (max-width: 860px) { .og-grid { grid-template-columns: 1fr; } }
+
+/* ---------- v2 energy, applied lightly to the app (readability first) ---------- */
+.brand-name { font-weight: 800; letter-spacing: -0.02em; }
+.title-input { font-weight: 800; letter-spacing: -0.03em; }
+.route-card { border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.route-card.is-blocked { box-shadow: 5px 5px 0 var(--bad); }
+.route-label {
+  display: inline-block; padding: 3px 9px; border-radius: 7px; background: var(--lime); color: var(--ink);
+  transform: rotate(-2deg); box-shadow: 0 4px 10px -6px rgb(36 27 61 / 0.5);
+}
+.action:hover:not(:disabled) { border-color: var(--ink); }
+.run-label { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; }
+.drawer h2, .ob h2, .st-head h2 { font-weight: 800; text-transform: uppercase; letter-spacing: -0.03em; }
+.tile-value { font-weight: 800; }
+.segmented button.is-on { box-shadow: 0 6px 16px -8px rgb(124 58 237 / 0.8), inset 0 0 0 2px rgb(255 255 255 / 0.25); }
+@media (prefers-reduced-motion: reduce) { .route-label { transform: none; } }
