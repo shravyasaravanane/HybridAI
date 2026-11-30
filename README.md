@@ -5,10 +5,13 @@ A notes app that runs AI on your device with Gemini Nano when it can, and falls 
 
 - **Website:** https://hybridai-bfc6d.web.app
 - **App:** https://hybridai-bfc6d.web.app/app/ (one click from the website)
+- **AI self-test:** https://hybridai-bfc6d.web.app/app/?selftest
 - **Demo video (3 min):** [YOUR_YOUTUBE_LINK]
 - **License:** Apache-2.0
 
 > Open the live app in desktop **Chrome** (see "Enable Gemini Nano" below). Without Gemini Nano the app still works, using the cloud path.
+
+**Live URLs.** `/` is always the website, even after you have used the app. **Try the app** opens `/app/` with a short page transition (instant with reduced motion; Back returns to the website). The first visit lands on the **Lecture 7** note with **Summarize** highlighted and a one-time tip; after that the app reopens the note you had open last. The installed app starts at `/app/`.
 
 ---
 
@@ -35,6 +38,12 @@ Note apps with AI send your private notes to a server, and they stop working whe
 | **Routing playground** | Try a different on-device budget or turn the Privacy Shield off for this browser only. Remote Config is never changed |
 | **Study mode** | Flashcards and a 3-question quiz from the open note, on the same routing policy |
 | **Installable, works offline** | Install as an app. The website and the app shell load in airplane mode |
+| **Offline guide** | Click the connection pill (or **?** → Offline guide): live connection and Gemini Nano status, a safe offline simulation, real airplane-mode steps for Windows, Mac and phones, and exactly what works offline and what doesn't |
+| **Command palette** | **Ctrl+K** / **⌘K**: run any AI task, switch routing mode, compare, open Insights or the Offline guide, toggle the offline demo, new note, reset demo |
+| **Route Race** | Compare shows both paths as a live race with timers, then the winner and the margin ("On-device won by 7.7 s") |
+| **Privacy badges** | Zero uploads (5 answers in a row with nothing sent), Offline hero, and a 7-day private streak. Stored in this browser only, never synced |
+| **Read aloud** | Reads any answer aloud with an on-device voice only (online voices would upload the text), in the answer's language |
+| **Reset demo** | Restores the sample notes, ends the offline simulation, clears playground overrides and replays the first-visit tip. Your own notes are kept |
 
 Every answer shows a badge (**On-device** or **Cloud**), the latency, and what, if anything, left the device.
 
@@ -42,8 +51,14 @@ Every answer shows a badge (**On-device** or **Cloud**), the latency, and what, 
 
 | | |
 |---|---|
-| ![Website hero with live Gemini Nano status](docs/screenshots/website-hero.png) | ![Animated benchmark: on-device 14.1 s vs cloud 21.8 s](docs/screenshots/website-benchmark.png) |
-| **Website.** The live status chip reads this browser's real Gemini Nano availability. | **Benchmark.** Measured medians, n=7. Cloud time includes the Privacy Shield pass. |
+| ![Website hero: ON-DEVICE FIRST. CLOUD WHEN IT COUNTS.](docs/screenshots/website-hero.png) | ![Benchmark race: on-device 14.1 s vs cloud 21.8 s](docs/screenshots/website-benchmark.png) |
+| **Website.** The tilted sticker reads this browser's real Gemini Nano availability. | **Benchmark.** Bars race at the same speed; measured medians, n=7. Cloud time includes the Privacy Shield pass. |
+| ![How it works: stacking cards](docs/screenshots/website-how.png) | ![Works offline section](docs/screenshots/website-offline.png) |
+| **How it works.** Three cards stack as you scroll. | **Works offline.** Simulation vs real airplane mode, requirements, and a live check of this browser. |
+| ![App landing on Lecture 7 with the Summarize tip](docs/screenshots/app-landing.png) | ![Offline guide](docs/screenshots/app-offline-guide.png) |
+| **First visit.** Lands on Lecture 7 with Summarize highlighted and the route panel showing where it will run. | **Offline guide.** Opens from the connection pill. |
+| ![Command palette](docs/screenshots/app-palette.png) | ![Privacy badges in Insights](docs/screenshots/app-badges.png) |
+| **Command palette.** Ctrl+K / ⌘K. | **Privacy badges.** Stored in this browser only. |
 | ![Cloud answer with privacy receipt](docs/screenshots/app-receipt.png) | ![Study mode flashcards and quiz](docs/screenshots/app-study.png) |
 | **Privacy receipt.** Exactly what left the device, with redactions highlighted. | **Study mode.** Flip cards and a quick quiz from the open note. |
 | ![Routing playground](docs/screenshots/app-playground.png) | ![Insights with savings counter and routing log](docs/screenshots/app-insights.png) |
@@ -185,7 +200,7 @@ VITE_APPCHECK_DEBUG_TOKEN=
 npm test
 ```
 
-110 tests across 11 files: routing policy, fallback chain and rate-limit retries, engine fallback with stand-in models, Privacy Shield (including the street-address rule), privacy receipt, savings counter, routing playground overrides, Study mode validation and routing, prompts and output cleanup, the cloud-only style rule, and the AI self-test itself (run end to end on stand-in models, plus negative tests proving its checks catch leaks, LaTeX, loops and timeouts).
+151 tests across 17 files: routing policy, fallback chain and rate-limit retries, engine fallback with stand-in models, Privacy Shield (including the street-address rule), privacy receipt, savings counter, routing playground overrides, Study mode validation and routing, prompts and output cleanup, the cloud-only style rule, and the AI self-test itself (run end to end on stand-in models, plus negative tests proving its checks catch leaks, LaTeX, loops and timeouts). Also: hosting routes (`/` website, `/app/` app, no Firebase code on the website), the first-visit landing note, the Offline guide copy and status logic (kept in sync with the website), command palette search, Route Race results, privacy badges and streaks, and read-aloud voice choice (on-device voices only).
 
 ### AI self-test (real models, in your browser)
 
@@ -204,12 +219,21 @@ firebase deploy --only hosting
 
 The build produces two pages (`/` website, `/app/` app) and a generated service worker (`/sw.js`). `firebase.json` rewrites `/app/**` to the app.
 
-## Try the offline demo
+## Try it offline: simulation or real airplane mode
 
-1. Make sure the header says **Gemini Nano ready**.
-2. Open the **Lecture 7** note.
-3. Turn on airplane mode. The pill changes to **Offline**.
-4. Click **Summarize**. It still works and shows the blue **On-device** badge.
+There are two ways, and the app's **Offline guide** (click the connection pill) walks through both.
+
+**Offline demo (simulation).** Click the **Online** pill → **Start offline demo**. The app tab behaves as if it had no network: cloud AI and sync are blocked and the pill says **Offline demo**. Your real connection is untouched, and reloading ends it. Open **Lecture 7**, click **Summarize**: it runs on Gemini Nano with the mint **On-device** badge. End it from the guide.
+
+**Real airplane mode.**
+1. While online, open the app once (or install it) and wait for **Gemini Nano ready**. This caches the app, signs you in and lets Chrome finish downloading the model.
+2. Windows: Win+A → Airplane mode (or turn Wi-Fi off). Mac: Wi-Fi icon in the menu bar → turn Wi-Fi off. Phone: airplane icon in quick settings.
+3. Reload or open the installed app: it loads from the browser cache and the pill says **Offline**.
+4. Click **Summarize**: it runs on Gemini Nano. Edits sync when you reconnect.
+
+**What works offline:** on-device AI (Summarize, Action items, Title & tags, Rewrite, Ask, Study mode) on notes within the on-device budget, device-only notes, reading and editing notes already loaded in this browser (they sync later), the website and the app after one visit online. **What needs a connection:** cloud AI, Compare, notes longer than the on-device budget, Google sign-in, syncing to other devices, the first Gemini Nano download, and your very first visit.
+
+**Requirements for on-device AI** ([Chrome's built-in AI requirements](https://developer.chrome.com/docs/ai/get-started)): Chrome on Windows 10/11, macOS 13+, Linux or Chromebook Plus; at least 22 GB free disk; a GPU with more than 4 GB VRAM, or 16 GB RAM and 4+ CPU cores; an unmetered connection for the one-time model download. Phones and tablets don't have Gemini Nano in Chrome, so they use the cloud path when online.
 
 ## Project structure
 
@@ -218,14 +242,14 @@ index.html            website (/), no Firebase SDK
 app/index.html        the app (/app/)
 src/firebase.ts       Firebase App, App Check, Auth, Firestore, Remote Config, AI Logic
 src/main.ts           app UI
-src/site/             website behaviour (live Nano chip, nav, counters)
+src/site/             website behaviour (live Nano sticker, nav, counters) and motion (fx.ts)
 src/ai/               router, fallback chain, engine (AI Logic calls), Privacy Shield, prompts, playground
 src/data/             notes, Insights ledger, savings summary, settings, auth
-src/ui/               DOM helpers, onboarding, privacy receipt
-src/styles/           theme.css (Lavender Aurora tokens), interactions, app, site
+src/ui/               DOM helpers, onboarding, privacy receipt, Offline guide, command palette, Route Race, read aloud, page transitions
+src/styles/           theme.css (Lavender Aurora tokens), interactions, app, site, energy (v2 motion)
 src/pwa/              service worker template (precache list generated at build)
 public/               manifest, icons
-tests/                Vitest (71 tests)
+tests/                Vitest (151 tests)
 docs/                 screenshots, demo script, Devpost text, checklist
 firestore.rules       Firestore security rules
 ```
@@ -242,6 +266,13 @@ Tandem Notes was built during the submission period. The latest update turned it
 - **A website in front of the app** at `/`, with a live Gemini Nano status chip, how it works, features, the measured benchmark, a privacy counter from your own Insights, and the Firebase stack. The app moved to `/app/`, one click away.
 - **New features:** a privacy receipt after every answer, a savings counter, a routing playground (local overrides only), Study mode, and an installable app that loads in airplane mode.
 - **Plain-text cloud answers:** a cloud-only instruction removes LaTeX like `$q$`. On-device prompts are unchanged.
+
+Redesign v2:
+
+- **Bolder, motion-heavy website** in the same purple with a lime accent: oversized headline with outlined words and line reveals, a live Gemini Nano sticker, parallax cards, scroll-reactive marquees (pausable), magnetic buttons, a custom cursor on desktop, tilt cards in a draggable strip, stacking How-it-works cards and a racing benchmark. Everything respects reduced motion, works by touch and keyboard, and loads no Firebase code. Lighthouse (desktop): performance 100, best practices 100, CLS 0.003.
+- **Smoother first visit:** `/` is always the website; Try the app lands on Lecture 7 with Summarize highlighted and a one-time tip.
+- **Offline, explained honestly:** a Works offline section and an in-app Offline guide separate the simulation from real airplane mode.
+- **New features:** command palette, Route Race on Compare, privacy badges, read aloud with on-device voices, and Reset demo.
 
 ## Free to use
 
