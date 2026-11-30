@@ -611,3 +611,14 @@
 @keyframes winner-pop { from { transform: scale(0) rotate(-14deg); } to { transform: scale(1) rotate(-6deg); } }
 .race-summary { margin: 2px 0 0; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .race-fill, .race-runner { transition: none; } .race-winner { animation: none; } }
+
+/* ---------- Privacy badges ---------- */
+.badges { display: grid; gap: 10px; }
+.badges-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.badges-head h3 { margin: 0; }
+.badge-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.badge-card { display: grid; gap: 6px; align-content: start; padding: 16px 12px 12px; border-radius: 14px; border: 1px dashed var(--border-strong); background: var(--surface-solid); }
+.badge-card.is-earned { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.badge-card .sticker { justify-self: start; }
+.sticker-locked { background: var(--surface-3); color: var(--ink-2); border-color: var(--surface-solid); box-shadow: none; }
+@media (max-width: 860px) { .badge-list { grid-template-columns: 1fr; } }

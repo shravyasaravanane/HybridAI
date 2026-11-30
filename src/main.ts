@@ -27,6 +27,7 @@ import { renderOfflineGuide } from './ui/offline-guide';
 import { isPaletteShortcut, type Command } from './ui/commands';
 import { openPalette } from './ui/palette';
 import { renderRace, type Lane } from './ui/race';
+import { badgeViews, loadStreaks, recordRun, saveStreaks } from './data/streaks';
 import { setupPageTransitions } from './ui/page-transition';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
@@ -994,6 +995,7 @@ async function execute(
     view.text = result.text;
     view.source = result.source;
     ledger?.log(buildLedgerEvent(task, result, decision, args.body.length, state.online));
+    recordStreak(result);
   } catch (err) {
     console.error(err);
     view.error = friendlyError(err);
@@ -1343,6 +1345,36 @@ function renderPlayground(): void {
   el.playground.replaceChildren(details);
 }
 
+// ---------------------------------------------------------------------------
+// Privacy streak badges (this browser only)
+// ---------------------------------------------------------------------------
+
+function recordStreak(result: RunResult): void {
+  const { state: next, earned } = recordRun(loadStreaks(), {
+    uploaded: result.cloudPrompt !== undefined, // the receipt's truth, including failed cloud attempts
+    onDevice: result.source === 'on_device',
+    offline: !state.online,
+    at: new Date(),
+  });
+  saveStreaks(next);
+  if (earned.length) {
+    const names = badgeViews(next, new Date()).filter((b) => earned.includes(b.id)).map((b) => b.title);
+    toast(`Badge earned: ${names.join(' + ')}. See Insights.`);
+  }
+  if (state.insightsOpen) renderInsights();
+}
+
+function badgesView(): HTMLElement {
+  const badges = badgeViews(loadStreaks(), new Date());
+  return h('section', { class: 'badges', 'aria-label': 'Privacy badges' },
+    h('div', { class: 'badges-head' }, h('h3', {}, 'Privacy badges'), h('span', { class: 'small muted' }, 'Stored in this browser only')),
+    h('ul', { class: 'badge-list' }, ...badges.map((b, i) =>
+      h('li', { class: `badge-card${b.earned ? ' is-earned' : ''}`, title: b.description },
+        h('span', { class: `sticker ${b.earned ? ['sticker-lime', 'sticker-mint', ''][i] : 'sticker-locked'}` }, b.earned ? b.title : `🔒 ${b.title}`),
+        h('span', { class: 'small' }, b.description),
+        h('span', { class: 'small muted' }, b.earned ? 'Earned' : b.progress)))));
+}
+
 /** Savings counter: cloud calls avoided + characters kept on-device (Insights metadata only). */
 function savingsView(): HTMLElement {
   const d = describeSavings(computeSavings(state.events));
@@ -1391,6 +1423,7 @@ function renderInsights(): void {
       h('div', {}, h('h2', {}, 'Insights'), h('p', { class: 'muted small' }, 'Where your AI requests ran, and why. Stored in Firestore as metadata only, never note text.')),
       h('button', { class: 'btn btn-ghost', onclick: close, 'aria-label': 'Close insights' }, '✕')),
     h('div', { class: 'savings savings-lg' }, savingsView()),
+    badgesView(),
     h('div', { class: 'tiles' },
       tile('Requests', fmt(s.total)),
       tile('Ran on-device', `${devPct}%`, `${fmt(s.onDevice)} requests · ${fmt(s.charsKeptLocal)} chars never uploaded`),
