@@ -13,7 +13,7 @@
  */
 import type { TaskArgs, TaskDef } from '../ai/tasks';
 
-export type StudentTaskId = 'sheet' | 'quiz' | 'explain' | 'mark' | 'reword';
+export type StudentTaskId = 'sheet' | 'quiz' | 'explain' | 'mark' | 'reword' | 'diagram';
 
 export type DetailLevel = 'quick' | 'sheet' | 'simple';
 
@@ -62,6 +62,23 @@ export const EXPLAIN_SCHEMA = obj({ why_correct: str, why_wrong: str, example: s
 export const MARK_SCHEMA = obj({ score: { type: 'number' }, covered: strList, missed: strList, feedback: str }, ['score', 'feedback']);
 export const REWORD_SCHEMA = obj({ question: str, options: strList, answer: { type: 'integer' } }, ['question']);
 
+export const DIAGRAM_SCHEMA = obj({
+  title: str,
+  nodes: { type: 'array', items: obj({ id: str, label: str, parent: str, value: { type: 'number' }, when: str, source: str }, ['id', 'label']) },
+  links: { type: 'array', items: obj({ from: str, to: str, label: str }, ['from', 'to']) },
+  columns: strList,
+  rows: { type: 'array', items: obj({ label: str, cells: strList }, ['label', 'cells']) },
+}, ['title', 'nodes']);
+
+const DIAGRAM_KIND: Record<string, string> = {
+  mindmap: 'MIND MAP: "nodes" with "id", "label" (1-5 words), "parent" ("" for the ONE central topic, else the parent id). Central topic, 3-6 branches, up to 3 sub-branches each. At most 20 nodes and 3 levels.',
+  pie: 'PIE CHART: only numbers written in the note that are parts of one whole (percentages or shares). Each node: "label", "value" (the number exactly as written, without %), "source". If the note has no such numbers, return "nodes": [].',
+  flow: 'FLOWCHART: "nodes" = the steps of the main process in order ("label" max 8 words). Use "links" only for branches or loops.',
+  timeline: 'TIMELINE: "nodes" = events in time order, each with "when" (date or year exactly as in the note) and "label" (max 8 words).',
+  table: 'COMPARE TABLE: "columns" = the 2-4 things the note compares (their names), "rows" = aspects, each with "label" and "cells" (one short phrase per column, "" if the note does not say). "nodes": [].',
+  concept: 'CONCEPT MAP: "nodes" = 4-12 key concepts ("id", "label" 1-4 words); "links" = "from" and "to" ids with a "label" verb phrase such as "causes" or "is a type of".',
+};
+
 const DIFFICULTY: Record<string, string> = {
   easy: 'EASY: mostly recall of facts and definitions stated in the note.',
   medium: 'MEDIUM: half recall, half "apply it" (use a rule or idea from the note on a case the note describes).',
@@ -95,6 +112,19 @@ const SHEET_EXAMPLE =
   '"definitions":[],"formulas":[],"examples":["A raisin swells in water."],"processes":[],"comparisons":[],"exam":[],"questions":[]}';
 
 export const STUDENT_TASKS: Record<StudentTaskId, TaskDef> = {
+  diagram: {
+    id: 'diagram',
+    label: 'Diagram',
+    hint: 'Mind map, chart, flowchart…',
+    structured: true,
+    schema: DIAGRAM_SCHEMA,
+    instructions: (a) => [
+      `Turn the note into data for a ${DIAGRAM_KIND[a.kind ?? 'mindmap'] ?? DIAGRAM_KIND.mindmap}`,
+      'Give every node a "source": one sentence copied word for word from the note. "title": the diagram title.',
+      ...FAITHFUL_RULES,
+      ...strict(a),
+    ],
+  },
   quiz: {
     id: 'quiz',
     label: 'Quiz',

@@ -21,6 +21,7 @@ import { auditSheet, mergeSheets, normalizeSheet, sheetProblem, type Flagged, ty
 import { checkFacts } from './faithful';
 import { normalizeExplain, normalizeMark, normalizeQuiz, type Difficulty, type QuizQ, type Rejection } from './quiz';
 import { norm } from './text';
+import { normalizeDiagram, type Diagram, type DiagramKind } from './diagram';
 
 export interface Explanation {
   correct: string;
@@ -218,6 +219,39 @@ export class StudyAI {
     } catch {
       return null;
     }
+  }
+
+  /**
+   * Diagram JSON for one type. Validated (ids, at most 25 nodes, depth at most 4,
+   * pie numbers from the note) and fact-checked; one stricter retry, then a
+   * friendly error. Long notes use the selected text or their first section.
+   */
+  async diagram(note: StudyNote, kind: DiagramKind, text?: string): Promise<StudyRun<Diagram> & { problems: string[]; partial: boolean }> {
+    const idx = this.index(note);
+    const parts = this.sections(note);
+    const body = text?.trim() ? text : parts[0].text;
+    const results: RunResult[] = [];
+    let last: string[] = [];
+    for (const strict of [false, true]) {
+      if (strict) this.deps.onStage?.('The diagram did not pass validation: retrying with stricter rules…');
+      try {
+        const r = await this.call('diagram', note, { body, kind, strict }, (d) => {
+          const c = normalizeDiagram(kind, d, idx);
+          return c.diagram ? null : c.problems.join('; ');
+        });
+        results.push(r);
+        const c = normalizeDiagram(kind, r.data, idx);
+        return {
+          data: c.diagram!, results, sections: parts.length, strictRetries: strict ? 1 : 0, problems: c.problems,
+          flagged: c.flagged.map((t) => ({ section: 'points' as const, text: t, reasons: ['not in your notes'] })),
+          partial: !text?.trim() && parts.length > 1,
+        };
+      } catch (err) {
+        if (err instanceof Blocked) throw err;
+        last = [(err as Error).message];
+      }
+    }
+    throw new Error(`Could not draw a valid ${kind === 'pie' ? 'pie chart (it needs numbers from your note that add up to a whole)' : 'diagram'} from this note. Try another type. (${last.join(' ').slice(0, 160)})`);
   }
 
   index(note: StudyNote): SourceIndex {

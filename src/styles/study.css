@@ -142,3 +142,33 @@ div.sheet-list { padding-left: 14px; }
   .quiz-option, .quiz-bar > span { transition: none; }
   .quiz-option:hover:not(:disabled) { transform: none; }
 }
+
+/* Diagrams */
+.diagram-tab { display: flex; flex-direction: column; gap: 12px; }
+.dg-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.dg-kind {
+  position: relative; height: 34px; padding: 0 12px; border-radius: var(--radius-s); border: 1.5px solid var(--border-strong);
+  background: var(--surface-strong); color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background var(--t) var(--ease), transform var(--t-fast, 120ms) var(--ease);
+}
+.dg-kind:hover:not(:disabled) { background: var(--surface-3); transform: translateY(-1px); }
+.dg-kind.is-on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.dg-suggested { position: absolute; top: -9px; right: -6px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; padding: 1px 5px; border-radius: 5px; background: var(--lime); color: var(--ink); border: 1px solid var(--ink); transform: rotate(4deg); }
+.diagram-run { padding-bottom: 14px; }
+.diagram-run > :not(.run-head) { margin-left: 14px; margin-right: 14px; }
+.dg-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.dg-canvas { position: relative; margin-top: 10px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-s); background: #fff; overflow: hidden; touch-action: none; }
+.diagram-svg { display: block; width: 100%; height: auto; max-height: 520px; cursor: grab; user-select: none; }
+.diagram-svg:active { cursor: grabbing; }
+.diagram-svg .dnode { cursor: pointer; outline: none; }
+.diagram-svg .dnode:hover .dnode-box, .diagram-svg .dnode:focus .dnode-box { stroke: #7c3aed; stroke-width: 3.5; }
+.dg-tip { position: absolute; z-index: 2; max-width: 240px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.4; pointer-events: none; box-shadow: var(--shadow); }
+.dg-help { margin: 8px 0 0; }
+.dg-edit { display: grid; gap: 6px; margin-top: 10px; padding: 10px; border-radius: var(--radius-s); background: var(--surface-2); }
+.dg-edit-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; }
+.dg-edit-row input { width: 100%; height: 32px; }
+.pie-sources { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
+.dg-outline { margin-top: 10px; font-size: 13px; }
+.dg-outline summary { cursor: pointer; font-weight: 700; }
+.dg-outline-text { margin: 6px 0 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; background: var(--surface-2); padding: 8px 10px; border-radius: var(--radius-s); }
+@media (prefers-reduced-motion: reduce) { .dg-kind { transition: none; } .dg-kind:hover:not(:disabled) { transform: none; } }
