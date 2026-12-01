@@ -16,6 +16,8 @@ import { buildLedgerEvent, type LedgerEntry } from '../data/ledger-event';
 import { buildReceipt } from '../ui/receipt';
 import { inputProblem } from '../ui/guards';
 import * as F from './fixtures';
+import type { StudyFixture } from '../study/fixtures';
+import { runStudentCase } from './student';
 import type { Fixture } from './fixtures';
 import * as C from './checks';
 import type { Check, Status } from './checks';
@@ -33,9 +35,11 @@ export const cloudUsable = (env: Env) => env.online && env.config.cloudEnabled;
 
 export interface Case {
   id: string;
-  group: 'A Normal' | 'B Privacy' | 'C Device-only' | 'D Edge cases' | 'E Failures' | 'F Compare';
+  group: 'A Normal' | 'B Privacy' | 'C Device-only' | 'D Edge cases' | 'E Failures' | 'F Compare' | 'G Student';
   name: string;
-  task: TaskId | 'compare';
+  task: TaskId | 'compare' | 'student';
+  /** Student-mode cases (group G): the university fixture to study. */
+  study?: (env: Env) => StudyFixture;
   routing: Routing;
   fixture: (env: Env) => Fixture;
   question?: string;
@@ -207,6 +211,7 @@ function resultText(r: RunResult | undefined): string {
 }
 
 export async function runCase(c: Case, deps: RunDeps): Promise<Row> {
+  if (c.task === 'student') return runStudentCase(c, deps);
   const { env } = deps;
   const timeoutMs = deps.timeoutMs ?? 60_000;
   const expected = c.expect(env);

@@ -10,6 +10,7 @@ import type { ModelFactory } from '../ai/engine';
 import { describeDevice, probeDevice } from '../ai/device';
 import { h } from '../ui/dom';
 import { CASES, runSuite, type Case, type Env, type Row } from './suite';
+import { STUDENT_CASES } from './student';
 import { summarize, toJson, toText, type ReportMeta } from './report';
 
 export interface SelfTestDeps {
@@ -17,7 +18,8 @@ export interface SelfTestDeps {
   getConfig: () => AppConfig;
   online: () => boolean;
   playgroundActive: () => boolean;
-  autoRun?: boolean;
+  /** true runs the core suite; 'student' runs the student-mode group (/app/?selftest=student). */
+  autoRun?: boolean | 'student';
 }
 
 declare global {
@@ -41,7 +43,8 @@ export function openSelfTest(deps: SelfTestDeps): void {
   const summaryEl = h('div', { class: 'st-summary' });
   const tbody = h('tbody');
   const envEl = h('p', { class: 'st-env small' }, 'Checking this device…');
-  const runBtn = h('button', { class: 'btn btn-primary', onclick: () => void run() }, `Run all ${CASES.length} tests`);
+  const runBtn = h('button', { class: 'btn btn-primary', onclick: () => void run(CASES) }, `Run all ${CASES.length} core tests`);
+  const studentBtn = h('button', { class: 'btn', onclick: () => void run(STUDENT_CASES) }, `Run ${STUDENT_CASES.length} student-mode tests`);
   const copyBtn = h('button', { class: 'btn', disabled: true, onclick: () => void copy() }, 'Copy report');
   const dlBtn = h('button', { class: 'btn', disabled: true, onclick: download }, 'Download report (JSON)');
   const cloudToggle = h('label', { class: 'st-toggle' },
@@ -56,7 +59,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
         h('p', { class: 'muted small' }, 'Runs every AI task on throwaway notes across on-device, cloud, offline and failure paths. Nothing is saved to Firestore or Insights.')),
       h('button', { class: 'btn btn-ghost', 'aria-label': 'Close self-test', onclick: close }, '✕')),
     envEl,
-    h('div', { class: 'st-controls' }, runBtn, cloudToggle),
+    h('div', { class: 'st-controls' }, runBtn, studentBtn, cloudToggle),
     bar, status, summaryEl,
     h('div', { class: 'table-wrap st-table-wrap' },
       h('table', { class: 'log st-table' },
@@ -73,9 +76,10 @@ export function openSelfTest(deps: SelfTestDeps): void {
 
   void envNow().then((env) => {
     envEl.textContent = `Gemini Nano: ${describeDevice(env.deviceStatus)} · ${env.online ? 'Online' : 'Offline'} · cloud model ${env.config.cloudModel} · on-device budget ${env.config.onDeviceMaxChars.toLocaleString('en-US')} chars · Privacy Shield ${env.config.privacyShieldEnabled ? 'on' : 'off'}${deps.playgroundActive() ? ' · playground override active' : ''}`;
-    if (deps.autoRun) void run();
+    if (deps.autoRun) void run(deps.autoRun === 'student' ? STUDENT_CASES : CASES);
   });
 
+  let total = CASES.length;
   function renderRow(r: Row, i: number): void {
     const details = h('tr', { class: 'st-details', hidden: true },
       h('td', { colspan: '6' },
@@ -94,7 +98,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
     tr.addEventListener('click', toggle);
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     tbody.append(tr, details);
-    (bar.firstChild as HTMLElement).style.width = `${((i + 1) / CASES.length) * 100}%`;
+    (bar.firstChild as HTMLElement).style.width = `${((i + 1) / total) * 100}%`;
     bar.setAttribute('aria-valuenow', String(i + 1));
     renderSummary();
   }
@@ -105,12 +109,14 @@ export function openSelfTest(deps: SelfTestDeps): void {
       ...(['PASS', 'WARN', 'FAIL', 'SKIP'] as const).map((k) => h('span', { class: `st-pill st-pill-${k.toLowerCase()}` }, `${s[k]} ${k.toLowerCase()}`)));
   }
 
-  async function run(): Promise<void> {
+  async function run(list: Case[]): Promise<void> {
     if (running) return;
     running = true;
     rows = [];
+    total = list.length;
+    bar.setAttribute('aria-valuemax', String(total));
     tbody.replaceChildren();
-    runBtn.disabled = copyBtn.disabled = dlBtn.disabled = true;
+    runBtn.disabled = studentBtn.disabled = copyBtn.disabled = dlBtn.disabled = true;
     const env = await envNow();
     meta = {
       startedAt: new Date().toISOString(),
@@ -124,13 +130,14 @@ export function openSelfTest(deps: SelfTestDeps): void {
       playgroundOverride: deps.playgroundActive(),
     };
     window.__tandemSelfTest = { done: false, rows, meta };
-    const cases: Case[] = CASES;
+    const cases: Case[] = list;
     // "Include cloud" off: skip cases that would call the cloud model in this environment.
     const skip = (c: Case) =>
       !includeCloud && (c.needs?.includes('cloud') || c.expect(env).includes('in_cloud') || c.task === 'compare')
         ? 'cloud tests turned off'
         : null;
-    await runSuite(cases, { baseFactory: deps.baseFactory, env, timeoutMs: 60_000, skip, paceMs: 4000 }, (row, i) => {
+    // Student cases make several model calls each (sheet, quiz, explanation, diagram).
+    await runSuite(cases, { baseFactory: deps.baseFactory, env, timeoutMs: list === STUDENT_CASES ? 90_000 : 60_000, skip, paceMs: 4000 }, (row, i) => {
       rows.push(row);
       status.textContent = i + 1 < cases.length ? `Ran ${i + 1} of ${cases.length}: ${row.id} ${row.name} → ${row.status}. Next: ${cases[i + 1].name}…` : `Done: ${cases.length} tests.`;
       renderRow(row, i);
@@ -138,8 +145,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
     meta.finishedAt = new Date().toISOString();
     window.__tandemSelfTest = { done: true, rows, meta };
     running = false;
-    runBtn.disabled = copyBtn.disabled = dlBtn.disabled = false;
-    runBtn.textContent = 'Run again';
+    runBtn.disabled = studentBtn.disabled = copyBtn.disabled = dlBtn.disabled = false;
   }
 
   async function copy(): Promise<void> {

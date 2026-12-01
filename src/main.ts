@@ -36,7 +36,8 @@ import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { h, renderMarkdown, timeAgo } from './ui/dom';
 import { StudyAI, type StudyNote } from './study/runner';
 import { studyTabs } from './study/ui/tabs';
-import { renderStudyPanel, type StudyCtx } from './study/ui/shell';
+import { renderStudyPanel, setStudyTab, type StudyCtx, type StudyTab } from './study/ui/shell';
+import { openMoreSection } from './study/ui/more-view';
 import { setSheetStage } from './study/ui/sheet-view';
 import { setQuizStage } from './study/ui/quiz-view';
 import { setDiagramStage } from './study/ui/diagram-view';
@@ -212,9 +213,9 @@ async function boot(): Promise<void> {
 
   watchUser(fb.auth, onUser);
 
-  // /app/?selftest opens the AI self-test; /app/?selftest=run also starts it.
+  // /app/?selftest opens the AI self-test; ?selftest=run starts the core suite, ?selftest=student the student-mode group.
   const selftest = new URLSearchParams(location.search).get('selftest');
-  if (selftest !== null) void launchSelfTest(selftest === 'run');
+  if (selftest !== null) void launchSelfTest(selftest === 'student' ? 'student' : selftest === 'run');
 
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('[sw] registration failed', err));
@@ -1339,6 +1340,17 @@ function setRouting(r: Routing): void {
 }
 
 /** Everything the command palette can do; built fresh each time it opens. */
+/** Opens the AI pane on the Study tab (palette shortcuts). */
+function openStudy(tab: StudyTab): void {
+  state.aiMode = 'study';
+  writePref(AI_MODE_KEY, 'study');
+  setStudyTab(tab);
+  state.pane = 'ai';
+  el.main.dataset.pane = 'ai';
+  renderTabs();
+  renderActions();
+}
+
 function paletteCommands(): Command[] {
   const note = current();
   const blocked = note ? decide(workingText().body.length + note.title.length, note).blocked : undefined;
@@ -1355,6 +1367,20 @@ function paletteCommands(): Command[] {
     ai('tags', ['title', 'label']),
     ai('rewrite', ['tone', 'polish']),
     ai('study', ['flashcards', 'quiz', 'exam']),
+    ...([
+      ['sheet', 'Study: study sheet', ['summary', 'revise', 'exam', 'verify']],
+      ['quiz', 'Study: quiz me', ['test', 'questions', 'exam', 'weak']],
+      ['diagram', 'Study: diagrams', ['mind map', 'chart', 'pie', 'timeline', 'flowchart']],
+      ['cards', 'Study: flashcards (spaced repetition)', ['anki', 'review', 'due']],
+      ['planner', 'Study: exam planner', ['calendar', 'ics', 'schedule', 'revision']],
+    ] as [StudyTab, string, string[]][]).map(([tab, label, keywords]): Command => ({
+      id: `study-${tab}`, label, hint: 'Study', keywords, disabledReason: !note ? 'open a note first' : undefined, run: () => openStudy(tab),
+    })),
+    ...([['explain', 'Study: explain the selected text', ['eli5', 'analogy', 'simple']], ['cheat', 'Study: printable cheat sheet', ['pdf', 'print']],
+      ['glossary', 'Study: glossary', ['terms', 'definitions']], ['pomodoro', 'Study: Pomodoro timer', ['focus', 'timer', 'streak']],
+      ['problems', 'Study: practice problems', ['maths', 'exercise', 'solution']]] as [string, string, string[]][]).map(([sec, label, keywords]): Command => ({
+      id: `study-more-${sec}`, label, hint: 'Study', keywords, disabledReason: !note ? 'open a note first' : undefined, run: () => { openMoreSection(sec); openStudy('more'); },
+    })),
     { id: 'ai-compare', label: 'Compare on-device vs cloud', hint: 'AI', keywords: ['race', 'speed', 'latency'], disabledReason: aiReason, run: () => void runCompare() },
     mode('auto', 'Switch to Auto mode', ['hybrid', 'mode']),
     mode('local', 'Switch to Local mode', ['on-device', 'nano', 'private', 'mode']),
@@ -1396,7 +1422,7 @@ async function resetDemo(): Promise<void> {
 }
 
 /** Loaded on demand so the self-test adds nothing to normal page loads. */
-async function launchSelfTest(autoRun = false): Promise<void> {
+async function launchSelfTest(autoRun: boolean | 'student' = false): Promise<void> {
   const { openSelfTest } = await import('./selftest/panel');
   openSelfTest({
     baseFactory: (params) => getGenerativeModel(fb.ai, params),
