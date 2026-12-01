@@ -13,7 +13,7 @@
  */
 import type { TaskArgs, TaskDef } from '../ai/tasks';
 
-export type StudentTaskId = 'sheet' | 'quiz' | 'explain' | 'mark' | 'reword' | 'diagram' | 'explainSel';
+export type StudentTaskId = 'sheet' | 'quiz' | 'explain' | 'mark' | 'reword' | 'diagram' | 'explainSel' | 'problems';
 
 export type DetailLevel = 'quick' | 'sheet' | 'simple';
 
@@ -87,6 +87,10 @@ const EXPLAIN_STYLE: Record<string, string> = {
   analogy: 'Explain the passage in 2-3 plain sentences, then give one everyday "analogy" (2 sentences) that matches how it works.',
 };
 
+export const PROBLEMS_SCHEMA = obj({
+  problems: { type: 'array', items: obj({ problem: str, steps: strList, answer: str, based_on: str }, ['problem', 'steps', 'answer', 'based_on']) },
+}, ['problems']);
+
 const DIFFICULTY: Record<string, string> = {
   easy: 'EASY: mostly recall of facts and definitions stated in the note.',
   medium: 'MEDIUM: half recall, half "apply it" (use a rule or idea from the note on a case the note describes).',
@@ -120,6 +124,20 @@ const SHEET_EXAMPLE =
   '"definitions":[],"formulas":[],"examples":["A raisin swells in water."],"processes":[],"comparisons":[],"exam":[],"questions":[]}';
 
 export const STUDENT_TASKS: Record<StudentTaskId, TaskDef> = {
+  problems: {
+    id: 'problems',
+    label: 'Practice problems',
+    hint: 'Similar worked problems',
+    structured: true,
+    schema: PROBLEMS_SCHEMA,
+    instructions: (a) => [
+      `Write ${a.count ?? 3} practice problems like the worked examples, formulas or methods in the note, each with NEW numbers.`,
+      'Each: "problem" (one clear question), "steps" (2-6 short solution steps that use the method from the note; show the arithmetic), "answer" (the final result), "based_on" (one sentence copied word for word from the note whose method it uses).',
+      'Check every calculation twice. Use only methods and formulas that are in the note.',
+      'Write in the same language as the note. Plain text only: no LaTeX; write powers as x^2.',
+      ...strict(a),
+    ],
+  },
   explainSel: {
     id: 'explainSel',
     label: 'Explain this',

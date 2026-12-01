@@ -22,6 +22,7 @@ import { checkFacts } from './faithful';
 import { normalizeExplain, normalizeMark, normalizeQuiz, type Difficulty, type QuizQ, type Rejection } from './quiz';
 import { norm } from './text';
 import { normalizeDiagram, type Diagram, type DiagramKind } from './diagram';
+import { normalizeProblems, type Problem } from './problems';
 
 export interface Explanation {
   correct: string;
@@ -265,6 +266,27 @@ export class StudyAI {
     const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
     const explanation = clean(d.explanation);
     return { explanation, analogy: kind === 'analogy' || d.analogy ? clean(d.analogy) : '', unsupported: checkFacts(explanation, this.index(note)).unsupported, result: r };
+  }
+
+  /** Practice problems: new numbers, but the method must be quoted from the note. One stricter retry. */
+  async problems(note: StudyNote, count = 3): Promise<StudyRun<Problem[]> & { rejected: string[] }> {
+    const idx = this.index(note);
+    const parts = this.sections(note);
+    const results: RunResult[] = [];
+    let rejected: string[] = [];
+    for (const strict of [false, true]) {
+      try {
+        const r = await this.call('problems', note, { body: parts[0].text, count, strict }, (d) => (normalizeProblems(d, idx).problems.length ? null : 'no problem based on a method quoted from the note'));
+        results.push(r);
+        const v = normalizeProblems(r.data, idx);
+        rejected = v.rejected;
+        return { data: v.problems, results, sections: parts.length, flagged: [], strictRetries: strict ? 1 : 0, rejected };
+      } catch (err) {
+        if (err instanceof Blocked || strict) throw err;
+        this.deps.onStage?.('Retrying with stricter rules…');
+      }
+    }
+    throw new Error('unreachable');
   }
 
   index(note: StudyNote): SourceIndex {
