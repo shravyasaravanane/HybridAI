@@ -198,3 +198,8 @@ div.sheet-list { padding-left: 14px; }
 .fc-easy { border-color: var(--device-ink); }
 @media (max-width: 420px) { .fc-grades { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc-stats { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .fc-card { transition: none; } .fc-card:hover { transform: none; } }
+
+/* Weak spots */
+.weak-spots { margin-top: 6px; padding: 12px 14px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-s); background: var(--surface); display: grid; gap: 8px; }
+.weak-spots h4 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.weak-list { margin: 0; padding: 0; list-style: none; }

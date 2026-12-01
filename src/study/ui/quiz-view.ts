@@ -13,7 +13,7 @@ import {
 import type { Explanation, StudyNote } from '../runner';
 import { loadLocal, saveLocal } from '../store';
 import { hashText } from '../text';
-import { recordQuizTopics } from '../weak';
+import { loadTopics, recordQuizTopics, weakSpots, type TopicStat } from '../weak';
 import { latency, receipts, segmented, skeleton, sourceBadges, type StudyCtx } from './shell';
 
 type Phase = 'setup' | 'loading' | 'running' | 'done';
@@ -232,7 +232,29 @@ function renderSetup(ctx: StudyCtx, note: StudyNote, v: QuizView): HTMLElement {
       segmented<Difficulty>('Difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], v.difficulty, (d) => { v.difficulty = d; ctx.rerender(); })),
     h('p', { class: 'small muted' }, 'Multiple choice, true/false and short answers, with a mix of recall and "apply it" questions. Every question carries a quote from your note; questions the note does not support are thrown away.'),
     v.error && h('p', { class: 'error' }, v.error),
-    h('button', { class: 'btn btn-primary', onclick: () => void startQuiz(ctx, note) }, 'Start quiz'));
+    h('button', { class: 'btn btn-primary', onclick: () => void startQuiz(ctx, note) }, 'Start quiz'),
+    renderWeakSpots(ctx, note));
+}
+
+/** Weak-spot tracker: topics this student keeps missing (this browser only), with a targeted quiz. */
+function renderWeakSpots(ctx: StudyCtx, note: StudyNote): HTMLElement {
+  const all = weakSpots(loadTopics());
+  const here = all.filter((t) => t.noteId === note.id).slice(0, 5);
+  const elsewhere = all.filter((t) => t.noteId !== note.id);
+  const row = (t: TopicStat) => {
+    const pct = Math.round((t.correct / t.total) * 100);
+    return h('li', { class: 'topic-row' }, h('span', { class: 'topic-name' }, t.topic),
+      h('span', { class: 'topic-bar', role: 'img', 'aria-label': `${pct}% correct over ${t.total} answers` }, h('span', { class: 'is-low', style: { width: `${Math.max(4, pct)}%` } })),
+      h('span', { class: 'small' }, `${pct}% · ${t.misses} missed`));
+  };
+  return h('section', { class: 'weak-spots', 'aria-label': 'Weak spots' },
+    h('h4', {}, h('span', { class: 'sticker sticker-amber' }, 'Weak spots'), ' Topics you keep missing'),
+    here.length
+      ? h('ul', { class: 'weak-list' }, ...here.map(row))
+      : h('p', { class: 'small muted' }, 'None yet for this note. Topics below 70% after at least 2 answers show up here.'),
+    here.length > 0 && h('button', { class: 'btn btn-small btn-primary', onclick: () => void startQuiz(ctx, note, { focus: here.map((t) => t.topic) }) }, `Study these (${here.length})`),
+    elsewhere.length > 0 && h('p', { class: 'small muted' }, `Also weak in other notes: ${elsewhere.slice(0, 4).map((t) => `${t.topic} (${t.noteTitle})`).join(', ')}.`),
+    h('p', { class: 'small muted' }, 'Kept in this browser only: topic names and counts, never your answers.'));
 }
 
 function renderQuestion(ctx: StudyCtx, note: StudyNote, v: QuizView): HTMLElement {

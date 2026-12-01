@@ -164,4 +164,12 @@ describe('quiz through the real engine and router', () => {
     expect(cloud[0].prompt).not.toContain('alex.k@uni.example');
     expect(cloud[0].prompt).toContain('INPUT:');
   });
+
+  it('"Study these" builds a quiz focused on the weak topics', async () => {
+    const calls: Call[] = [];
+    const ai = make(calls);
+    await ai.quiz(note, { count: 2, difficulty: 'medium', focus: ['Round Robin', 'Priority'] });
+    const quizCalls = calls.filter((c) => c.schema === QUIZ_SCHEMA);
+    expect(quizCalls[0].prompt).toContain('FOCUS TOPICS: Round Robin, Priority');
+  });
 });
