@@ -1,0 +1,29 @@
+/**
+ * "More" tab: smaller student tools, one per section.
+ */
+import { h } from '../../ui/dom';
+import { segmented, type StudyCtx } from './shell';
+import { renderCheatSection } from './cheat-view';
+
+export interface MoreSection {
+  id: string;
+  label: string;
+  render: (ctx: StudyCtx) => HTMLElement;
+}
+
+export const moreSections: MoreSection[] = [
+  { id: 'cheat', label: 'Cheat sheet', render: renderCheatSection },
+];
+
+let active = 'cheat';
+
+export function openMoreSection(id: string): void {
+  active = id;
+}
+
+export function renderMoreTab(ctx: StudyCtx): HTMLElement {
+  const sec = moreSections.find((s) => s.id === active) ?? moreSections[0];
+  return h('div', { class: 'more-tab' },
+    moreSections.length > 1 && segmented('Study tools', moreSections.map((s) => [s.id, s.label] as [string, string]), sec.id, (id) => { active = id; ctx.rerender(); }),
+    sec.render(ctx));
+}
