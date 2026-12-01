@@ -64,7 +64,8 @@ export async function startQuiz(ctx: StudyCtx, note: StudyNote, opts?: { focus?:
   if (opts?.questions?.length) {
     v.session = newSession(opts.questions);
     v.phase = 'running';
-    return ctx.rerender();
+    ctx.rerender();
+    return focusQuestion();
   }
   v.phase = 'loading';
   v.stage = 'Writing questions from your note…';
@@ -84,6 +85,12 @@ export async function startQuiz(ctx: StudyCtx, note: StudyNote, opts?: { focus?:
     ctx.setBusy(false);
     ctx.rerender();
   }
+  if (v.phase === 'running') focusQuestion();
+}
+
+/** Moves focus to the first answer, so keys 1-4 work straight away (they are ignored while typing in the note). */
+function focusQuestion(): void {
+  requestAnimationFrame(() => document.querySelector<HTMLElement>('.quiz-card [data-autofocus]')?.focus());
 }
 
 export function setQuizStage(noteId: string, stage: string): boolean {

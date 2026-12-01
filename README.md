@@ -5,7 +5,7 @@ A notes app that runs AI on your device with Gemini Nano when it can, and falls 
 
 - **Website:** https://hybridai-bfc6d.web.app
 - **App:** https://hybridai-bfc6d.web.app/app/ (one click from the website)
-- **AI self-test:** https://hybridai-bfc6d.web.app/app/?selftest
+- **AI self-test:** https://hybridai-bfc6d.web.app/app/?selftest (core) and `/app/?selftest=student` (student mode)
 - **Demo video (3 min):** https://youtu.be/fhS98y6nHLM
 - **License:** Apache-2.0
 
@@ -47,6 +47,34 @@ Note apps with AI send your private notes to a server, and they stop working whe
 
 Every answer shows a badge (**On-device** or **Cloud**), the latency, and what, if anything, left the device.
 
+## Student mode: a study tool you can trust
+
+Open a note, then switch the AI pane from **Summarize & more** to **Study**. Every study feature goes through the same router, fallback chain and Privacy Shield as Summarize, so device-only notes stay on-device, personal data is redacted before any cloud call, and each AI result has its **On-device / Cloud** badge and privacy receipt.
+
+| Tab | What it does |
+|---|---|
+| **Study sheet** | **Quick** (3-5 points), **Study sheet** (TL;DR, key concepts, definitions, formulas and rules, worked examples, step-by-step processes, comparisons, likely exam points, open questions) or **Explain simply**. Collapsible sections. A **Verify** toggle shows, under every point, the sentence of your note it came from (click it to select that sentence in the editor). |
+| **Quiz** | 5, 10 or 15 questions, easy / medium / hard, mixing multiple choice (4 options, exactly one correct), true/false and short answer, recall and "apply it". Keys **1-4** and **Enter**. A wrong answer opens **Why not?**: the correct answer, why it is right in your note's words, why your choice is wrong (the likely misconception), the source sentence, plus **Explain it differently** and **Give me an example** (generated on demand, cached in this browser). Short answers are marked with partial credit ("you covered X but missed Y"). Results: score, time, accuracy per topic, the questions you missed and **Retry only my mistakes**; missed questions come back later in the session in new wording. Your **weak spots** (topics under 70%) are listed with **Study these** for a targeted quiz. |
+| **Diagrams** | Mind map, pie/donut chart, flowchart, timeline, compare table and concept map, drawn as SVG in your browser from small validated JSON. **No image-generation API**, works offline on Gemini Nano. The best type is suggested. Zoom and pan, hover or Tab for the source sentence, click or Enter to jump to it in the note, edit labels, Regenerate, download **SVG** or **PNG**, and a text outline as the accessible alternative. |
+| **Flashcards** | Cards from the fact-checked study sheet, reviewed with spaced repetition (Leitner boxes: Again / Hard / Good / Easy, intervals 1, 2, 4, 8, 16 days), "due today" counts, export to **Anki** CSV. |
+| **Planner** | Finds dates and to-dos in your notes, asks for the exam date and hours per day, and builds a day-by-day revision plan (every topic learned once, then spaced reviews, extra time for weak spots, a full review the day before). Export as **.ics** for Google Calendar, Outlook or Apple Calendar. No AI call. |
+| **More** | **Explain this** (select text: simple, like I'm 5, or with an analogy), one-page printable **Cheat sheet** (Print / Save as PDF), searchable **Glossary** across all notes, **Pomodoro** timer with study-streak badges, and **Practice** problems with step-by-step solutions for maths, science and CS notes. |
+
+**Your study data stays in this browser.** Scores, mistakes, weak spots, flashcards and their schedule, plans, cached sheets, diagrams and explanations are kept in localStorage only. They are never written to Firestore or Insights; Insights records the same counts-only metadata as for any other AI call.
+
+### How accuracy is guarded
+
+A summary you study from must be right, so the model is never trusted on its own:
+
+1. **Fixed, validated formats.** Every student task returns JSON in a fixed schema (the same schema is the on-device `responseConstraint` and the cloud `responseJsonSchema`). The app validates it. If Gemini Nano's output fails validation, that attempt counts as failed and the existing fallback chain decides what happens next: the shielded cloud for normal notes, never for device-only notes.
+2. **Faithfulness check.** Every number, name, date, formula and key term in a study sheet, quiz answer, diagram label or pie slice must appear in your note. Unicode-aware, so it works for Tamil and Hindi. If anything is unsupported, the request is retried once with stricter "only your notes" rules; whatever is still unsupported is removed and listed as **not in your notes**.
+3. **Sources.** Each quiz question carries a quote that must really be in the note (otherwise it is rejected). Pie charts only use numbers from the note, each shown with its sentence. **Verify** shows the source sentence for every study-sheet point.
+4. **Long notes are never cut.** Notes longer than the on-device budget are split by headings and paragraphs into sections that fit; each section is routed on its own, then the results are merged and de-duplicated ("summarized N sections"). Tests prove that the sections cover every character of the note.
+5. **Small prompts for Gemini Nano.** Short instructions, a fixed output format, one tiny example, quizzes in batches of 5. The note's language is kept, technical terms and "$4,000" survive, and output is plain text.
+6. **Clearly labelled exceptions.** Analogies, examples and practice problems are new by design: analogies are labelled as comparisons, and practice problems must quote the method they use from your note, with simple arithmetic re-checked on the device.
+
+**Known limits.** Gemini Nano has a small context and is weaker than the cloud model: it sometimes returns fewer study-sheet sections, needs the stricter retry more often, writes simpler distractors, and can miss a pie or compare-table structure in messy notes (you then get a friendly "try another type"). Diagrams of a very long note cover its first part unless you select a passage. The faithfulness check works on facts (numbers, names, formulas, terms), not meaning: a paraphrase that changes a claim without changing any fact can slip through, which is what **Verify** is for. Practice-problem reasoning is only partly checked (the method source and simple arithmetic).
+
 ## Screenshots
 
 | | |
@@ -65,6 +93,18 @@ Every answer shows a badge (**On-device** or **Cloud**), the latency, and what, 
 | **Routing playground.** Lower the budget and the same note routes to the cloud. | **Insights.** Savings, on-device share, latency and the routing log. |
 
 <img src="docs/screenshots/website-mobile.png" alt="Website on a phone" width="260" />
+
+**Student mode**
+
+| | |
+|---|---|
+| ![Study sheet with Verify showing the source sentence of every point](docs/screenshots/study-sheet.png) | ![Quiz: "Why not?" panel after a wrong answer](docs/screenshots/study-quiz-why.png) |
+| **Study sheet + Verify.** Each point shows the sentence of the note it came from. | **Why not?** Correct answer, why, why your choice is wrong, and the source. |
+| ![Pie chart drawn from numbers in the note](docs/screenshots/study-diagram-pie.png) | ![Quiz results by topic with Retry only my mistakes](docs/screenshots/study-quiz-results.png) |
+| **Diagrams.** A pie chart only from numbers in the note, each with its quote. | **Results.** Accuracy per topic, missed questions, retry only the mistakes. |
+| ![Flashcards with spaced repetition](docs/screenshots/study-flashcards.png) | ![Revision planner with .ics export](docs/screenshots/study-planner.png) |
+| **Flashcards.** Spaced repetition and Anki export. | **Planner.** Day-by-day plan to the exam, as an .ics file. |
+
 
 ## How hybrid routing works
 
@@ -200,7 +240,9 @@ VITE_APPCHECK_DEBUG_TOKEN=
 npm test
 ```
 
-151 tests across 17 files: routing policy, fallback chain and rate-limit retries, engine fallback with stand-in models, Privacy Shield (including the street-address rule), privacy receipt, savings counter, routing playground overrides, Study mode validation and routing, prompts and output cleanup, the cloud-only style rule, and the AI self-test itself (run end to end on stand-in models, plus negative tests proving its checks catch leaks, LaTeX, loops and timeouts). Also: hosting routes (`/` website, `/app/` app, no Firebase code on the website), the first-visit landing note, the Offline guide copy and status logic (kept in sync with the website), command palette search, Route Race results, privacy badges and streaks, and read-aloud voice choice (on-device voices only).
+221 tests across 27 files: routing policy, fallback chain and rate-limit retries, engine fallback with stand-in models, Privacy Shield (including the street-address rule), privacy receipt, savings counter, routing playground overrides, Study mode validation and routing, prompts and output cleanup, the cloud-only style rule, and the AI self-test itself (run end to end on stand-in models, plus negative tests proving its checks catch leaks, LaTeX, loops and timeouts). Also: hosting routes (`/` website, `/app/` app, no Firebase code on the website), the first-visit landing note, the Offline guide copy and status logic (kept in sync with the website), command palette search, Route Race results, privacy badges and streaks, and read-aloud voice choice (on-device voices only).
+
+Student mode (stand-in models, through the real engine and router): chunking and merge (a 3x-budget note is fully covered), the faithfulness checker (English, Tamil, Hindi; invented numbers, names and formulas are caught), JSON validation of study sheets, quizzes and diagrams, quiz scoring with partial credit and adaptive re-asking, weak spots, spaced-repetition scheduling and Anki CSV, diagram layout (no overlapping nodes, at the 25-node limit), .ics export (escaping, CRLF, byte-aware folding), glossary, Pomodoro badges, arithmetic re-checking, and that device-only notes never leave the device for any student task, while shared notes are shielded before the cloud.
 
 ### AI self-test (real models, in your browser)
 
@@ -209,6 +251,8 @@ Open **`/app/?selftest`** (or **Routing playground → Run AI self-test**) in Ch
 - **Inputs:** normal notes, a note full of personal data, a device-only note, edge cases (empty, one word, exactly at / one over / 3× the on-device budget, Tamil, Hindi, French, emoji, "$4,000", code, a prompt-injection line) and injected failures (Gemini Nano missing, Nano crashing mid-request, offline, App Check rejection, network failure).
 - **Checks:** the path used (on-device / cloud / blocked) per routing mode; output format per task; no LaTeX, loops, prompt leaks or invented numbers and names; answer language; that personal data never appears in the real cloud request or in Insights; that the badge and privacy receipt tell the truth; friendly error messages; latency.
 - **Results:** PASS / WARN (heuristic, read it) / FAIL / SKIP (needs Gemini Nano or the cloud). Click a row for its checks and output; **Copy report** or **Download report (JSON)**. Nothing is written to Firestore, notes or Insights.
+
+**Student-mode tests** (button **Run 16 student-mode tests**, or open `/app/?selftest=student`): six university notes (CS scheduling, the biology cell cycle, economics with numbers, a history timeline, a maths derivation, a messy bullet-point lecture), a Tamil and a Hindi note, and a note 3x the on-device budget, on the hybrid (Auto) path and the cloud path, plus a device-only note. Each case checks the study-sheet schema and faithfulness (no unsupported numbers or names), map-reduce for the long note, quiz validity (one correct option, a source quote that is really in the note), that a "Why not?" explanation comes back for a wrong answer, that the diagram JSON is valid, the routing path and, for the device-only note, that nothing could reach the cloud. With PASS/FAIL, reasons, latency and **Copy report**.
 
 ## Deploy
 
@@ -231,7 +275,7 @@ There are two ways, and the app's **Offline guide** (click the connection pill) 
 3. Reload or open the installed app: it loads from the browser cache and the pill says **Offline**.
 4. Click **Summarize**: it runs on Gemini Nano. Edits sync when you reconnect.
 
-**What works offline:** on-device AI (Summarize, Action items, Title & tags, Rewrite, Ask, Study mode) on notes within the on-device budget, device-only notes, reading and editing notes already loaded in this browser (they sync later), the website and the app after one visit online. **What needs a connection:** cloud AI, Compare, notes longer than the on-device budget, Google sign-in, syncing to other devices, the first Gemini Nano download, and your very first visit.
+**What works offline:** on-device AI (Summarize, Action items, Title & tags, Rewrite, Ask, Study mode, and the Study tab's sheets, quizzes, diagrams, Explain this and practice problems; long notes are summarized section by section), flashcards, the planner, glossary, cheat sheet and Pomodoro, device-only notes, reading and editing notes already loaded in this browser (they sync later), the website and the app after one visit online. **What needs a connection:** cloud AI, Compare, the classic actions on notes longer than the on-device budget, Google sign-in, syncing to other devices, the first Gemini Nano download, and your very first visit.
 
 **Requirements for on-device AI** ([Chrome's built-in AI requirements](https://developer.chrome.com/docs/ai/get-started)): Chrome on Windows 10/11, macOS 13+, Linux or Chromebook Plus; at least 22 GB free disk; a GPU with more than 4 GB VRAM, or 16 GB RAM and 4+ CPU cores; an unmetered connection for the one-time model download. Phones and tablets don't have Gemini Nano in Chrome, so they use the cloud path when online.
 
@@ -246,10 +290,13 @@ src/site/             website behaviour (live Nano sticker, nav, counters) and m
 src/ai/               router, fallback chain, engine (AI Logic calls), Privacy Shield, prompts, playground
 src/data/             notes, Insights ledger, savings summary, settings, auth
 src/ui/               DOM helpers, onboarding, privacy receipt, Offline guide, command palette, Route Race, read aloud, page transitions
+src/study/            student mode: prompts, StudyAI runner (map-reduce + faithfulness guard), chunking, checker,
+                      sheet, quiz, diagrams (validation + layout), spaced repetition, planner + .ics, glossary,
+                      Pomodoro, practice problems, fixtures; ui/ holds the Study tab views and the SVG renderer
 src/styles/           theme.css (Lavender Aurora tokens), interactions, app, site, energy (v2 motion)
 src/pwa/              service worker template (precache list generated at build)
 public/               manifest, icons
-tests/                Vitest (151 tests)
+tests/                Vitest (221 tests)
 docs/                 screenshots, demo script, Devpost text, checklist
 firestore.rules       Firestore security rules
 ```
@@ -273,6 +320,11 @@ Redesign v2:
 - **Smoother first visit:** `/` is always the website; Try the app lands on Lecture 7 with Summarize highlighted and a one-time tip.
 - **Offline, explained honestly:** a Works offline section and an in-app Offline guide separate the simulation from real airplane mode.
 - **New features:** command palette, Route Race on Compare, privacy badges, read aloud with on-device voices, and Reset demo.
+
+Student mode:
+
+- **A Study tab** for university students: fact-checked study sheets with Verify, quizzes with "Why not?" explanations and AI marking, diagrams drawn in the browser, spaced-repetition flashcards with Anki export, an exam planner with calendar export, a printable cheat sheet, a glossary, a Pomodoro timer, "Explain this" and practice problems.
+- **Accuracy first:** validated JSON, a faithfulness check with one stricter retry, source quotes, map-reduce for long notes, and a student-mode group in the AI self-test.
 
 ## Free to use
 
