@@ -217,3 +217,18 @@ describe('StudyAI through the real engine and router', () => {
     expect(calls.every((c) => c.mode === InferenceMode.ONLY_ON_DEVICE)).toBe(true);
   });
 });
+
+describe('maths notation (from the real-model self-test)', () => {
+  const math = indexSource(`${MATHS_DERIVATION.title}\n${MATHS_DERIVATION.body}`);
+
+  it('finds re-spaced formula quotes and quotes without the "Step 1:" label', () => {
+    expect(quoteInSource('f(x + h) = (x + h)^2 = x^2 + 2xh + h^2.', math)).toMatch(/Step 1/);
+    expect(quoteInSource('Step 2: f(x+h) - f(x) = 2xh + h^2', math)).toMatch(/2xh \+ h\^2/);
+    expect(quoteInSource('f(x+h) - f(x) = 5xh', math)).toBeNull();
+  });
+
+  it('does not read prose in front of an equation as part of the formula', () => {
+    expect(checkFacts('Step 2 explicitly states that f(x+h) - f(x) = 2xh + h^2.', math).ok).toBe(true);
+    expect(checkFacts('The note says that f(x+h) - f(x) = 3xh.', math).ok).toBe(false);
+  });
+});

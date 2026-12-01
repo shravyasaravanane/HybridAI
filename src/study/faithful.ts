@@ -75,7 +75,26 @@ const FORMULA = /[A-Za-z0-9)\]][^\n=<>≤≥]{0,40}\s*(?:=|≤|≥|<=|>=|≈|∝
 
 /** Formula-like spans such as "W = T - B" or "Ed = %ΔQ / %ΔP". */
 export function formulasIn(s: string): string[] {
-  return (s.match(FORMULA) ?? []).map((f) => f.trim()).filter((f) => /[A-Za-z0-9]/.test(f));
+  return (s.match(FORMULA) ?? []).map((f) => trimFormula(f.trim())).filter((f) => /[A-Za-z0-9]/.test(f));
+}
+
+/**
+ * Drops the prose in front of an equation: "Step 2 explicitly states that f(x+h) - f(x) = 2xh"
+ * → "f(x+h) - f(x) = 2xh". The left side keeps only formula-like tokens (symbols,
+ * digits, short names, anything with brackets), walking back from the "=".
+ */
+function trimFormula(f: string): string {
+  const at = f.search(/=|≤|≥|<=|>=|≈|∝/);
+  if (at < 0) return f;
+  const left = f.slice(0, at).trimEnd().split(/\s+/);
+  const keep: string[] = [];
+  for (let i = left.length - 1; i >= 0; i--) {
+    const t = left[i];
+    const formulaish = /[\d()[\]^*/+\-%Δ|']/.test(t) || t.length <= 2 || /^(?:lim|log|ln|sin|cos|tan|exp|max|min)$/i.test(t);
+    if (!formulaish) break;
+    keep.unshift(t);
+  }
+  return keep.length ? `${keep.join(' ')} ${f.slice(at)}` : f.slice(at);
 }
 
 function formulaSupported(f: string, idx: SourceIndex): boolean {
@@ -144,6 +163,11 @@ export function quoteInSource(quote: string, idx: SourceIndex): string | null {
   const q = norm(quote).replace(/^["'“]+|["'”.]+$/g, '').trim();
   if (q.length < 8) return null;
   if (idx.text.includes(q)) return idx.sentences.find((s) => norm(s).includes(q.slice(0, 40))) ?? quote.trim();
+  // Formulas are often re-spaced ("(x + h)^2" vs "(x+h)^2") or lose a "Step 1:" label: compare without spaces.
+  const qc = compact(quote).replace(/^["'“]+|["'”.]+$/g, '').replace(/^step\d+[:.]/, '');
+  if (qc.length >= 12 && idx.compact.includes(qc)) {
+    return idx.sentences.find((s) => compact(s).includes(qc.slice(0, 24)) || qc.includes(compact(s).slice(0, 24))) ?? quote.trim();
+  }
   const match = findSource(quote, idx, 0.6);
   return match ? match.sentence : null;
 }
