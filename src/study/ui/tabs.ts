@@ -1,6 +1,7 @@
 /** The Study tab's sub-tabs, in order. */
 import { renderCardsTab } from './cards-view';
 import { renderDiagramTab } from './diagram-view';
+import { renderPlannerTab } from './planner-view';
 import { renderQuizTab } from './quiz-view';
 import { renderSheetTab } from './sheet-view';
 import type { TabView } from './shell';
@@ -10,4 +11,5 @@ export const studyTabs: TabView[] = [
   { id: 'quiz', label: 'Quiz', render: renderQuizTab },
   { id: 'diagram', label: 'Diagrams', render: renderDiagramTab },
   { id: 'cards', label: 'Flashcards', render: renderCardsTab },
+  { id: 'planner', label: 'Planner', render: renderPlannerTab },
 ];

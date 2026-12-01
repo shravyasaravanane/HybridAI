@@ -203,3 +203,26 @@ div.sheet-list { padding-left: 14px; }
 .weak-spots { margin-top: 6px; padding: 12px 14px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-s); background: var(--surface); display: grid; gap: 8px; }
 .weak-spots h4 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .weak-list { margin: 0; padding: 0; list-style: none; }
+
+/* Planner */
+.planner-tab { display: flex; flex-direction: column; gap: 12px; }
+.planner-form { display: grid; gap: 10px; }
+.pl-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pl-field input { height: 34px; min-width: 150px; }
+.pl-notes { border: 1px solid var(--border); border-radius: var(--radius-s); padding: 8px 12px; margin: 0; display: grid; gap: 6px; max-height: 180px; overflow: auto; }
+.pl-note { display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+.pl-note input { accent-color: var(--primary); width: 16px; height: 16px; }
+.pl-found summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.pl-found ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; }
+.pl-kind, .pl-tag { display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; padding: 1px 6px; border-radius: 5px; background: var(--surface-3); color: var(--ink); }
+.pl-exam, .pl-final .pl-tag { background: var(--lime); }
+.pl-todo .pl-tag, .pl-kind.pl-todo { background: #fcd34d; }
+.pl-review .pl-tag { background: var(--device-soft); }
+.planner-plan { padding-bottom: 12px; }
+.planner-plan > :not(.run-head) { margin-left: 14px; margin-right: 14px; }
+.pl-days { list-style: none; padding: 0; margin: 12px 14px; display: grid; gap: 8px; }
+.pl-day { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding: 8px 10px; border-radius: var(--radius-s); background: var(--surface-strong); border: 1px solid var(--border); font-size: 13.5px; }
+.pl-day.is-today { border-color: var(--ink); box-shadow: 3px 3px 0 var(--lime); }
+.pl-date { font-weight: 800; }
+.pl-day ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+@media (max-width: 480px) { .pl-day { grid-template-columns: 1fr; } }
