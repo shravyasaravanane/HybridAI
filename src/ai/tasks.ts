@@ -6,7 +6,11 @@
  * on-device `responseConstraint` and the cloud `responseJsonSchema`.
  */
 
-export type TaskId = 'summarize' | 'actions' | 'tags' | 'rewrite' | 'ask' | 'study';
+import { STUDENT_TASKS, type DetailLevel, type StudentTaskId } from '../study/prompts';
+
+export type CoreTaskId = 'summarize' | 'actions' | 'tags' | 'rewrite' | 'ask' | 'study';
+/** Core note actions plus the student-mode tasks (src/study/prompts.ts). All share one router and engine. */
+export type TaskId = CoreTaskId | StudentTaskId;
 
 export type Tone = 'clearer' | 'concise' | 'formal' | 'friendly';
 
@@ -17,6 +21,16 @@ export interface TaskArgs {
   question?: string;
   /** True when placeholders like [PERSON_1] are present (Privacy Shield active). */
   shielded?: boolean;
+  /** Student tasks: detail level of a study sheet. */
+  level?: DetailLevel;
+  /** Student tasks: how many items to generate. */
+  count?: number;
+  /** Student tasks: quiz difficulty. */
+  difficulty?: 'easy' | 'medium' | 'hard';
+  /** Student tasks: variant (diagram type, explanation style). */
+  kind?: string;
+  /** Student tasks: retry with stricter "only facts from the note" rules. */
+  strict?: boolean;
 }
 
 export interface TaskDef {
@@ -141,7 +155,7 @@ const TONE_TEXT: Record<Tone, string> = {
   friendly: 'warmer and more friendly',
 };
 
-export const TASKS: Record<TaskId, TaskDef> = {
+const CORE_TASKS: Record<CoreTaskId, TaskDef> = {
   summarize: {
     id: 'summarize',
     label: 'Summarize',
@@ -210,6 +224,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     ],
   },
 };
+
+export const TASKS: Record<TaskId, TaskDef> = { ...CORE_TASKS, ...STUDENT_TASKS };
 
 const clean = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 

@@ -1,6 +1,7 @@
 import './styles/theme.css';
 import './styles/app.css';
 import './styles/interactions.css';
+import './styles/study.css';
 import type { User } from 'firebase/auth';
 import { getGenerativeModel, InferenceMode } from 'firebase/ai';
 import { initFirebase, isConfigured, loadAppConfig, RC_DEFAULTS, type AppConfig, type FirebaseServices } from './firebase';
@@ -33,6 +34,10 @@ import { setupPageTransitions } from './ui/page-transition';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { h, renderMarkdown, timeAgo } from './ui/dom';
+import { StudyAI, type StudyNote } from './study/runner';
+import { studyTabs } from './study/ui/tabs';
+import { renderStudyPanel, type StudyCtx } from './study/ui/shell';
+import { setSheetStage } from './study/ui/sheet-view';
 
 // ---------------------------------------------------------------------------
 // State
@@ -78,9 +83,12 @@ interface State {
   guideOpen: boolean;
   /** One-time "start here" tooltip next to Summarize. */
   welcomeHint: boolean;
+  /** AI pane: the classic actions or the Study tab. */
+  aiMode: 'actions' | 'study';
 }
 
 const ROUTING_KEY = 'tandem.routing';
+const AI_MODE_KEY = 'tandem.aiMode';
 const state: State = {
   user: null,
   notes: [],
@@ -114,6 +122,7 @@ const state: State = {
   playgroundOpen: false,
   guideOpen: false,
   welcomeHint: false,
+  aiMode: readPref(AI_MODE_KEY) === 'study' ? 'study' : 'actions',
 };
 
 /** Effective config = Remote Config + this browser's playground overrides (Remote Config is never written). */
@@ -129,6 +138,7 @@ let landingFinal = false;
 let settingsUnsub: (() => void) | undefined;
 let fb: FirebaseServices;
 let engine: HybridEngine;
+let studyAi: StudyAI;
 let store: NoteStore | null = null;
 let ledger: Ledger | null = null;
 let saveTimer: number | undefined;
@@ -150,6 +160,25 @@ function start(): void {
 async function boot(): Promise<void> {
   fb = initFirebase();
   engine = new HybridEngine(fb.ai, cfg);
+  studyAi = new StudyAI({
+    run: (o) => engine.run(o),
+    decide: (chars, privateNote) => route({
+      routing: state.routing, online: state.online, device: state.device, chars,
+      maxOnDeviceChars: cfg().onDeviceMaxChars, privateNote,
+      privacyShieldEnabled: cfg().privacyShieldEnabled, cloudEnabled: state.config.cloudEnabled,
+    }),
+    context: chainContext,
+    budget: () => cfg().onDeviceMaxChars,
+    onResult: (task, result, decision, chars) => {
+      // Insights: the same metadata-only entry as every other AI call (counts, never text).
+      ledger?.log(buildLedgerEvent(task, result, decision, chars, state.online));
+      recordStreak(result);
+    },
+    onStage: (stage) => {
+      const n = current();
+      if (n && setSheetStage(n.id, stage)) renderActions();
+    },
+  });
   buildShell();
   setupPageTransitions();
   // Escape closes the Offline guide even if focus left it (e.g. after a live re-render).
@@ -836,8 +865,59 @@ function renderRoute(): void {
   renderActions();
 }
 
+function aiModeSwitch(): HTMLElement {
+  const btn = (m: State['aiMode'], label: string) => h('button', {
+    class: state.aiMode === m ? 'is-on' : '', role: 'tab', 'aria-selected': String(state.aiMode === m),
+    onclick: () => { state.aiMode = m; writePref(AI_MODE_KEY, m); renderActions(); },
+  }, label);
+  return h('div', { class: 'segmented ai-mode', role: 'tablist', 'aria-label': 'AI tools' }, btn('actions', 'Summarize & more'), btn('study', 'Study'));
+}
+
+function studyNote(n: Note): StudyNote {
+  return { id: n.id, title: n.title, body: n.body, private: Boolean(n.private) };
+}
+
+/** Selects text from the note in the editor (Verify, diagrams: "show in note"). */
+function jumpToText(text: string): void {
+  const b = el.body;
+  if (!b) return;
+  let at = b.value.indexOf(text);
+  if (at < 0) at = b.value.indexOf(text.slice(0, 40));
+  if (at < 0) return toast('Could not find that exact sentence in the note.');
+  state.pane = 'editor';
+  el.main.dataset.pane = 'editor';
+  renderTabs();
+  b.focus();
+  b.setSelectionRange(at, at + Math.min(text.length, b.value.length - at));
+  // Scroll the textarea so the selection is visible.
+  const lines = b.value.slice(0, at).split(/\n/).length;
+  b.scrollTop = Math.max(0, (lines - 3) * parseFloat(getComputedStyle(b).lineHeight || '24'));
+}
+
+const studyCtx: StudyCtx = {
+  note: () => { const n = current(); return n ? studyNote(n) : undefined; },
+  get ai() { return studyAi; },
+  online: () => state.online,
+  cloudOk: () => state.online && state.config.cloudEnabled,
+  deviceReady: () => state.device === 'available',
+  badge: (s) => sourceBadge(s),
+  receipt: (r) => renderReceipt(r, { cloudModel: state.config.cloudModel, styleRule: CLOUD_STYLE_RULE, modeName: modeName(r.mode) }),
+  toast: (m) => toast(m),
+  jumpTo: jumpToText,
+  selection: () => (state.selection && current() ? current()!.body.slice(state.selection.start, state.selection.end) : ''),
+  notes: () => state.notes.map(studyNote),
+  rerender: () => renderActions(),
+  setBusy: (b) => { state.busy = b; },
+};
+
 function renderActions(): void {
   if (!el.actions) return;
+  if (state.aiMode === 'study') {
+    el.output.hidden = true;
+    el.actions.replaceChildren(aiModeSwitch(), renderStudyPanel(studyCtx, studyTabs));
+    return;
+  }
+  el.output.hidden = false;
   const note = current();
   const blocked = note ? Boolean(decide(workingText().body.length + note.title.length, note).blocked) : true;
   const disabled = state.busy || !note || blocked;
@@ -863,6 +943,7 @@ function renderActions(): void {
       h('button', { class: 'btn btn-small btn-ghost', onclick: () => { dismissWelcome(); openOnboarding(); } }, 'How it works')));
 
   el.actions.replaceChildren(
+    aiModeSwitch(),
     h('div', { class: 'action-grid' }, btn('summarize'), btn('actions'), btn('tags'),
       h('div', { class: 'action-combo' }, btn('rewrite'), toneSel),
       h('div', { class: 'action-wide' }, btn('study'))),

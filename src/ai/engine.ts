@@ -82,6 +82,13 @@ export interface RunOptions {
   attempts?: Attempt[];
   onText?: (text: string, source: Source | undefined) => void;
   onStage?: (stage: string) => void;
+  /**
+   * Optional output check (student tasks). Return a reason when the answer is
+   * unusable: the attempt then counts as failed, and the existing fallback chain
+   * decides what happens next (e.g. Gemini Nano -> shielded cloud, never for
+   * device-only notes). Routing and the Privacy Shield are unchanged.
+   */
+  validate?: (data: unknown, text: string) => string | null;
 }
 
 const SEP = '\n␞␞␞\n';
@@ -204,7 +211,7 @@ export class HybridEngine {
         attemptPrompt = prompt;
         if (attempt.mode === InferenceMode.ONLY_IN_CLOUD) markCloud();
         onStage?.(attempt.expected === 'on_device' ? `${attempt.label}: running on-device…` : `${attempt.label}: running in the cloud…`);
-        const call = () => this.generate(task, attempt, prompt, map, onText);
+        const call = () => this.generate(task, attempt, prompt, map, onText, opts.validate);
         const out = attempt.retry
           ? await withRetry(call, {
               onRetry: (n, err, delayMs) => {
@@ -253,6 +260,7 @@ export class HybridEngine {
     prompt: string,
     map: Record<string, string>,
     onText?: RunOptions['onText'],
+    validate?: RunOptions['validate'],
   ): Promise<{ text: string; data?: unknown; source: Source }> {
     const def = TASKS[task];
     const model = this.model(attempt.mode, def.schema);
@@ -264,6 +272,8 @@ export class HybridEngine {
       source = (res.response.inferenceSource as Source | undefined) ?? source;
       const data = restoreDeep(parseJson(text), map);
       if (data === null || data === undefined) throw new Error('The model returned malformed JSON.');
+      const invalid = validate?.(data, text);
+      if (invalid) throw new OutputInvalid(invalid);
       const restored = rehydrate(text, map);
       onText?.(restored, source);
       return { text: restored, data, source };
@@ -284,7 +294,18 @@ export class HybridEngine {
     const final = await res.response;
     source = (final.inferenceSource as Source | undefined) ?? source;
     if (!text.trim()) throw new Error('The model returned an empty response.');
-    return { text: cleanTextOutput(rehydrate(text, map)), source };
+    const out = cleanTextOutput(rehydrate(text, map));
+    const invalid = validate?.(undefined, out);
+    if (invalid) throw new OutputInvalid(invalid);
+    return { text: out, source };
+  }
+}
+
+/** The answer arrived but failed the task's validation (not a network error, never retried as one). */
+export class OutputInvalid extends Error {
+  constructor(reason: string) {
+    super(`The answer did not pass validation: ${reason}`);
+    this.name = 'OutputInvalid';
   }
 }
 
