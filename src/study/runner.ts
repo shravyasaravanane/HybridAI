@@ -18,6 +18,17 @@ import { splitSections } from './chunk';
 import { indexSource, type SourceIndex } from './faithful';
 import type { DetailLevel } from './prompts';
 import { auditSheet, mergeSheets, normalizeSheet, sheetProblem, type Flagged, type Sheet } from './sheet';
+import { checkFacts } from './faithful';
+import { normalizeExplain, normalizeMark, normalizeQuiz, type Difficulty, type QuizQ, type Rejection } from './quiz';
+import { norm } from './text';
+
+export interface Explanation {
+  correct: string;
+  wrong: string;
+  example: string;
+  /** Facts in the explanation that are not in the note (shown as a warning, never hidden). */
+  unsupported: string[];
+}
 
 export interface StudyNote {
   id: string;
@@ -55,6 +66,8 @@ export class Blocked extends Error {
     this.name = 'Blocked';
   }
 }
+
+const NL = '\n';
 
 /** Room left for instructions when packing sections (the router counts title + text). */
 const SECTION_MARGIN = 60;
@@ -120,6 +133,91 @@ export class StudyAI {
       flagged.push(...best.flagged);
     }
     return { data: mergeSheets(sheets, note.title), results, sections: parts.length, flagged, strictRetries };
+  }
+
+  /** The section of the note that contains a source sentence (keeps follow-up prompts small). */
+  sectionFor(note: StudyNote, source: string): string {
+    const parts = this.sections(note);
+    if (parts.length === 1) return note.body;
+    const key = norm(source).slice(0, 60);
+    return parts.find((p) => norm(p.text).includes(key))?.text ?? source;
+  }
+
+  /**
+   * Quiz in batches of up to 5 questions (small prompts suit Gemini Nano).
+   * Long notes rotate through their sections. Questions whose source quote
+   * is not in the note, or whose answer is not supported, are rejected; one
+   * extra STRICT batch tops up if too many were rejected.
+   */
+  async quiz(note: StudyNote, opts: { count: number; difficulty: Difficulty; focus?: string[] }): Promise<StudyRun<QuizQ[]> & { rejected: Rejection[] }> {
+    const idx = this.index(note);
+    const parts = this.sections(note);
+    const results: RunResult[] = [];
+    const questions: QuizQ[] = [];
+    const rejected: Rejection[] = [];
+    let strictRetries = 0;
+    const batches = Math.ceil(opts.count / 5);
+    const validate = (d: unknown) => (normalizeQuiz(d, idx).questions.length ? null : 'no question with a real source quote from the note');
+    for (let b = 0; b < batches + 1 && questions.length < opts.count; b++) {
+      const strict = b >= batches;
+      if (strict) strictRetries++;
+      this.deps.onStage?.(strict ? 'Some questions were not supported by your notes: retrying with stricter rules…' : `Writing questions ${questions.length + 1}-${Math.min(opts.count, questions.length + 5)} of ${opts.count}…`);
+      const avoid = questions.map((q) => q.question).slice(-10);
+      const inputText = [
+        opts.focus?.length ? `FOCUS TOPICS: ${opts.focus.join(', ')}` : '',
+        avoid.length ? ['DO NOT REPEAT THESE QUESTIONS:', ...avoid.map((q) => `- ${q}`)].join(NL) : '',
+      ].filter(Boolean).join(NL);
+      try {
+        const r = await this.call('quiz', note, {
+          body: parts[b % parts.length].text, count: Math.min(5, opts.count - questions.length), difficulty: opts.difficulty, strict,
+          question: inputText || undefined,
+        }, validate);
+        results.push(r);
+        const v = normalizeQuiz(r.data, idx);
+        rejected.push(...v.rejected);
+        for (const q of v.questions) if (!questions.some((x) => x.id === q.id) && questions.length < opts.count) questions.push(q);
+      } catch (err) {
+        if (!questions.length && b >= batches - 1) throw err;
+      }
+    }
+    if (!questions.length) throw new Error('No quiz question could be verified against your note. Try a longer note or another difficulty.');
+    return { data: questions, results, sections: parts.length, flagged: [], strictRetries, rejected };
+  }
+
+  /** "Why not?" for a wrong answer (or "Why?" for a right one), generated on demand. */
+  async explain(note: StudyNote, q: QuizQ, chosen: string, kind: 'why' | 'differently' | 'example'): Promise<{ data: Explanation; result: RunResult }> {
+    const inputText = [`QUESTION: ${q.question}`, `CORRECT ANSWER: ${q.modelAnswer}`, `STUDENT CHOSE: ${chosen}`, `SOURCE: ${q.source}`].join(NL);
+    const r = await this.call('explain', note, { body: this.sectionFor(note, q.source), question: inputText, kind }, (d) => (normalizeExplain(d) ? null : 'empty explanation'));
+    const e = normalizeExplain(r.data)!;
+    const idx = this.index(note);
+    // Examples may be illustrative; the "why it is correct" part must stick to the note.
+    const unsupported = checkFacts(e.correct, idx).unsupported;
+    return { data: { ...e, unsupported }, result: r };
+  }
+
+  /** Marks a short answer against the model answer, with partial credit. */
+  async mark(note: StudyNote, q: QuizQ, studentAnswer: string): Promise<{ data: { score: number; covered: string[]; missed: string[]; feedback: string }; result: RunResult }> {
+    const inputText = [`QUESTION: ${q.question}`, `MODEL ANSWER: ${q.modelAnswer}`, `STUDENT ANSWER: ${studentAnswer}`].join(NL);
+    const r = await this.call('mark', note, { body: q.source, question: inputText }, (d) => (normalizeMark(d) ? null : 'no score'));
+    return { data: normalizeMark(r.data)!, result: r };
+  }
+
+  /** New wording for a missed question; the correct answer must survive. Null if the model could not. */
+  async reword(note: StudyNote, q: QuizQ): Promise<QuizQ | null> {
+    const inputText = [`QUESTION: ${q.question}`, `CORRECT ANSWER: ${q.modelAnswer}`].join(NL);
+    try {
+      const r = await this.call('reword', note, { body: q.source, question: inputText, kind: q.type }, (d) => (typeof (d as { question?: unknown })?.question === 'string' ? null : 'no question'));
+      const d = r.data as { question: string; options?: unknown[]; answer?: number };
+      const question = String(d.question).trim();
+      if (!question || norm(question) === norm(q.question)) return null;
+      if (q.type !== 'mcq') return { ...q, question };
+      const options = (Array.isArray(d.options) ? d.options : []).map((o) => String(o).trim()).filter(Boolean);
+      const at = options.findIndex((o) => norm(o) === norm(q.modelAnswer));
+      if (options.length !== 4 || at < 0 || new Set(options.map(norm)).size !== 4) return { ...q, question };
+      return { ...q, question, options, answer: at };
+    } catch {
+      return null;
+    }
   }
 
   index(note: StudyNote): SourceIndex {

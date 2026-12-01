@@ -7,7 +7,7 @@ import { plain, sentences } from '../src/study/text';
 import { buildPrompt, TASKS } from '../src/ai/tasks';
 import { HybridEngine } from '../src/ai/engine';
 import { route, type Routing } from '../src/ai/router';
-import { RC_DEFAULTS, type AppConfig } from '../src/firebase';
+import type { AppConfig } from '../src/firebase';
 import { StudyAI, type StudyNote } from '../src/study/runner';
 import { CS_SCHEDULING, ECON_SUPPLY_DEMAND, HINDI_NOTE, longFixture, MATHS_DERIVATION, TAMIL_NOTE } from '../src/study/fixtures';
 import { fakeStudent, sheetFromNote, type Call } from './helpers/fakeStudent';
@@ -171,7 +171,7 @@ describe('StudyAI through the real engine and router', () => {
 
   it('retries once with stricter rules when the answer has facts that are not in the note, then drops them', async () => {
     const calls: Call[] = [];
-    const handler = (schema: unknown, n: string, prompt: string) => {
+    const handler = (_schema: unknown, n: string, prompt: string) => {
       const s = sheetFromNote(n);
       // The first answer invents a date; even the strict retry keeps one invented number.
       return prompt.includes(STRICT_RULE)

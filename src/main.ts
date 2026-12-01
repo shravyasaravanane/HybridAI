@@ -38,6 +38,7 @@ import { StudyAI, type StudyNote } from './study/runner';
 import { studyTabs } from './study/ui/tabs';
 import { renderStudyPanel, type StudyCtx } from './study/ui/shell';
 import { setSheetStage } from './study/ui/sheet-view';
+import { setQuizStage } from './study/ui/quiz-view';
 
 // ---------------------------------------------------------------------------
 // State
@@ -176,7 +177,7 @@ async function boot(): Promise<void> {
     },
     onStage: (stage) => {
       const n = current();
-      if (n && setSheetStage(n.id, stage)) renderActions();
+      if (n && (setSheetStage(n.id, stage) || setQuizStage(n.id, stage))) renderActions();
     },
   });
   buildShell();
