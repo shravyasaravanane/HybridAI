@@ -221,4 +221,4 @@ function editableItems(d: Diagram): { hint: string; get: () => string; set: (s: 
   ];
 }
 
-const fileName = (t: string) => t.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 50) || 'diagram';
+const fileName = (t: string) => t.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 50) || 'diagram';

@@ -172,3 +172,29 @@ div.sheet-list { padding-left: 14px; }
 .dg-outline summary { cursor: pointer; font-weight: 700; }
 .dg-outline-text { margin: 6px 0 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; background: var(--surface-2); padding: 8px 10px; border-radius: var(--radius-s); }
 @media (prefers-reduced-motion: reduce) { .dg-kind { transition: none; } .dg-kind:hover:not(:disabled) { transform: none; } }
+
+/* Flashcards (spaced repetition) */
+.cards-tab { display: flex; flex-direction: column; gap: 12px; }
+.fc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fc-stat { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius-s); border: 1.5px solid var(--border-strong); background: var(--surface-strong); }
+.fc-stat:first-child { border-color: var(--ink); box-shadow: 3px 3px 0 var(--lime); }
+.fc-num { font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1; }
+.fc-list summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.fc-list ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; }
+.fc-review { display: grid; gap: 12px; }
+.fc-card {
+  display: grid; gap: 10px; align-content: center; justify-items: center; min-height: 200px; padding: 24px; text-align: center;
+  border: 2px solid var(--ink); border-radius: var(--radius); background: #fff; color: var(--ink); font: inherit; cursor: pointer;
+  box-shadow: 6px 6px 0 var(--primary); transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+}
+.fc-card:hover { transform: translateY(-2px); }
+.fc-card.is-flipped { background: var(--device-soft); box-shadow: 6px 6px 0 var(--device); }
+.fc-card:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.fc-text { font-size: 18px; font-weight: 650; line-height: 1.45; }
+.fc-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fc-grade { flex-direction: column; height: auto; padding: 8px 4px; gap: 2px; }
+.fc-grade kbd { font: 800 11px/1 var(--font); padding: 2px 6px; border-radius: 5px; border: 1px solid var(--ink); background: var(--lime); }
+.fc-again { border-color: #b91c1c; }
+.fc-easy { border-color: var(--device-ink); }
+@media (max-width: 420px) { .fc-grades { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc-stats { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .fc-card { transition: none; } .fc-card:hover { transform: none; } }
