@@ -6,6 +6,7 @@ import { segmented, type StudyCtx } from './shell';
 import { renderCheatSection } from './cheat-view';
 import { renderGlossarySection } from './glossary-view';
 import { renderPomodoroSection } from './pomodoro-view';
+import { renderExplainSection } from './explain-view';
 
 export interface MoreSection {
   id: string;
@@ -14,12 +15,13 @@ export interface MoreSection {
 }
 
 export const moreSections: MoreSection[] = [
+  { id: 'explain', label: 'Explain this', render: renderExplainSection },
   { id: 'cheat', label: 'Cheat sheet', render: renderCheatSection },
   { id: 'glossary', label: 'Glossary', render: renderGlossarySection },
   { id: 'pomodoro', label: 'Pomodoro', render: renderPomodoroSection },
 ];
 
-let active = 'cheat';
+let active = 'explain';
 
 export function openMoreSection(id: string): void {
   active = id;

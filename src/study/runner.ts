@@ -254,6 +254,19 @@ export class StudyAI {
     throw new Error(`Could not draw a valid ${kind === 'pie' ? 'pie chart (it needs numbers from your note that add up to a whole)' : 'diagram'} from this note. Try another type. (${last.join(' ').slice(0, 160)})`);
   }
 
+  /**
+   * "Explain this" for a selected passage. The passage is the prompt's note
+   * text (routed and shielded like any note). Facts in the explanation must be
+   * in the note; the analogy is labelled as an analogy and not fact-checked.
+   */
+  async explainSelection(note: StudyNote, passage: string, kind: 'simple' | 'eli5' | 'analogy'): Promise<{ explanation: string; analogy: string; unsupported: string[]; result: RunResult }> {
+    const r = await this.call('explainSel', note, { body: passage, kind }, (d) => (typeof (d as { explanation?: unknown })?.explanation === 'string' && (d as { explanation: string }).explanation.trim() ? null : 'empty explanation'));
+    const d = r.data as { explanation: string; analogy?: string };
+    const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
+    const explanation = clean(d.explanation);
+    return { explanation, analogy: kind === 'analogy' || d.analogy ? clean(d.analogy) : '', unsupported: checkFacts(explanation, this.index(note)).unsupported, result: r };
+  }
+
   index(note: StudyNote): SourceIndex {
     return indexSource(`${note.title}\n${note.body}`);
   }

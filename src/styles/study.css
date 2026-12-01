@@ -278,3 +278,11 @@ div.sheet-list { padding-left: 14px; }
 .pomo-time { font-family: var(--font-display); font-weight: 800; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
 .pomo-buttons { justify-content: center; }
 .pomo .badge-list { width: 100%; text-align: left; }
+
+/* Explain this */
+.explain-sel { display: grid; gap: 10px; }
+.ex-passage { margin: 0; padding: 8px 12px; border-left: 4px solid var(--primary); background: var(--surface-2); border-radius: 0 var(--radius-s) var(--radius-s) 0; font-size: 13.5px; line-height: 1.5; }
+.ex-out { padding-bottom: 12px; }
+.ex-out > :not(.run-head) { margin: 10px 14px 0; }
+.ex-text { font-size: 15px; line-height: 1.6; }
+.ex-analogy { font-size: 14px; line-height: 1.55; padding: 8px 10px; border-radius: var(--radius-s); background: #fffbe6; }

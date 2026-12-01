@@ -13,7 +13,7 @@
  */
 import type { TaskArgs, TaskDef } from '../ai/tasks';
 
-export type StudentTaskId = 'sheet' | 'quiz' | 'explain' | 'mark' | 'reword' | 'diagram';
+export type StudentTaskId = 'sheet' | 'quiz' | 'explain' | 'mark' | 'reword' | 'diagram' | 'explainSel';
 
 export type DetailLevel = 'quick' | 'sheet' | 'simple';
 
@@ -79,6 +79,14 @@ const DIAGRAM_KIND: Record<string, string> = {
   concept: 'CONCEPT MAP: "nodes" = 4-12 key concepts ("id", "label" 1-4 words); "links" = "from" and "to" ids with a "label" verb phrase such as "causes" or "is a type of".',
 };
 
+export const EXPLAIN_SEL_SCHEMA = obj({ explanation: str, analogy: str }, ['explanation']);
+
+const EXPLAIN_STYLE: Record<string, string> = {
+  simple: 'Explain the passage in simple, clear words for a first-year student in 3-5 sentences. Keep the technical terms and define them.',
+  eli5: 'Explain the passage like I am 5: very short sentences, everyday words, one idea at a time (3-5 sentences). Keep the key term itself.',
+  analogy: 'Explain the passage in 2-3 plain sentences, then give one everyday "analogy" (2 sentences) that matches how it works.',
+};
+
 const DIFFICULTY: Record<string, string> = {
   easy: 'EASY: mostly recall of facts and definitions stated in the note.',
   medium: 'MEDIUM: half recall, half "apply it" (use a rule or idea from the note on a case the note describes).',
@@ -112,6 +120,18 @@ const SHEET_EXAMPLE =
   '"definitions":[],"formulas":[],"examples":["A raisin swells in water."],"processes":[],"comparisons":[],"exam":[],"questions":[]}';
 
 export const STUDENT_TASKS: Record<StudentTaskId, TaskDef> = {
+  explainSel: {
+    id: 'explainSel',
+    label: 'Explain this',
+    hint: 'Explain the selected text',
+    structured: true,
+    schema: EXPLAIN_SEL_SCHEMA,
+    instructions: (a) => [
+      EXPLAIN_STYLE[a.kind ?? 'simple'] ?? EXPLAIN_STYLE.simple,
+      'The NOTE below is the passage the student selected. "explanation" must only use facts from it; "analogy" is optional and must be clearly an everyday comparison.',
+      ...FAITHFUL_RULES,
+    ],
+  },
   diagram: {
     id: 'diagram',
     label: 'Diagram',
