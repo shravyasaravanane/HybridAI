@@ -264,3 +264,17 @@ div.sheet-list { padding-left: 14px; }
 .gl-list dd { margin: 0; font-size: 13.5px; line-height: 1.5; }
 .gl-from { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 1px 5px; border-radius: 5px; background: var(--surface-3); color: var(--ink-2); }
 .gl-sheet { background: var(--device-soft); color: var(--device-ink); }
+
+/* Pomodoro */
+.pomo { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.pomo-ring {
+  --p: 0; width: 210px; height: 210px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--primary) calc(var(--p) * 360deg), var(--surface-3) 0);
+  border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--lime);
+}
+.pomo-short, .pomo-long { background: conic-gradient(var(--device) calc(var(--p) * 360deg), var(--surface-3) 0); }
+.pomo-face { width: 170px; height: 170px; border-radius: 50%; background: #fff; display: grid; place-content: center; gap: 2px; }
+.pomo-mode { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+.pomo-time { font-family: var(--font-display); font-weight: 800; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pomo-buttons { justify-content: center; }
+.pomo .badge-list { width: 100%; text-align: left; }
