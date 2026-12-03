@@ -59,6 +59,7 @@ export default defineConfig({
       input: {
         site: fileURLToPath(new URL('./index.html', import.meta.url)),
         app: fileURLToPath(new URL('./app/index.html', import.meta.url)),
+        notfound: fileURLToPath(new URL('./404.html', import.meta.url)),
       },
     },
   },

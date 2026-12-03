@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app/?selftest
+
+Sitemap: https://hybridai-bfc6d.web.app/sitemap.xml

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { isThemeShortcut, NEXT, resolve, THEME_BOOT } from '../src/ui/theme';
 
-const pages = import.meta.glob(['../index.html', '../app/index.html'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const pages = import.meta.glob(['../index.html', '../app/index.html', '../404.html'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 // Vitest strips CSS imports, so stylesheets are read from disk.
 const CSS_FILES = ['theme.css', 'tokens-dark.css', 'app.css', 'site.css', 'energy.css', 'interactions.css', 'study.css'];
 const css: Record<string, string> = Object.fromEntries(CSS_FILES.map((f) => [`src/styles/${f}`, new TextDecoder().decode(readFileSync(`src/styles/${f}`))]));

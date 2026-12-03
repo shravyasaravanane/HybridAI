@@ -13,8 +13,9 @@ describe('routing of / and /app/', () => {
     expect(rewrites).toEqual([
       { source: '/app', destination: '/app/index.html' },
       { source: '/app/**', destination: '/app/index.html' },
-      { source: '**', destination: '/index.html' },
     ]);
+    // No catch-all: unknown paths get the styled 404.html (Hosting serves it automatically).
+    expect(rewrites.find((r) => r.source === '**')).toBeUndefined();
     // No rule may send the root to the app.
     expect(rewrites.find((r) => r.source === '/' || r.source === '/index.html')).toBeUndefined();
   });

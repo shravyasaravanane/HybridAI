@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found · Tandem Notes</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f6f2ff" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Theme before first paint (no flash); same script as THEME_BOOT in src/ui/theme.ts. -->
+    <script>(function(){var p;try{p=localStorage.getItem('tandem.theme')}catch(e){}var t=p==='light'||p==='dark'?p:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-theme-pref',p==='light'||p==='dark'?p:'system');d.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#120c26':'#f6f2ff')})()</script>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/site/notfound.ts"></script>
+  </head>
+  <body class="nf">
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <main class="nf-main" id="main">
+      <a class="logo" href="/" aria-label="Tandem Notes home">
+        <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="20" r="10" fill="none" stroke="#7c3aed" stroke-width="4" /><circle cx="25" cy="20" r="10" fill="none" stroke="#c026d3" stroke-width="4" /></svg>
+        <span class="logo-word">Tandem Notes</span>
+      </a>
+      <p class="nf-code" aria-hidden="true"><span>4</span><span class="outline">0</span><span>4</span></p>
+      <h1 class="nf-title">This page went offline. For good.</h1>
+      <p class="nf-lead">The link may be old or mistyped. Your notes are fine.</p>
+      <div class="nf-actions">
+        <a class="btn btn-primary btn-lg" href="/app/">Try the app</a>
+        <a class="btn btn-lg" href="/">Back to the website</a>
+      </div>
+    </main>
+  </body>
+</html>

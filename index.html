@@ -4,12 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tandem Notes · Private AI notes, on-device first</title>
-    <meta name="description" content="Tandem Notes runs AI on Gemini Nano in your browser and falls back to Gemini in the cloud only when it should, through Firebase AI Logic hybrid inference. Free and open source." />
+    <meta name="description" content="Private AI study notes that run on Gemini Nano in your browser and use Gemini in the cloud only when needed. Study sheets, quizzes, mock exams, diagrams and flashcards, checked against your notes. Free and open source." />
     <meta name="theme-color" content="#f6f2ff" />
     <meta name="color-scheme" content="light dark" />
     <!-- Theme before first paint (no flash); same script as THEME_BOOT in src/ui/theme.ts. -->
     <script>(function(){var p;try{p=localStorage.getItem('tandem.theme')}catch(e){}var t=p==='light'||p==='dark'?p:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-theme-pref',p==='light'||p==='dark'?p:'system');d.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#120c26':'#f6f2ff')})()</script>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="canonical" href="https://hybridai-bfc6d.web.app/" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tandem Notes" />
+    <meta property="og:title" content="Tandem Notes · On-device first. Cloud when it counts." />
+    <meta property="og:description" content="Private AI study notes that run on Gemini Nano in your browser and use Gemini in the cloud only when needed. Study sheets, quizzes, mock exams, diagrams and flashcards, checked against your notes. Free and open source." />
+    <meta property="og:url" content="https://hybridai-bfc6d.web.app/" />
+    <meta property="og:image" content="https://hybridai-bfc6d.web.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tandem Notes: on-device first, cloud when it counts." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tandem Notes · On-device first. Cloud when it counts." />
+    <meta name="twitter:description" content="Private AI study notes that run on Gemini Nano in your browser and use Gemini in the cloud only when needed. Study sheets, quizzes, mock exams, diagrams and flashcards, checked against your notes. Free and open source." />
+    <meta name="twitter:image" content="https://hybridai-bfc6d.web.app/og.png" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tandem Notes","applicationCategory":"EducationalApplication","operatingSystem":"Web browser (desktop Chrome for on-device AI)","url":"https://hybridai-bfc6d.web.app/","description":"Private AI study notes that run on Gemini Nano in your browser and use Gemini in the cloud only when needed. Study sheets, quizzes, mock exams, diagrams and flashcards, checked against your notes. Free and open source.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.apache.org/licenses/LICENSE-2.0","softwareHelp":"https://hybridai-bfc6d.web.app/#faq"}</script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <script>
@@ -44,7 +61,6 @@
         <nav class="nav-menu" id="nav-menu" aria-label="Primary">
           <a class="nav-link" href="#how">How it works</a>
           <a class="nav-link" href="#features">Features</a>
-          <a class="nav-link" href="#benchmark">Benchmark</a>
           <a class="nav-link" href="#privacy">Privacy</a>
           <a class="nav-link" href="#offline">Offline</a>
           <a class="btn btn-primary nav-cta magnetic" href="/app/" data-app-link data-cursor="Try it">Try the app</a>
@@ -75,6 +91,14 @@
         </div>
 
         <div class="hero-visual" aria-hidden="true">
+          <div class="product" data-tilt-hero>
+            <div class="product-bar"><i></i><i></i><i></i><span>tandem notes · /app/</span></div>
+            <div class="product-body">
+              <div class="product-list"><b></b><span></span><span class="on"></span><span></span><span></span></div>
+              <div class="product-editor"><b></b><span></span><span></span><span class="short"></span><span></span><span class="short"></span></div>
+              <div class="product-ai"><span class="product-badge"></span><span></span><span></span><span class="short"></span><span class="product-btn"></span></div>
+            </div>
+          </div>
           <div class="mock glass float" data-parallax="0.12">
             <div class="mock-head">
               <span class="mock-title">Lecture 7: CPU scheduling</span>
@@ -107,64 +131,102 @@
         </p>
       </section>
 
-      <div class="marquee" data-marquee role="region" aria-label="Private, offline, hybrid, free">
+      <div class="marquee" data-marquee role="region" aria-label="Private, offline, hybrid, free, study smarter">
         <div class="marquee-track" aria-hidden="true">
-          <span>Private</span><i>✦</i><span class="outline">Offline</span><i>✦</i><span>Hybrid</span><i>✦</i><span class="outline">Free</span><i>✦</i><span>On-device first</span><i>✦</i>
-          <span>Private</span><i>✦</i><span class="outline">Offline</span><i>✦</i><span>Hybrid</span><i>✦</i><span class="outline">Free</span><i>✦</i><span>On-device first</span><i>✦</i>
+          <span>Private</span><i>✦</i><span class="outline">Offline</span><i>✦</i><span>Hybrid</span><i>✦</i><span class="outline">Free</span><i>✦</i><span>Study smarter</span><i>✦</i>
+          <span>Private</span><i>✦</i><span class="outline">Offline</span><i>✦</i><span>Hybrid</span><i>✦</i><span class="outline">Free</span><i>✦</i><span>Study smarter</span><i>✦</i>
         </div>
         <button class="marquee-pause" type="button" aria-pressed="false" aria-label="Pause the scrolling text">Pause</button>
       </div>
 
-      <!-- 3. How it works: stacking cards -->
+      <!-- 3. How it works: interactive router demo (a simulation of the real rules) -->
       <section class="section" id="how" aria-labelledby="how-title">
         <div class="section-head">
           <p class="eyebrow">How it works</p>
           <h2 id="how-title" class="mega-2 reveal-lines"><span class="line"><span>One note.</span></span><span class="line"><span class="outline">The right engine.</span></span></h2>
-          <p class="section-lead reveal">A small, tested router picks a Firebase AI Logic inference mode for every request, then the app shows you where it actually ran.</p>
+          <p class="section-lead reveal">Every request goes through a small router that picks a Firebase AI Logic inference mode. Try it: change the note and the switches, and watch where the request would go.</p>
         </div>
-        <ol class="steps stack-cards">
-          <li class="step glass">
+        <div class="demo glass reveal" data-router-demo>
+          <span class="sticker sticker-lime demo-sticker">Simulation</span>
+          <form class="demo-controls" aria-label="Router simulation settings" onsubmit="return false">
+            <label class="demo-range">
+              <span class="demo-label">Note length <output data-demo-len>1,200</output> characters</span>
+              <input type="range" min="200" max="40000" step="200" value="1200" data-demo-chars aria-describedby="demo-budget" />
+              <span class="demo-budget" id="demo-budget">Gemini Nano budget: 12,000 characters <span class="demo-meter" aria-hidden="true"><i data-demo-meter></i><b></b></span></span>
+            </label>
+            <fieldset class="demo-seg">
+              <legend class="demo-label">Routing mode</legend>
+              <label><input type="radio" name="demo-routing" value="auto" checked /><span>Auto</span></label>
+              <label><input type="radio" name="demo-routing" value="local" /><span>Local</span></label>
+              <label><input type="radio" name="demo-routing" value="cloud" /><span>Cloud</span></label>
+            </fieldset>
+            <fieldset class="demo-seg">
+              <legend class="demo-label">Gemini Nano on this device</legend>
+              <label><input type="radio" name="demo-device" value="available" checked /><span>Ready</span></label>
+              <label><input type="radio" name="demo-device" value="downloadable" /><span>Not downloaded</span></label>
+              <label><input type="radio" name="demo-device" value="unavailable" /><span>Not available</span></label>
+            </fieldset>
+            <div class="demo-switches">
+              <label class="switch"><input type="checkbox" data-demo-offline /><span class="switch-ui" aria-hidden="true"></span><span>Offline</span></label>
+              <label class="switch"><input type="checkbox" data-demo-private /><span class="switch-ui" aria-hidden="true"></span><span>Device-only note</span></label>
+              <label class="switch"><input type="checkbox" data-demo-shield checked /><span class="switch-ui" aria-hidden="true"></span><span>Privacy Shield</span></label>
+            </div>
+          </form>
+          <div class="demo-stage" data-demo-stage data-path="on_device" aria-hidden="true">
+            <div class="demo-node demo-note"><span class="demo-node-icon">📝</span>Your note</div>
+            <div class="demo-node demo-router">Router</div>
+            <div class="demo-node demo-device"><span class="dot dot-device"></span>Gemini Nano<br /><small>on this device</small></div>
+            <div class="demo-node demo-cloud"><span class="dot dot-cloud"></span>Gemini<br /><small>in the cloud</small></div>
+            <div class="demo-wire demo-wire-in"><i></i><i></i><i></i></div>
+            <div class="demo-wire demo-wire-device"><i></i><i></i><i></i></div>
+            <div class="demo-wire demo-wire-cloud"><i></i><i></i><i></i></div>
+            <div class="demo-shield" data-demo-shield-chip>Privacy Shield</div>
+          </div>
+          <div class="demo-result" role="status" aria-live="polite">
+            <p class="demo-where"><span class="badge badge-on_device" data-demo-badge><span class="dot dot-device"></span>On-device</span> <code data-demo-mode>InferenceMode.PREFER_ON_DEVICE</code></p>
+            <p class="demo-reason" data-demo-reason>Fits on-device and Gemini Nano is ready</p>
+            <p class="demo-leaves"><strong>What leaves this device:</strong> <span data-demo-leaves>Nothing. Gemini Nano answers inside Chrome on this device.</span></p>
+          </div>
+          <p class="demo-foot small">A simulation that runs only in this page, with no network. It uses the same rules as the app's router, and a test checks they always agree.</p>
+        </div>
+      </section>
+
+      <!-- 4. Story: from messy notes to exam-ready (six pinned, stacking cards) -->
+      <section class="section" id="story" aria-labelledby="story-title">
+        <div class="section-head">
+          <p class="eyebrow">Study with it</p>
+          <h2 id="story-title" class="mega-2 reveal-lines"><span class="line"><span>From messy notes</span></span><span class="line"><span class="outline">to exam-ready.</span></span></h2>
+        </div>
+        <ol class="steps stack-cards story-cards">
+          <li class="step glass" style="--i: 0">
             <span class="step-num">01</span>
-            <div class="step-text">
-              <h3>Your note</h3>
-              <p>Write or import a note. Mark it <strong>device-only</strong> if it should never leave this browser.</p>
-            </div>
-            <svg class="step-art art-note" viewBox="0 0 200 120" aria-hidden="true">
-              <rect x="20" y="10" width="160" height="100" rx="14" class="art-paper" />
-              <rect x="38" y="30" width="110" height="9" rx="4.5" class="art-line l1" />
-              <rect x="38" y="50" width="124" height="9" rx="4.5" class="art-line l2" />
-              <rect x="38" y="70" width="86" height="9" rx="4.5" class="art-line l3" />
-            </svg>
+            <div class="step-text"><h3>Bring your notes</h3><p>Type, paste, or import <strong>PDFs and slides</strong>. They are read on this device: pick pages, split by page or heading.</p></div>
+            <div class="story-art art-import" aria-hidden="true"><span class="ai-page"></span><span class="ai-page"></span><span class="ai-page"></span><span class="ai-bar"><i></i></span></div>
           </li>
-          <li class="step glass">
+          <li class="step glass" style="--i: 1">
             <span class="step-num">02</span>
-            <div class="step-text">
-              <h3>The router decides</h3>
-              <p>Fits Gemini Nano's budget and the model is ready? <span class="t-device">On-device.</span> Long document or no local model? <span class="t-cloud">Cloud</span>, after the Privacy Shield redacts personal data.</p>
-            </div>
-            <svg class="step-art art-router" viewBox="0 0 200 120" aria-hidden="true">
-              <path d="M20 60 H80" class="art-path" />
-              <path d="M80 60 C110 60 115 28 150 28 H182" class="art-path art-path-device" />
-              <path d="M80 60 C110 60 115 92 150 92 H182" class="art-path art-path-cloud" />
-              <circle cx="80" cy="60" r="11" class="art-node" />
-              <circle r="6" class="art-packet">
-                <animateMotion dur="3.2s" repeatCount="indefinite" path="M20 60 H80 C110 60 115 28 150 28 H182" />
-              </circle>
-              <circle r="6" class="art-packet art-packet-cloud">
-                <animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path="M20 60 H80 C110 60 115 92 150 92 H182" />
-              </circle>
-            </svg>
+            <div class="step-text"><h3>Study sheet + Verify</h3><p>Key concepts, formulas, worked examples and likely exam points. Tick <strong>Verify</strong> to see the sentence of your note behind every point.</p></div>
+            <div class="story-art art-sheet" aria-hidden="true"><b>KEY CONCEPTS</b><span></span><span></span><em>From your note: "Aging fixes starvation…"</em><span></span></div>
           </li>
-          <li class="step glass">
+          <li class="step glass" style="--i: 2">
             <span class="step-num">03</span>
-            <div class="step-text">
-              <h3>The badge shows where it ran</h3>
-              <p>Every answer carries an <span class="t-device">On-device</span> or <span class="t-cloud">Cloud</span> badge taken from the SDK's <code>inferenceSource</code>, plus latency and a privacy receipt.</p>
-            </div>
-            <svg class="step-art art-badge" viewBox="0 0 200 120" aria-hidden="true">
-              <g class="art-badge-a"><rect x="38" y="44" width="124" height="32" rx="16" class="art-chip-device" /><circle cx="58" cy="60" r="6" class="art-dot-device" /><rect x="72" y="55" width="72" height="10" rx="5" class="art-chip-text-device" /></g>
-              <g class="art-badge-b"><rect x="38" y="44" width="124" height="32" rx="16" class="art-chip-cloud" /><circle cx="58" cy="60" r="6" class="art-dot-cloud" /><rect x="72" y="55" width="72" height="10" rx="5" class="art-chip-text-cloud" /></g>
-            </svg>
+            <div class="step-text"><h3>Quiz with "Why not?"</h3><p>Every question quotes your note. Get one wrong and you see why the right answer is right, and why yours is not.</p></div>
+            <div class="story-art art-quiz" aria-hidden="true"><span class="q-opt is-wrong">✗ FCFS</span><span class="q-opt is-right">✓ Aging</span><span class="q-why">Why not? FCFS orders by arrival…</span></div>
+          </li>
+          <li class="step glass" style="--i: 3">
+            <span class="step-num">04</span>
+            <div class="step-text"><h3>Mind maps, drawn here</h3><p>Mind maps, flowcharts, timelines and charts drawn in your browser from checked data. Pie charts only use numbers that are in your note.</p></div>
+            <svg class="story-art art-mind" viewBox="0 0 200 120" aria-hidden="true"><path d="M100 60 L40 26 M100 60 L160 26 M100 60 L40 96 M100 60 L160 96" /><rect x="72" y="48" width="56" height="24" rx="8" class="mm-root" /><rect x="14" y="16" width="52" height="20" rx="7" /><rect x="134" y="16" width="52" height="20" rx="7" /><rect x="14" y="86" width="52" height="20" rx="7" /><rect x="134" y="86" width="52" height="20" rx="7" /></svg>
+          </li>
+          <li class="step glass" style="--i: 4">
+            <span class="step-num">05</span>
+            <div class="step-text"><h3>Sit a mock exam</h3><p>Timed sections (multiple choice, short answer, problems), a mark scheme, partial credit and a topic breakdown.</p></div>
+            <div class="story-art art-mock" aria-hidden="true"><span class="mock-clock">24:59</span><span class="mock-row"><b>A</b><i style="--w: 80%"></i></span><span class="mock-row"><b>B</b><i style="--w: 55%"></i></span><span class="mock-row"><b>C</b><i style="--w: 35%"></i></span></div>
+          </li>
+          <li class="step glass" style="--i: 5">
+            <span class="step-num">06</span>
+            <div class="step-text"><h3>Know when you're ready</h3><p>A readiness score per course with the maths shown: syllabus coverage, quiz mastery, flashcard retention and consistency.</p></div>
+            <div class="story-art art-ready" aria-hidden="true"><span class="ready-dial"><b>72%</b></span><span class="heat"><i></i><i class="h2"></i><i class="h3"></i><i></i><i class="h4"></i><i class="h2"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h3"></i><i></i><i class="h2"></i><i class="h4"></i><i class="h3"></i></span></div>
           </li>
         </ol>
       </section>
@@ -227,6 +289,46 @@
         </div>
       </section>
 
+      <!-- BENTO -->
+      <section class="section" id="bento" aria-labelledby="bento-title">
+        <div class="section-head">
+          <p class="eyebrow">Everything a student needs</p>
+          <h2 id="bento-title" class="mega-2 reveal-lines"><span class="line"><span>Small tools.</span></span><span class="line"><span class="outline">Big grades.</span></span></h2>
+        </div>
+        <div class="bento" data-bento>
+          <article class="tile tile-wide glass reveal">
+            <h3>Chat with all your notes</h3>
+            <p>Answers come only from sentences in your notes, with the note names. If they do not say, it says so.</p>
+            <div class="loop loop-chat" aria-hidden="true"><span class="bubble q">What fixes starvation?</span><span class="bubble a">Aging slowly raises the priority of waiting processes. <i>— OS Lecture 7</i></span></div>
+          </article>
+          <article class="tile glass reveal">
+            <h3>Spaced repetition</h3>
+            <p>Flashcards come back after 1, 2, 4, 8 and 16 days. Export to Anki.</p>
+            <div class="loop loop-cards" aria-hidden="true"><span></span><span></span><span></span></div>
+          </article>
+          <article class="tile glass reveal">
+            <h3>Feynman mode</h3>
+            <p>Explain it back in your own words; see what is right, missing or wrong.</p>
+            <div class="loop loop-ticks" aria-hidden="true"><i>✓</i><i>✓</i><i class="miss">?</i></div>
+          </article>
+          <article class="tile glass reveal">
+            <h3>Exam planner</h3>
+            <p>A day-by-day plan to your exam, as a calendar file.</p>
+            <div class="loop loop-cal" aria-hidden="true"><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i></div>
+          </article>
+          <article class="tile glass reveal">
+            <h3>Night before</h3>
+            <p>Likely questions, a one-page crash sheet and a 15-minute quiz.</p>
+            <div class="loop loop-moon" aria-hidden="true"><span></span></div>
+          </article>
+          <article class="tile tile-wide glass reveal">
+            <h3>Read on your device</h3>
+            <p>PDFs and slides are read in your browser. Images and audio are only ever processed on this device, never sent anywhere.</p>
+            <div class="loop loop-scan" aria-hidden="true"><span class="page"><i></i><i></i><i></i></span><span class="beam"></span></div>
+          </article>
+        </div>
+      </section>
+
       <div class="marquee marquee-alt" data-marquee data-reverse role="region" aria-label="Gemini Nano, Firebase AI Logic, Privacy Shield, works offline">
         <div class="marquee-track" aria-hidden="true">
           <span class="outline">Gemini Nano</span><i>●</i><span>Firebase AI Logic</span><i>●</i><span class="outline">Privacy Shield</span><i>●</i><span>Works offline</span><i>●</i>
@@ -283,8 +385,9 @@
             <p class="section-lead">Device-only notes are never synced or uploaded. Everything else is redacted on-device before a cloud call, and every answer comes with a receipt of exactly what left.</p>
             <ul class="checks">
               <li>Device-only notes live in this browser, never in Firestore</li>
-              <li>Names, emails, phone numbers, addresses and IDs become placeholders before upload</li>
+              <li>Emails, phone numbers, addresses and ID numbers become placeholders before upload (names too, when Gemini Nano is available)</li>
               <li>Insights store metadata only: never note text</li>
+              <li>Images and audio are only processed on your device, never sent</li>
             </ul>
           </div>
           <div class="privacy-card glass lift reveal" data-privacy>
@@ -376,6 +479,29 @@
         </div>
       </section>
 
+      <!-- COMPARISON -->
+      <section class="section" id="compare" aria-labelledby="compare-title">
+        <div class="section-head">
+          <p class="eyebrow">Compared</p>
+          <h2 id="compare-title" class="mega-2 reveal-lines"><span class="line"><span>Not another</span></span><span class="line"><span class="outline">cloud notebook.</span></span></h2>
+        </div>
+        <div class="compare-wrap glass reveal">
+          <table class="compare">
+            <caption class="sr-only">Tandem Notes compared with a typical cloud-only AI notes app</caption>
+            <thead><tr><th scope="col"></th><th scope="col">Tandem Notes</th><th scope="col">A typical cloud-only AI notes app</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Where the AI runs</th><td><span class="yes">On your device first</span> (Gemini Nano), cloud when needed</td><td>Always on a server</td></tr>
+              <tr><th scope="row">Works in airplane mode</th><td><span class="yes">Yes</span>, once Gemini Nano is downloaded</td><td>No</td></tr>
+              <tr><th scope="row">Private notes</th><td><span class="yes">Device-only notes</span> never leave the browser</td><td>Everything is uploaded</td></tr>
+              <tr><th scope="row">Before anything is sent</th><td><span class="yes">Emails, phones, addresses and ID numbers redacted</span> on your device (names too, with Gemini Nano)</td><td>Sent as written</td></tr>
+              <tr><th scope="row">Shows where each answer ran</th><td><span class="yes">Badge and privacy receipt</span> on every answer</td><td>Usually not shown</td></tr>
+              <tr><th scope="row">Checks answers against your notes</th><td><span class="yes">Yes</span>: facts not in your notes are removed or flagged</td><td>Varies</td></tr>
+              <tr><th scope="row">Cost</th><td><span class="yes">Free</span>, open source (Apache-2.0)</td><td>Often a subscription</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- 7. Under the hood -->
       <section class="section" id="stack" aria-labelledby="stack-title">
         <div class="section-head reveal">
@@ -389,6 +515,63 @@
           <article class="stack-card glass lift reveal"><h3>Firestore</h3><p>Notes sync with an offline cache and owner-only rules. The routing log holds metadata only.</p></article>
           <article class="stack-card glass lift reveal"><h3>Authentication</h3><p>Instant anonymous sign-in, upgradeable to Google so notes follow you.</p></article>
           <article class="stack-card glass lift reveal"><h3>Hosting</h3><p>This site and the installable app, from one deployment.</p></article>
+        </div>
+        <figure class="arch glass reveal">
+          <svg viewBox="0 0 760 300" role="img" aria-labelledby="arch-title arch-desc">
+            <title id="arch-title">Architecture</title>
+            <desc id="arch-desc">In the browser, the app's router sends each request either to Gemini Nano on the device, or through the on-device Privacy Shield and Firebase AI Logic (protected by App Check) to Gemini in the cloud. Firestore syncs notes, Auth signs you in, Remote Config tunes settings, and Hosting serves the site and app.</desc>
+            <rect class="arch-zone" x="10" y="10" width="360" height="280" rx="18" />
+            <text class="arch-zone-label" x="30" y="40">Your browser</text>
+            <rect class="arch-box" x="40" y="62" width="130" height="46" rx="10" /><text class="arch-t" x="105" y="90">Your note</text>
+            <rect class="arch-box arch-strong" x="200" y="62" width="140" height="46" rx="10" /><text class="arch-t" x="270" y="90">Router</text>
+            <rect class="arch-box arch-device" x="40" y="150" width="130" height="56" rx="10" /><text class="arch-t" x="105" y="174">Gemini Nano</text><text class="arch-s" x="105" y="192">on-device</text>
+            <rect class="arch-box" x="200" y="150" width="140" height="56" rx="10" /><text class="arch-t" x="270" y="174">Privacy Shield</text><text class="arch-s" x="270" y="192">redacts first</text>
+            <rect class="arch-box" x="40" y="228" width="300" height="40" rx="10" /><text class="arch-s" x="190" y="253">Device-only notes and study data stay here</text>
+            <rect class="arch-zone" x="400" y="10" width="350" height="280" rx="18" />
+            <text class="arch-zone-label" x="420" y="40">Firebase</text>
+            <rect class="arch-box arch-strong" x="430" y="62" width="290" height="46" rx="10" /><text class="arch-t" x="575" y="84">Firebase AI Logic</text><text class="arch-s" x="575" y="100">App Check protects every call</text>
+            <rect class="arch-box arch-cloud" x="430" y="128" width="290" height="46" rx="10" /><text class="arch-t" x="575" y="157">Gemini (cloud)</text>
+            <rect class="arch-box" x="430" y="194" width="140" height="34" rx="9" /><text class="arch-s" x="500" y="216">Firestore · Auth</text>
+            <rect class="arch-box" x="580" y="194" width="140" height="34" rx="9" /><text class="arch-s" x="650" y="216">Remote Config</text>
+            <rect class="arch-box" x="430" y="240" width="290" height="34" rx="9" /><text class="arch-s" x="575" y="262">Hosting: this site and the app</text>
+            <path class="arch-line" d="M170 85 H200" /><path class="arch-line arch-line-device" d="M240 108 V128 H105 V150" /><path class="arch-line" d="M300 108 V150" />
+            <path class="arch-line arch-line-cloud" d="M340 178 H385 V85 H430" /><path class="arch-line" d="M575 108 V128" />
+          </svg>
+          <figcaption class="small muted">Mint is the on-device path, amber the cloud path. Nothing reaches Firebase AI Logic before the Privacy Shield has run.</figcaption>
+        </figure>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section" id="faq" aria-labelledby="faq-title">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-title" class="mega-2 reveal-lines"><span class="line"><span>Good questions.</span></span></h2>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>Why isn't Gemini Nano on my device?</summary>
+            <p>Gemini Nano is Chrome's built-in model. It needs desktop Chrome on Windows 10 or 11, macOS 13+, Linux or a Chromebook Plus, at least 22 GB of free disk space, and either a GPU with more than 4 GB of video memory or 16 GB of RAM with 4 or more CPU cores. Chrome downloads it once, on an unmetered connection. Phones and tablets do not have it yet.</p>
+          </details>
+          <details>
+            <summary>What happens without it?</summary>
+            <p>Everything still works through Gemini in the cloud, via Firebase AI Logic. Before any text is sent, the Privacy Shield on your device replaces emails, phone numbers, card and ID numbers and street addresses with placeholders. Device-only notes are never sent: their AI features simply wait until Gemini Nano is available.</p>
+          </details>
+          <details>
+            <summary>Is it free?</summary>
+            <p>Yes. On-device AI costs nothing to run, the cloud path uses the free tier of the Gemini Developer API, and the code is open source under Apache-2.0.</p>
+          </details>
+          <details>
+            <summary>Where do my notes live?</summary>
+            <p>Normal notes are saved in your browser and synced to Firestore under your account, so you can use them on other devices. Device-only notes stay in this browser and are never synced. Study data (scores, flashcards, plans, chat history) stays in this browser. Insights store counts and timings only, never note text.</p>
+          </details>
+          <details>
+            <summary>Does it work offline?</summary>
+            <p>Yes, after one visit online and once Gemini Nano is downloaded: the app opens from your browser's cache, and summaries, quizzes, study sheets and diagrams run on your device. Cloud AI and syncing wait until you are back online. The in-app "offline demo" is only a simulation for trying this safely.</p>
+          </details>
+          <details>
+            <summary>What leaves my device?</summary>
+            <p>Only what the cloud path needs, and only after redaction: every answer has a privacy receipt showing exactly what was sent. Nothing leaves for on-device answers or device-only notes. Images and audio are never sent: features that read them run on your device only.</p>
+          </details>
         </div>
       </section>
 

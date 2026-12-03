@@ -8,6 +8,7 @@ import '../styles/tokens-dark.css';
 import '../styles/interactions.css';
 import '../styles/site.css';
 import '../styles/energy.css';
+import '../styles/site-v3.css';
 import { probeDevice } from '../ai/device';
 import type { DeviceStatus } from '../ai/router';
 import { APP_URL, DEMO_VIDEO_URL } from './config';
@@ -15,6 +16,7 @@ import { readSummary } from '../data/savings';
 import { setupPageTransitions } from '../ui/page-transition';
 import { offlineStatus } from '../ui/offline';
 import { initFx, startRace } from './fx';
+import { initHeroTilt, initRouterDemo, pauseLoopsOffscreen } from './demo';
 import { isThemeShortcut, NEXT, readPref as readThemePref, setTheme, themeToggle, watchTheme } from '../ui/theme';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -257,6 +259,7 @@ function init(): void {
   watchTheme();
   document.addEventListener('keydown', (e) => { if (isThemeShortcut(e)) { e.preventDefault(); setTheme(NEXT[readThemePref()]); } });
   setupNav();
+  initRouterDemo();
   applySummary();
   setupReveal(document, onReveal);
   setupSpotlight();
@@ -265,7 +268,7 @@ function init(): void {
   void updateLiveChip();
   // Motion effects start once the page is idle, so they never delay first paint.
   const idle = (window as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1));
-  idle(initFx);
+  idle(() => { initFx(); initHeroTilt(); pauseLoopsOffscreen(); });
   // Installable PWA: one service worker (scope /) precaches the website and the app.
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('[sw] registration failed', err));

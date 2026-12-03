@@ -30,17 +30,17 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 ## Phase 3: website
 | Section | Status |
 |---|---|
-| Nav: 4 links + theme toggle + Try the app | TODO |
-| Hero with tilting product mockup | TODO |
-| Router demo (simulation, mirrors real rules) | TODO |
-| Six-card story section | TODO |
-| Offline / benchmark / privacy refresh | TODO |
-| Bento grid | TODO |
-| Comparison table | TODO |
-| FAQ | TODO |
-| Under the hood + architecture diagram | TODO |
-| Final CTA, footer, 404 | TODO |
-| SEO: canonical, OG/Twitter, OG image, favicon set, sitemap, robots, JSON-LD | TODO |
+| Nav: 4 links + theme toggle + Try the app | DONE |
+| Hero with tilting product mockup | DONE |
+| Router demo (simulation, mirrors real rules) | DONE |
+| Six-card story section | DONE |
+| Offline / benchmark / privacy refresh | DONE |
+| Bento grid | DONE |
+| Comparison table | DONE |
+| FAQ | DONE |
+| Under the hood + architecture diagram | DONE |
+| Final CTA, footer, 404 | DONE |
+| SEO: canonical, OG/Twitter, OG image, favicon set, sitemap, robots, JSON-LD | DONE |
 
 ## Phase 4: Tier 2 + home
 | # | Feature | Status |
