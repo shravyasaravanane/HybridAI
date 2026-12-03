@@ -22,6 +22,10 @@ export interface StudyCtx {
   jumpTo: (text: string) => void;
   /** Opens another note and selects a sentence in it (chat citations). */
   openNote: (noteId: string, text: string) => void;
+  /** Replaces the open note's text (cleanup; the view keeps an Undo copy). */
+  setNoteBody: (body: string) => void;
+  /** Creates a new note and opens it (image to notes, voice notes). */
+  createNote: (title: string, body: string, deviceOnly: boolean) => Promise<void>;
   /** The selected text in the editor, if any. */
   selection: () => string;
   /** All notes (glossary, planner). */
@@ -31,7 +35,7 @@ export interface StudyCtx {
   setBusy: (busy: boolean) => void;
 }
 
-export type StudyTab = 'courses' | 'sheet' | 'quiz' | 'mock' | 'chat' | 'diagram' | 'cards' | 'planner' | 'more';
+export type StudyTab = 'home' | 'courses' | 'sheet' | 'quiz' | 'mock' | 'chat' | 'diagram' | 'cards' | 'planner' | 'more';
 
 export interface TabView {
   id: StudyTab;
@@ -39,7 +43,7 @@ export interface TabView {
   render: (ctx: StudyCtx) => HTMLElement;
 }
 
-let active: StudyTab = 'sheet';
+let active: StudyTab = 'home';
 
 export function setStudyTab(t: StudyTab): void {
   active = t;

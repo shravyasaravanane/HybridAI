@@ -168,6 +168,7 @@ async function boot(): Promise<void> {
   engine = new HybridEngine(fb.ai, cfg);
   studyAi = new StudyAI({
     run: (o) => engine.run(o),
+    image: (prompt, image, schema) => engine.imageOnDevice(prompt, image, schema),
     decide: (chars, privateNote) => route({
       routing: state.routing, online: state.online, device: state.device, chars,
       maxOnDeviceChars: cfg().onDeviceMaxChars, privateNote,
@@ -940,6 +941,16 @@ const studyCtx: StudyCtx = {
   receipt: (r) => renderReceipt(r, { cloudModel: state.config.cloudModel, styleRule: CLOUD_STYLE_RULE, modeName: modeName(r.mode) }),
   toast: (m) => toast(m),
   jumpTo: jumpToText,
+  setNoteBody: (body) => {
+    const n = current();
+    if (!n) return;
+    n.body = body;
+    if (el.body) el.body.value = body;
+    scheduleSave(n, true);
+    renderMeta();
+    renderRoute();
+  },
+  createNote: async (title, body, deviceOnly) => { await newNote(deviceOnly, { title, body }); },
   openNote: (noteId, text) => {
     if (state.notes.some((n) => n.id === noteId) && noteId !== state.currentId) selectNote(noteId);
     requestAnimationFrame(() => jumpToText(text));

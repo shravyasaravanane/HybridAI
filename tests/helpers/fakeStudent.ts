@@ -26,7 +26,9 @@ export function fakeStudent(opts: StudentFakeOptions): ModelFactory {
   return (params: HybridParams): ModelLike => {
     const schema = params.onDeviceParams?.promptOptions?.responseConstraint;
     const source = params.mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : params.mode === InferenceMode.ONLY_ON_DEVICE ? 'on_device' : opts.nano ? 'on_device' : 'in_cloud';
-    const respond = (prompt: string) => {
+    const respond = (input: string | unknown[]) => {
+      // Multimodal calls pass [text, imagePart]: the text part is the prompt.
+      const prompt = typeof input === 'string' ? input : String(input.find((x) => typeof x === 'string') ?? '');
       opts.calls?.push({ mode: params.mode, prompt, schema });
       if (params.mode === InferenceMode.ONLY_ON_DEVICE && !opts.nano) throw new Error('on-device model is not available');
       const out = opts.handler(schema, noteOf(prompt), prompt, params.mode);

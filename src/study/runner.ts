@@ -48,6 +48,8 @@ export interface AiDeps {
   /** Called after every successful AI call (the app logs counts-only Insights metadata here). */
   onResult?: (task: TaskId, result: RunResult, decision: RouteDecision, chars: number) => void;
   onStage?: (stage: string) => void;
+  /** On-device-only image call (HybridEngine.imageOnDevice). Absent in environments without it. */
+  image?: (prompt: string, image: { mimeType: string; data: string }, schema: object) => Promise<{ text: string; data: unknown; source: 'on_device' | 'in_cloud'; latencyMs: number }>;
 }
 
 /** A study result plus every AI call that produced it (for badges and receipts). */
@@ -287,6 +289,17 @@ export class StudyAI {
       }
     }
     throw new Error('unreachable');
+  }
+
+  /**
+   * Image input: asks the existing router as if for a device-only note (images cannot be
+   * redacted, so they may never reach the cloud), then calls the on-device-only engine path.
+   */
+  async imageCall(prompt: string, image: { mimeType: string; data: string }, schema: object) {
+    const d = this.deps.decide(prompt.length, true);
+    if (d.blocked) throw new Blocked(`Image features run only on this device with Gemini Nano. ${d.blocked}`);
+    if (!this.deps.image) throw new Blocked('Image input is not available in this environment.');
+    return this.deps.image(prompt, image, schema);
   }
 
   /** The router's decision for a hypothetical call (used to keep device-only text out of blocked or cloud paths). */

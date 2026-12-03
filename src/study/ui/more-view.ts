@@ -10,6 +10,7 @@ import { renderExplainSection } from './explain-view';
 import { renderFeynmanSection } from './feynman-view';
 import { renderNightSection } from './night-view';
 import { renderProblemsSection } from './problems-view';
+import { renderCleanupSection, renderCodeSection, renderImageSection, renderMemorySection, renderRecallSection, renderSolveSection, renderVivaSection } from './tier2-views';
 
 export interface MoreSection {
   id: string;
@@ -24,6 +25,13 @@ export const moreSections: MoreSection[] = [
   { id: 'cheat', label: 'Cheat sheet', render: renderCheatSection },
   { id: 'glossary', label: 'Glossary', render: renderGlossarySection },
   { id: 'problems', label: 'Practice', render: renderProblemsSection },
+  { id: 'solve', label: 'Hint ladder', render: renderSolveSection },
+  { id: 'code', label: 'Code tracer', render: renderCodeSection },
+  { id: 'viva', label: 'Viva', render: renderVivaSection },
+  { id: 'recall', label: 'Blurting & cloze', render: renderRecallSection },
+  { id: 'cleanup', label: 'Clean up notes', render: renderCleanupSection },
+  { id: 'memory', label: 'Mnemonics', render: renderMemorySection },
+  { id: 'image', label: 'Image to notes', render: renderImageSection },
   { id: 'pomodoro', label: 'Pomodoro', render: renderPomodoroSection },
 ];
 

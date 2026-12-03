@@ -133,6 +133,29 @@ export class HybridEngine {
     return m;
   }
 
+  /**
+   * Image input, ON-DEVICE ONLY. Images cannot be redacted by the Privacy
+   * Shield, so they never go to the cloud: the model is ONLY_ON_DEVICE with
+   * image input declared (onDeviceParams.createOptions.expectedInputs), and an
+   * answer that did not come from the device is rejected. Firebase AI Logic
+   * supports JPEG and PNG on-device (Chrome 139+ desktop).
+   */
+  async imageOnDevice(prompt: string, image: { mimeType: string; data: string }, schema: object): Promise<{ text: string; data: unknown; source: Source; latencyMs: number }> {
+    if (!/^image\/(jpeg|png)$/.test(image.mimeType)) throw new Error('Only JPEG and PNG images can be read on this device.');
+    const t0 = performance.now();
+    const model = this.factory({
+      mode: InferenceMode.ONLY_ON_DEVICE,
+      onDeviceParams: { createOptions: { expectedInputs: [{ type: 'text' }, { type: 'image' }] }, promptOptions: { responseConstraint: schema } },
+      inCloudParams: { model: this.config().cloudModel },
+    });
+    const res = await model.generateContent([prompt, { type: 'inlineData', inlineData: { mimeType: image.mimeType, data: image.data } }]);
+    if (res.response.inferenceSource !== InferenceSource.ON_DEVICE) throw new Error('Refused: the image was not processed on this device.');
+    const text = res.response.text();
+    const data = parseJson(text);
+    if (data === null) throw new Error('The model returned malformed JSON.');
+    return { text, data, source: 'on_device', latencyMs: Math.round(performance.now() - t0) };
+  }
+
   /** Model used to trigger the Gemini Nano download from a user gesture. */
   deviceBootstrapModel(): ModelLike {
     return this.model(InferenceMode.PREFER_ON_DEVICE);

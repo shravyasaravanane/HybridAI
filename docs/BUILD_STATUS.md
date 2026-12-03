@@ -45,15 +45,15 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 ## Phase 4: Tier 2 + home
 | # | Feature | Status |
 |---|---|---|
-| 8 | Code tracer | TODO |
-| 9 | Worked solutions with hint ladder | TODO |
-| 10 | Viva mode | TODO |
-| 11 | Cloze cards + blurting | TODO |
-| 12 | Messy notes cleanup (Cornell, diff, Undo) | TODO |
-| 13 | "I have N minutes" session builder | TODO |
-| 14 | Mnemonics and analogies | TODO |
-| 15 | Image to notes (on-device only) | TODO |
-| - | Student home view | TODO |
+| 8 | Code tracer | DONE |
+| 9 | Worked solutions with hint ladder | DONE |
+| 10 | Viva mode | DONE |
+| 11 | Cloze cards + blurting | DONE |
+| 12 | Messy notes cleanup (Cornell, diff, Undo) | DONE |
+| 13 | "I have N minutes" session builder | DONE |
+| 14 | Mnemonics and analogies | DONE |
+| 15 | Image to notes (on-device only) | DONE (on-device only; disabled with an explanation where Gemini Nano image input is unavailable) |
+| - | Student home view | DONE |
 
 ## Phase 5: Tier 3
 | # | Feature | Status |
