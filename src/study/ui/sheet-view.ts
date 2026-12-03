@@ -5,6 +5,7 @@
  */
 import { friendlyError } from '../../ai/engine';
 import { h } from '../../ui/dom';
+import { recordActivity } from '../activity';
 import { findSource, indexSource } from '../faithful';
 import type { DetailLevel } from '../prompts';
 import type { StudyNote, StudyRun } from '../runner';
@@ -59,6 +60,7 @@ export async function generateSheet(ctx: StudyCtx, note: StudyNote, level: Detai
     const run = await ctx.ai.sheet(note, level);
     v.loading = 'Validating against your note…';
     v.run = run;
+    recordActivity('sheet', note.id);
     saveLocal(`sheet.${note.id}`, { hash: noteHash(note), level, sheet: run.data, flagged: run.flagged, sections: run.sections, prov: provenanceOf(run.results) } satisfies CachedSheet);
   } catch (err) {
     v.error = friendlyError(err);

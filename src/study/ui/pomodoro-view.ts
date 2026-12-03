@@ -1,5 +1,6 @@
 /** Pomodoro section (More tab): focus timer and study-streak badges, this browser only. */
 import { h } from '../../ui/dom';
+import { recordActivity } from '../activity';
 import { finish, format, newTimer, pause, pomoBadges, remaining, reset, start, DURATION_MIN, type PomoLog, type PomoMode, type PomoTimer } from '../pomodoro';
 import { loadLocal, saveLocal } from '../store';
 import { localDay } from '../../data/streaks';
@@ -37,6 +38,7 @@ function ensureTicking(): void {
       const r = finish(timer, loadLog(), Date.now(), true);
       timer = r.timer;
       saveLocal(LOG_KEY, r.log);
+      if (wasFocus) recordActivity('focus', ctxRef?.note()?.id);
       persist();
       ensureTicking();
       ctxRef?.toast(wasFocus ? 'Focus session done. Take a break.' : 'Break over. Ready for the next focus session?');

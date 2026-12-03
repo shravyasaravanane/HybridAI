@@ -4,6 +4,7 @@
  * Keys: Space/Enter flips, 1-4 grade. Export to Anki CSV.
  */
 import { h } from '../../ui/dom';
+import { recordActivity } from '../activity';
 import type { Sheet } from '../sheet';
 import { addCards, ankiCsv, day, dueCards, newCard, review, type Card, type Grade } from '../srs';
 import { loadLocal, saveLocal } from '../store';
@@ -53,6 +54,7 @@ function grade(g: Grade): void {
   const today = day(new Date());
   const next = deck.map((c) => (c.id === id ? review(c, g, today) : c));
   saveDeck(next);
+  recordActivity('cards', deck.find((c) => c.id === id)?.noteId);
   reviewing.queue.shift();
   // "Again" cards come back at the end of this session.
   if (g === 'again') reviewing.queue.push(id);

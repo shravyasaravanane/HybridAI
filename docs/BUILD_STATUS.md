@@ -1,0 +1,73 @@
+# Build status (branch `final-site`)
+
+Resume point for long builds. Status: TODO, IN PROGRESS, DONE (committed + tested).
+Hard rules: routing policy, Privacy Shield, AI Logic setup, App Check, Remote Config keys,
+Firestore rules and LICENSE unchanged; every AI call goes through the existing router;
+study data local only; faithfulness check on every AI fact; no push/merge/deploy.
+
+## Already built before this branch (main @ 570ffa0)
+Study sheet + Verify + map-reduce, quiz + "Why not?", diagrams, flashcards (SRS + Anki), planner (.ics),
+weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, student self-test group.
+
+## Phase 1: Tier 1
+| # | Feature | Status |
+|---|---|---|
+| 1 | Courses: group notes, syllabus to topic checklist, coverage | DONE |
+| 2 | Readiness dashboard: mastery, explainable score, heatmap, weak topics, next steps | DONE |
+| 3 | Mock exam: timed, sectioned, mark scheme, partial credit, breakdown, retry | TODO |
+| 4 | Chat with all my notes: local retrieval, cited sentences, "not in your notes" | TODO |
+| 5 | Feynman mode | TODO |
+| 6 | Night-before mode | TODO |
+| 7 | PDF and slide import (worker, progress, preview, page selection, split) | TODO |
+
+## Phase 2: design system
+| Item | Status |
+|---|---|
+| Tokens in one place, bundled mono font, size-matched fallbacks | TODO |
+| Dark theme "Midnight Violet" for every component | TODO |
+| Theme toggle (System/Light/Dark), no-flash script shared by / and /app/, palette action, shortcut | TODO |
+
+## Phase 3: website
+| Section | Status |
+|---|---|
+| Nav: 4 links + theme toggle + Try the app | TODO |
+| Hero with tilting product mockup | TODO |
+| Router demo (simulation, mirrors real rules) | TODO |
+| Six-card story section | TODO |
+| Offline / benchmark / privacy refresh | TODO |
+| Bento grid | TODO |
+| Comparison table | TODO |
+| FAQ | TODO |
+| Under the hood + architecture diagram | TODO |
+| Final CTA, footer, 404 | TODO |
+| SEO: canonical, OG/Twitter, OG image, favicon set, sitemap, robots, JSON-LD | TODO |
+
+## Phase 4: Tier 2 + home
+| # | Feature | Status |
+|---|---|---|
+| 8 | Code tracer | TODO |
+| 9 | Worked solutions with hint ladder | TODO |
+| 10 | Viva mode | TODO |
+| 11 | Cloze cards + blurting | TODO |
+| 12 | Messy notes cleanup (Cornell, diff, Undo) | TODO |
+| 13 | "I have N minutes" session builder | TODO |
+| 14 | Mnemonics and analogies | TODO |
+| 15 | Image to notes (on-device only) | TODO |
+| - | Student home view | TODO |
+
+## Phase 5: Tier 3
+| # | Feature | Status |
+|---|---|---|
+| 16 | Voice lecture notes (on-device recognition only) | TODO |
+| 17 | Essay coach, outline builder, rubric check, reference formatter | TODO |
+| 18 | Study pack file export/import, peer quiz link | TODO |
+| 19 | Focus mode: Pomodoro, ambient sound, XP, streaks, daily goals | TODO |
+| 20 | Accessibility pack | TODO |
+| 21 | Exports: Markdown, PDF, Anki, Quizlet, .ics | TODO |
+
+## Phase 6: finish
+| Item | Status |
+|---|---|
+| Command palette for every tool | TODO |
+| README, screenshots in both themes | TODO |
+| Lighthouse both themes, final test + build | TODO |

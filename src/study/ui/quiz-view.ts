@@ -13,6 +13,7 @@ import {
 import type { Explanation, StudyNote } from '../runner';
 import { loadLocal, saveLocal } from '../store';
 import { hashText } from '../text';
+import { recordActivity } from '../activity';
 import { loadTopics, recordQuizTopics, weakSpots, type TopicStat } from '../weak';
 import { latency, receipts, segmented, skeleton, sourceBadges, type StudyCtx } from './shell';
 
@@ -186,6 +187,7 @@ function next(ctx: StudyCtx, note: StudyNote, v: QuizView): void {
     v.phase = 'done';
     const r = results(v.session);
     recordQuizTopics(note.id, note.title, r);
+    recordActivity('quiz', note.id, r.total);
   }
   ctx.rerender();
   requestAnimationFrame(() => document.querySelector<HTMLElement>('.quiz-card [data-autofocus]')?.focus());

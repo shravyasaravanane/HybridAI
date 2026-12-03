@@ -29,7 +29,7 @@ export interface StudyCtx {
   setBusy: (busy: boolean) => void;
 }
 
-export type StudyTab = 'sheet' | 'quiz' | 'diagram' | 'cards' | 'planner' | 'more';
+export type StudyTab = 'courses' | 'sheet' | 'quiz' | 'mock' | 'chat' | 'diagram' | 'cards' | 'planner' | 'more';
 
 export interface TabView {
   id: StudyTab;
