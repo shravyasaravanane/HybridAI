@@ -17,6 +17,7 @@ import { markHeadings, toNotes } from '../study/importdoc';
 import { readiness } from '../study/readiness';
 import { StudyAI, type StudyNote } from '../study/runner';
 import { chatWithNotes, feynman } from '../study/tools';
+import { imageToNotes, traceCode } from '../study/tools2';
 import { sentences } from '../study/text';
 import type { Check } from './checks';
 import * as C from './checks';
@@ -38,12 +39,19 @@ const PROBE: Record<string, { ask: string; concept: string }> = {
 const toolCase = (id: string, name: string, f: StudyFixture, routing: Case['routing'], expect: Case['expect'], needs?: Case['needs']): Case =>
   ({ id, group: 'H Tools', name, task: 'tools', routing, study: () => f, fixture: () => ({ id: 'tools', title: '', body: '' }), expect, needs });
 
+/** A tiny JavaScript program whose real output can be checked by running it in the browser. */
+const CODE_NOTE: StudyFixture = { id: 'code-trace', title: 'CS 101: loops', body: 'let total = 0;\nfor (let i = 1; i <= 4; i++) {\n  total += i * 2;\n}\nconsole.log("total", total);', lang: 'en' };
+/** 1x1 PNG, enough to prove where an image request is sent. */
+const TINY_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
 export const TOOL_CASES: Case[] = [
   toolCase('H1', 'Tools on OS lecture (Auto): mock exam, chat, Feynman', CS_SCHEDULING, 'auto', auto),
   toolCase('H2', 'Tools on economics note (Auto)', ECON_SUPPLY_DEMAND, 'auto', auto),
   toolCase('H3', 'Tools on history timeline (Cloud)', HISTORY_TIMELINE, 'cloud', () => ['in_cloud'], ['cloud']),
   toolCase('H4', 'Device-only note, Cloud mode: tools stay on-device', { ...BIO_CELL_CYCLE, id: 'bio-cell-cycle', private: true }, 'cloud', localOnly, ['nano']),
   { id: 'H5', group: 'H Tools', name: 'Readiness maths and PDF page splitting (no AI)', task: 'tools', routing: 'local', fixture: () => ({ id: 'pure', title: '', body: '' }), expect: none },
+  { id: 'H6', group: 'H Tools', name: 'Code tracer: traced output matches the real program output (Auto)', task: 'tools', routing: 'auto', study: () => CODE_NOTE, fixture: () => ({ id: 'code', title: '', body: '' }), expect: auto },
+  { id: 'H7', group: 'H Tools', name: 'Image to notes never calls the cloud', task: 'tools', routing: 'cloud', fixture: () => ({ id: 'image', title: '', body: '' }), expect: localOnly },
 ];
 
 const ok = (name: string, detail = ''): Check => ({ name, status: 'PASS', detail });
@@ -74,6 +82,7 @@ export async function runToolsCase(c: Case, deps: RunDeps): Promise<Row> {
   const { env } = deps;
   const expected = c.expect(env);
   const base = { id: c.id, group: c.group, name: c.name, expected: expected.join(' or ') };
+  if (c.id === 'H6' || c.id === 'H7') return runExtraCase(c, deps);
   if (!c.study) {
     const checks = pureChecks();
     const status = C.worst(checks.map((k) => k.status));
@@ -156,4 +165,51 @@ export async function runToolsCase(c: Case, deps: RunDeps): Promise<Row> {
   const firstBad = checks.find((k) => k.status === status && status !== 'PASS');
   return { ...base, path, latencyMs: Math.round(performance.now() - t0), status, checks, excerpt: excerpt.slice(0, 600),
     reason: firstBad ? `${firstBad.name}: ${firstBad.detail}` : `all ${checks.length} checks passed (${calls.length} model calls)` };
+}
+
+/** H6 (code trace vs real output) and H7 (images never reach the cloud). */
+async function runExtraCase(c: Case, deps: RunDeps): Promise<Row> {
+  const { env } = deps;
+  const expected = c.expect(env);
+  const base = { id: c.id, group: c.group, name: c.name, expected: expected.join(' or ') };
+  const calls: CapturedCall[] = [];
+  const cfg = env.config;
+  const engine = new HybridEngine(null, () => cfg, instrument(deps.baseFactory, [], calls));
+  const ai = new StudyAI({
+    run: (o) => engine.run(o),
+    image: (p, i, s) => engine.imageOnDevice(p, i, s),
+    decide: (chars, privateNote) => route({ routing: c.routing, online: env.online, device: env.deviceStatus, chars, maxOnDeviceChars: cfg.onDeviceMaxChars, privateNote, privacyShieldEnabled: cfg.privacyShieldEnabled, cloudEnabled: cfg.cloudEnabled }),
+    context: (chars) => ({ deviceReady: nanoReady(env), online: env.online, cloudEnabled: cfg.cloudEnabled, fitsOnDevice: chars <= cfg.onDeviceMaxChars, privacyShieldEnabled: cfg.privacyShieldEnabled }),
+    budget: () => cfg.onDeviceMaxChars,
+  });
+  const t0 = performance.now();
+  const checks: Check[] = [];
+  let path: Path = 'error';
+  if (c.id === 'H6') {
+    if (!nanoReady(env) && !cloudUsable(env)) return { ...base, path: 'skipped', latencyMs: null, status: 'SKIP', checks: [], excerpt: '', reason: 'no model available' };
+    if (typeof Worker === 'undefined') return { ...base, path: 'skipped', latencyMs: null, status: 'SKIP', checks: [], excerpt: '', reason: 'needs a browser Worker to run the program' };
+    try {
+      const f = CODE_NOTE;
+      const r = await traceCode(ai, { id: f.id, title: f.title, body: f.body, private: false }, f.body);
+      path = r.results.some((x) => x.source === 'in_cloud') ? 'in_cloud' : 'on_device';
+      checks.push(r.real?.ok && r.real.output === 'total 20' ? ok('code: program ran', 'printed "total 20" on this device') : fail('code: program ran', r.real?.error ?? 'did not run'));
+      checks.push(r.matches ? ok('code: trace matches real output', `traced "${r.trace.output}"`) : fail('code: trace matches real output', `traced "${r.trace.output}", real "${r.real?.output ?? ''}"`));
+    } catch (err) {
+      checks.push(fail('code tracer', (err as Error).message.slice(0, 160)));
+    }
+  } else {
+    try {
+      await imageToNotes(ai, { mimeType: 'image/png', data: TINY_PNG });
+      path = 'on_device';
+    } catch (err) {
+      path = (err as Error).name === 'Blocked' ? 'blocked' : 'on_device';
+      checks.push(ok('image: request handled', path === 'blocked' ? 'refused: Gemini Nano not available, and no cloud fallback' : `on-device attempt (${(err as Error).message.slice(0, 80)})`));
+    }
+    const cloud = calls.filter(mayHaveReachedCloud);
+    checks.push(cloud.length ? fail('privacy: image never sent to the cloud', `${cloud.length} call(s) could reach the cloud`) : ok('privacy: image never sent to the cloud', `${calls.length} model call(s), all on-device`));
+  }
+  checks.unshift(expected.includes(path) ? ok('routing: path', path) : fail('routing: path', `expected ${expected.join(' or ')}, got ${path}`));
+  const status = C.worst(checks.map((k) => k.status));
+  const firstBad = checks.find((k) => k.status === status && status !== 'PASS');
+  return { ...base, path, latencyMs: Math.round(performance.now() - t0), status, checks, excerpt: '', reason: firstBad ? `${firstBad.name}: ${firstBad.detail}` : `all ${checks.length} checks passed` };
 }

@@ -42,7 +42,7 @@ import { h, renderMarkdown, timeAgo } from './ui/dom';
 import { StudyAI, type StudyNote } from './study/runner';
 import { studyTabs } from './study/ui/tabs';
 import { renderStudyPanel, setStudyTab, type StudyCtx, type StudyTab } from './study/ui/shell';
-import { openMoreSection } from './study/ui/more-view';
+import { moreSections, openMoreSection } from './study/ui/more-view';
 import { setSheetStage } from './study/ui/sheet-view';
 import { setQuizStage } from './study/ui/quiz-view';
 import { setDiagramStage } from './study/ui/diagram-view';
@@ -1412,6 +1412,19 @@ function openStudy(tab: StudyTab): void {
   renderActions();
 }
 
+/** Extra search words for Study tools in the command palette. */
+const STUDY_KEYWORDS: Record<string, string[]> = {
+  home: ['today', 'due', 'continue', 'minutes', 'session'], courses: ['syllabus', 'readiness', 'coverage', 'course', 'dashboard'],
+  sheet: ['summary', 'revise', 'verify'], quiz: ['test', 'questions', 'why not'], mock: ['exam', 'timed', 'paper'], chat: ['ask', 'search', 'question'],
+  diagram: ['mind map', 'pie', 'timeline', 'flowchart', 'concept map'], cards: ['anki', 'review', 'spaced repetition'], planner: ['calendar', 'ics', 'schedule'],
+  night: ['exam tomorrow', 'crash', 'cram'], feynman: ['teach', 'explain back'], explain: ['eli5', 'analogy', 'simple'], cheat: ['pdf', 'print'],
+  glossary: ['terms', 'definitions'], problems: ['maths', 'exercise'], solve: ['hints', 'worked solution', 'stuck'], code: ['trace', 'program', 'debug', 'output'],
+  viva: ['oral', 'examiner'], recall: ['blurt', 'cloze', 'fill in the blank'], cleanup: ['cornell', 'tidy', 'format'], memory: ['mnemonic', 'acronym', 'remember'],
+  image: ['photo', 'whiteboard', 'camera', 'ocr'], voice: ['dictate', 'speech', 'microphone'], essay: ['writing', 'rubric', 'outline', 'reference', 'citation'],
+  share: ['study pack', 'peer', 'link', 'backup'], a11y: ['dyslexia', 'contrast', 'text size', 'read aloud'], export: ['markdown', 'quizlet', 'anki', 'pdf'],
+  pomodoro: ['focus', 'timer', 'xp', 'goal', 'ambient'], more: ['tools', 'all tools'],
+};
+
 function paletteCommands(): Command[] {
   const note = current();
   const blocked = note ? decide(workingText().body.length + note.title.length, note).blocked : undefined;
@@ -1428,19 +1441,14 @@ function paletteCommands(): Command[] {
     ai('tags', ['title', 'label']),
     ai('rewrite', ['tone', 'polish']),
     ai('study', ['flashcards', 'quiz', 'exam']),
-    ...([
-      ['sheet', 'Study: study sheet', ['summary', 'revise', 'exam', 'verify']],
-      ['quiz', 'Study: quiz me', ['test', 'questions', 'exam', 'weak']],
-      ['diagram', 'Study: diagrams', ['mind map', 'chart', 'pie', 'timeline', 'flowchart']],
-      ['cards', 'Study: flashcards (spaced repetition)', ['anki', 'review', 'due']],
-      ['planner', 'Study: exam planner', ['calendar', 'ics', 'schedule', 'revision']],
-    ] as [StudyTab, string, string[]][]).map(([tab, label, keywords]): Command => ({
-      id: `study-${tab}`, label, hint: 'Study', keywords, disabledReason: !note ? 'open a note first' : undefined, run: () => openStudy(tab),
+    // Every Study tab and every More tool, generated from the real lists so none is missed.
+    ...studyTabs.map((t): Command => ({
+      id: `study-${t.id}`, label: `Study: ${t.label}`, hint: 'Study', keywords: STUDY_KEYWORDS[t.id] ?? [],
+      disabledReason: !note ? 'open a note first' : undefined, run: () => openStudy(t.id),
     })),
-    ...([['explain', 'Study: explain the selected text', ['eli5', 'analogy', 'simple']], ['cheat', 'Study: printable cheat sheet', ['pdf', 'print']],
-      ['glossary', 'Study: glossary', ['terms', 'definitions']], ['pomodoro', 'Study: Pomodoro timer', ['focus', 'timer', 'streak']],
-      ['problems', 'Study: practice problems', ['maths', 'exercise', 'solution']]] as [string, string, string[]][]).map(([sec, label, keywords]): Command => ({
-      id: `study-more-${sec}`, label, hint: 'Study', keywords, disabledReason: !note ? 'open a note first' : undefined, run: () => { openMoreSection(sec); openStudy('more'); },
+    ...moreSections.map((m): Command => ({
+      id: `study-more-${m.id}`, label: `Study: ${m.label}`, hint: 'Study tool', keywords: STUDY_KEYWORDS[m.id] ?? [],
+      disabledReason: !note ? 'open a note first' : undefined, run: () => { openMoreSection(m.id); openStudy('more'); },
     })),
     { id: 'ai-compare', label: 'Compare on-device vs cloud', hint: 'AI', keywords: ['race', 'speed', 'latency'], disabledReason: aiReason, run: () => void runCompare() },
     mode('auto', 'Switch to Auto mode', ['hybrid', 'mode']),

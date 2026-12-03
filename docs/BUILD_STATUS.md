@@ -68,6 +68,6 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 ## Phase 6: finish
 | Item | Status |
 |---|---|
-| Command palette for every tool | TODO |
+| Command palette for every tool | DONE |
 | README, screenshots in both themes | TODO |
 | Lighthouse both themes, final test + build | TODO |
