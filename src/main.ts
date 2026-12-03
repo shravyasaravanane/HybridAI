@@ -433,7 +433,7 @@ function buildShell(): void {
   el.offlineGuide = h('div', { hidden: true });
   el.tabs = h('nav', { class: 'mobile-tabs' });
 
-  const fileInput = h('input', { type: 'file', accept: '.txt,.md,.markdown,text/plain,text/markdown', hidden: true, onchange: onImport });
+  const fileInput = h('input', { type: 'file', accept: '.txt,.md,.markdown,.pdf,.pptx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation', hidden: true, onchange: onImport });
   const sidebar = h(
     'aside',
     { class: 'pane pane-list', 'aria-label': 'Notes' },
@@ -445,7 +445,7 @@ function buildShell(): void {
       h('div', { class: 'sidebar-actions' },
         h('button', { class: 'btn btn-primary', onclick: () => void newNote(false) }, '+ New note'),
         h('button', { class: 'btn', title: 'New device-only note', onclick: () => void newNote(true) }, lockIcon(), 'Private'),
-        h('button', { class: 'btn', title: 'Import a .txt or .md file', onclick: () => fileInput.click() }, 'Import'),
+        h('button', { class: 'btn', title: 'Import a .txt, .md, .pdf or .pptx file (read on this device)', onclick: () => fileInput.click() }, 'Import'),
         fileInput,
       ),
     ),
@@ -647,6 +647,25 @@ async function onImport(e: Event): Promise<void> {
   const file = input.files?.[0];
   input.value = '';
   if (!file) return;
+  if (/.(pdf|pptx)$/i.test(file.name)) {
+    // PDF and slides: read on this device by a lazily loaded importer (pdf.js runs in a Web Worker).
+    const { openImport } = await import('./study/ui/import-view');
+    openImport({
+      file,
+      toast,
+      create: async (notes, deviceOnly) => {
+        if (!store) return;
+        flushSave();
+        let first: string | undefined;
+        for (const n of notes) {
+          const created = await store.create({ title: n.title, body: n.body, private: deviceOnly });
+          first ??= created.id;
+        }
+        if (first) selectNote(first);
+      },
+    });
+    return;
+  }
   if (file.size > 190_000) return toast('That file is too large (max ~190 KB of text).');
   const body = await file.text();
   await newNote(false, { title: file.name.replace(/\.(txt|md|markdown)$/i, ''), body });

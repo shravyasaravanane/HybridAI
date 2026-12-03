@@ -1,0 +1,62 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 278 >>
+stream
+BT /F1 20 Tf 72 760 Td (Lecture 9: Memory management) Tj ET
+BT /F1 11 Tf 72 726 Td (Paging splits memory into fixed-size frames.) Tj ET
+BT /F1 11 Tf 72 701 Td (A page table maps pages to frames.) Tj ET
+BT /F1 11 Tf 72 676 Td (Exam tip: know how address translation works.) Tj ET
+endstream
+endobj
+3 0 obj
+<< /Type /Page /Parent 8 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 2 0 R >>
+endobj
+4 0 obj
+<< /Length 249 >>
+stream
+BT /F1 20 Tf 72 760 Td (Page replacement) Tj ET
+BT /F1 11 Tf 72 726 Td (FIFO evicts the oldest page.) Tj ET
+BT /F1 11 Tf 72 701 Td (LRU evicts the least recently used page.) Tj ET
+BT /F1 11 Tf 72 676 Td (Belady's anomaly can happen with FIFO.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 8 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 213 >>
+stream
+BT /F1 20 Tf 72 760 Td (Thrashing) Tj ET
+BT /F1 11 Tf 72 726 Td (Thrashing happens when processes spend more time paging than running.) Tj ET
+BT /F1 11 Tf 72 701 Td (The working-set model reduces thrashing.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 8 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>
+endobj
+9 0 obj
+<< /Type /Catalog /Pages 8 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000408 00000 n 
+0000000534 00000 n 
+0000000834 00000 n 
+0000000960 00000 n 
+0000001224 00000 n 
+0000001350 00000 n 
+0000001419 00000 n 
+trailer
+<< /Size 10 /Root 9 0 R >>
+startxref
+1468
+%%EOF

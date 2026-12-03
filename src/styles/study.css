@@ -368,3 +368,15 @@ div.sheet-list { padding-left: 14px; }
 .night-step h4 { margin: 0; font-size: 14px; }
 .night-list { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; }
 .quiz-deadline { margin-right: 4px; }
+
+/* PDF / slide import */
+.imp { width: min(860px, calc(100vw - 32px)); }
+.imp-body { display: grid; gap: 12px; }
+.imp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 46vh; overflow: auto; padding: 4px; }
+.imp-page { position: relative; display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-s); border: 2px solid var(--border-strong); background: var(--surface-solid); cursor: pointer; }
+.imp-page.is-on { border-color: var(--primary); box-shadow: 3px 3px 0 var(--primary); }
+.imp-page.is-empty { opacity: 0.55; cursor: not-allowed; }
+.imp-page input { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; accent-color: var(--primary); }
+.imp-thumb { width: 100%; height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--border); }
+.imp-text { min-height: 90px; padding: 22px 4px 4px; font-size: 12px; line-height: 1.4; color: var(--ink-2); }
+.imp-n { font-size: 12px; font-weight: 700; }
