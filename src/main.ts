@@ -41,6 +41,7 @@ import { openMoreSection } from './study/ui/more-view';
 import { setSheetStage } from './study/ui/sheet-view';
 import { setQuizStage } from './study/ui/quiz-view';
 import { setDiagramStage } from './study/ui/diagram-view';
+import { setMockStage } from './study/ui/mock-view';
 
 // ---------------------------------------------------------------------------
 // State
@@ -179,7 +180,7 @@ async function boot(): Promise<void> {
     },
     onStage: (stage) => {
       const n = current();
-      if (n && (setSheetStage(n.id, stage) || setQuizStage(n.id, stage) || setDiagramStage(n.id, stage))) renderActions();
+      if (n && (setSheetStage(n.id, stage) || setQuizStage(n.id, stage) || setDiagramStage(n.id, stage) || setMockStage(stage))) renderActions();
     },
   });
   buildShell();

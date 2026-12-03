@@ -329,3 +329,16 @@ div.sheet-list { padding-left: 14px; }
 .syl-list li.is-covered { background: var(--device-soft); }
 .syl-list input { accent-color: var(--device-ink); }
 @media (max-width: 480px) { .ready { grid-template-columns: 1fr; justify-items: center; } .ready-parts { width: 100%; } }
+
+/* Mock exam */
+.mock-tab { display: flex; flex-direction: column; gap: 12px; }
+.mock-paper { padding-bottom: 14px; }
+.mock-head { position: sticky; top: 0; z-index: 2; background: var(--surface-solid); }
+.mock-timer { font: 800 18px/1 ui-monospace, 'JetBrains Mono Variable', Consolas, monospace; font-variant-numeric: tabular-nums; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--lime); }
+.mock-sec { margin: 14px 14px 0; display: grid; gap: 14px; }
+.mock-sec h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.mock-q { display: grid; gap: 8px; }
+.mock-qtext { margin: 0; font-size: 15px; line-height: 1.5; }
+.mock-marks { color: var(--ink-2); font-weight: 700; }
+.quiz-option.is-picked { border-color: var(--primary); background: var(--surface-3); box-shadow: 3px 3px 0 var(--primary); }
+.mock-foot { margin: 16px 14px 0; }

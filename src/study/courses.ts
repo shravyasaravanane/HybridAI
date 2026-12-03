@@ -102,3 +102,19 @@ export function topicsFromText(text: string, existing: CourseTopic[] = []): Cour
 export function courseOf(noteId: string, courses: Course[]): Course | undefined {
   return courses.find((c) => c.noteIds.includes(noteId));
 }
+
+/**
+ * One study note made of all of a course's notes (headed by note title), for
+ * course-wide tools (mock exam, night-before). If ANY note in the course is
+ * device-only, the combined note is device-only too, so the router keeps
+ * every call on this device.
+ */
+export function courseNote(course: Course, notes: { id: string; title: string; body: string; private: boolean }[]): { id: string; title: string; body: string; private: boolean } {
+  const mine = notes.filter((n) => course.noteIds.includes(n.id) && n.body.trim());
+  return {
+    id: `course:${course.id}`,
+    title: course.name,
+    body: mine.map((n) => `## ${n.title || 'Untitled'}\n\n${n.body.trim()}`).join('\n\n'),
+    private: mine.some((n) => n.private),
+  };
+}

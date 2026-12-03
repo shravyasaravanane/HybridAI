@@ -151,7 +151,7 @@ export class StudyAI {
    * is not in the note, or whose answer is not supported, are rejected; one
    * extra STRICT batch tops up if too many were rejected.
    */
-  async quiz(note: StudyNote, opts: { count: number; difficulty: Difficulty; focus?: string[] }): Promise<StudyRun<QuizQ[]> & { rejected: Rejection[] }> {
+  async quiz(note: StudyNote, opts: { count: number; difficulty: Difficulty; focus?: string[]; only?: 'mcq' | 'short' }): Promise<StudyRun<QuizQ[]> & { rejected: Rejection[] }> {
     const idx = this.index(note);
     const parts = this.sections(note);
     const results: RunResult[] = [];
@@ -171,13 +171,13 @@ export class StudyAI {
       ].filter(Boolean).join(NL);
       try {
         const r = await this.call('quiz', note, {
-          body: parts[b % parts.length].text, count: Math.min(5, opts.count - questions.length), difficulty: opts.difficulty, strict,
+          body: parts[b % parts.length].text, count: Math.min(5, opts.count - questions.length), difficulty: opts.difficulty, strict, kind: opts.only,
           question: inputText || undefined,
         }, validate);
         results.push(r);
         const v = normalizeQuiz(r.data, idx);
         rejected.push(...v.rejected);
-        for (const q of v.questions) if (!questions.some((x) => x.id === q.id) && questions.length < opts.count) questions.push(q);
+        for (const q of v.questions) if (!questions.some((x) => x.id === q.id) && questions.length < opts.count && (!opts.only || q.type === opts.only)) questions.push(q);
       } catch (err) {
         if (!questions.length && b >= batches - 1) throw err;
       }

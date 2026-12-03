@@ -170,7 +170,9 @@ export const STUDENT_TASKS: Record<StudentTaskId, TaskDef> = {
     structured: true,
     schema: QUIZ_SCHEMA,
     instructions: (a) => [
-      `Write ${a.count ?? 5} quiz questions about the note. Mix types: "mcq" (exactly 4 options, one correct), "tf" (options ["True","False"]) and "short" (a short written answer).`,
+      a.kind === 'mcq' || a.kind === 'short'
+        ? `Write ${a.count ?? 5} quiz questions about the note, ALL of type "${a.kind}"${a.kind === 'mcq' ? ' (exactly 4 options, one correct)' : ' (a written answer of 1-3 sentences; give a full "model_answer")'}.`
+        : `Write ${a.count ?? 5} quiz questions about the note. Mix types: "mcq" (exactly 4 options, one correct), "tf" (options ["True","False"]) and "short" (a short written answer).`,
       DIFFICULTY[a.difficulty ?? 'medium'],
       'Each item: "answer" = index of the correct option (mcq/tf), "model_answer" = the correct answer in words, "source" = ONE sentence copied word for word from the note that proves the answer, "topic" = 1-3 words, "skill" = "recall" or "apply".',
       'Only ask what the note answers. Wrong options must be clearly wrong according to the note.',
