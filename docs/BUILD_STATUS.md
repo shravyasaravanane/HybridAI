@@ -69,5 +69,5 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 | Item | Status |
 |---|---|
 | Command palette for every tool | DONE |
-| README, screenshots in both themes | TODO |
-| Lighthouse both themes, final test + build | TODO |
+| README, screenshots in both themes | DONE |
+| Lighthouse both themes, final test + build | DONE (desktop 100/100/100/100 both themes; mobile 99/100/100/100; CLS <= 0.003; 287 tests; build clean) |
