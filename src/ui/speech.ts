@@ -83,7 +83,7 @@ export function loadVoices(timeoutMs = 1500): Promise<VoiceLike[]> {
 }
 
 /** Speaks with an on-device voice. Resolves with an error message, or null on success. */
-export async function speak(text: string, onEnd: () => void): Promise<string | null> {
+export async function speak(text: string, onEnd: () => void, onWord?: (charIndex: number) => void): Promise<string | null> {
   if (!speechSupported()) return 'Read aloud is not supported in this browser.';
   const lang = speechLang(text);
   const voice = pickVoice(await loadVoices(), lang);
@@ -94,6 +94,8 @@ export async function speak(text: string, onEnd: () => void): Promise<string | n
   u.lang = voice.lang;
   u.rate = 1;
   u.onend = onEnd;
+  // Word boundaries drive the word-by-word highlight (accessibility pack).
+  if (onWord) u.onboundary = (e) => { if (!e.name || e.name === 'word') onWord(e.charIndex); };
   u.onerror = onEnd;
   speechSynthesis.speak(u);
   return null;

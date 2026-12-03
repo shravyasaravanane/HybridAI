@@ -127,3 +127,13 @@ html.theme-switching::view-transition-old(root) { animation-name: theme-fade-out
   }
   .aurora { display: none !important; }
 }
+
+/* Accessibility pack (set from the app; stored in this browser) */
+html { --text-scale: 1; }
+html[data-dyslexic] body, html[data-dyslexic] textarea, html[data-dyslexic] input { font-family: 'OpenDyslexic', var(--font); letter-spacing: 0.02em; word-spacing: 0.08em; }
+html[data-dyslexic] .body-input, html[data-dyslexic] .read-box, html[data-dyslexic] .chunk { line-height: 1.8; }
+.body-input, .read-box, .chunk, .sheet-list, .chat-answer { font-size: calc(1em * var(--text-scale)); }
+html[data-high-contrast] { --ink: #000000; --ink-2: #1a1a1a; --ink-3: #333333; --border: #000000; --border-strong: #000000; --surface: #ffffff; --surface-strong: #ffffff; --surface-solid: #ffffff; --paper: #ffffff; --bg: #ffffff; --accent-text: #4c1d95; --edge: #000000; --focus: #000000; }
+html[data-high-contrast][data-theme='dark'] { --ink: #ffffff; --ink-2: #f0f0f0; --ink-3: #dddddd; --border: #ffffff; --border-strong: #ffffff; --surface: #000000; --surface-strong: #000000; --surface-solid: #000000; --paper: #000000; --bg: #000000; --accent-text: #e9d5ff; --edge: #ffffff; --focus: #ffff00; }
+html[data-high-contrast] .aurora { display: none; }
+html[data-high-contrast] :focus-visible { outline-width: 4px; }

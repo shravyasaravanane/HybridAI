@@ -58,12 +58,12 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 ## Phase 5: Tier 3
 | # | Feature | Status |
 |---|---|---|
-| 16 | Voice lecture notes (on-device recognition only) | TODO |
-| 17 | Essay coach, outline builder, rubric check, reference formatter | TODO |
-| 18 | Study pack file export/import, peer quiz link | TODO |
-| 19 | Focus mode: Pomodoro, ambient sound, XP, streaks, daily goals | TODO |
-| 20 | Accessibility pack | TODO |
-| 21 | Exports: Markdown, PDF, Anki, Quizlet, .ics | TODO |
+| 16 | Voice lecture notes (on-device recognition only) | DONE (on-device only; off with an explanation where processLocally recognition is unavailable) |
+| 17 | Essay coach, outline builder, rubric check, reference formatter | DONE |
+| 18 | Study pack file export/import, peer quiz link | DONE |
+| 19 | Focus mode: Pomodoro, ambient sound, XP, streaks, daily goals | DONE |
+| 20 | Accessibility pack | DONE |
+| 21 | Exports: Markdown, PDF, Anki, Quizlet, .ics | DONE |
 
 ## Phase 6: finish
 | Item | Status |

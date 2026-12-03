@@ -4,6 +4,7 @@
  */
 import { addDays, day } from './srs';
 import { loadLocal, saveLocal } from './store';
+import { addXp, XP, type FocusLog } from './tier3';
 
 export type ActivityKind = 'quiz' | 'cards' | 'sheet' | 'focus' | 'mock' | 'chat' | 'feynman' | 'other';
 
@@ -30,8 +31,14 @@ export function addActivity(log: ActivityLog, kind: ActivityKind, when: Date, no
   return { days, notes };
 }
 
+export const FOCUS_KEY = 'focus.v1';
+const XP_PER: Record<ActivityKind, number> = { quiz: XP.quizAnswer, cards: XP.card, sheet: XP.sheet, focus: XP.focusSession, mock: XP.mock, chat: 1, feynman: 3, other: 2 };
+export const loadFocus = (): FocusLog => loadLocal<FocusLog>(FOCUS_KEY, { days: {}, goalMinutes: 50 }, (v) => Boolean(v && typeof v === 'object' && (v as FocusLog).days));
+
 export function recordActivity(kind: ActivityKind, noteId?: string, n = 1): void {
   saveLocal(KEY, addActivity(loadActivity(), kind, new Date(), noteId, n));
+  // XP and focus minutes for focus mode (local only).
+  saveLocal(FOCUS_KEY, addXp(loadFocus(), XP_PER[kind] * n, kind === 'focus' ? 25 * n : 0, new Date()));
 }
 
 export const total = (e: Partial<Record<ActivityKind, number>> | undefined) => Object.values(e ?? {}).reduce((s, x) => s + (x ?? 0), 0);

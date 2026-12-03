@@ -10,6 +10,7 @@ import { renderExplainSection } from './explain-view';
 import { renderFeynmanSection } from './feynman-view';
 import { renderNightSection } from './night-view';
 import { renderProblemsSection } from './problems-view';
+import { renderA11ySection, renderEssaySection, renderExportSection, renderShareSection, renderVoiceSection } from './tier3-views';
 import { renderCleanupSection, renderCodeSection, renderImageSection, renderMemorySection, renderRecallSection, renderSolveSection, renderVivaSection } from './tier2-views';
 
 export interface MoreSection {
@@ -32,7 +33,12 @@ export const moreSections: MoreSection[] = [
   { id: 'cleanup', label: 'Clean up notes', render: renderCleanupSection },
   { id: 'memory', label: 'Mnemonics', render: renderMemorySection },
   { id: 'image', label: 'Image to notes', render: renderImageSection },
-  { id: 'pomodoro', label: 'Pomodoro', render: renderPomodoroSection },
+  { id: 'voice', label: 'Voice notes', render: renderVoiceSection },
+  { id: 'essay', label: 'Essay coach', render: renderEssaySection },
+  { id: 'share', label: 'Share', render: renderShareSection },
+  { id: 'a11y', label: 'Accessibility', render: renderA11ySection },
+  { id: 'export', label: 'Export', render: renderExportSection },
+  { id: 'pomodoro', label: 'Focus', render: renderPomodoroSection },
 ];
 
 let active = 'explain';

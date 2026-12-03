@@ -426,3 +426,19 @@ div.sheet-list { padding-left: 14px; }
 .session-list li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 8px; font-size: 14px; }
 .session-min { font: 800 13px var(--mono); color: var(--accent-text); }
 @media (max-width: 520px) { .home-grid { grid-template-columns: 1fr; } }
+
+/* Tier 3 views */
+.integrity { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ref-box { border: 1px solid var(--border); border-radius: var(--radius-s); padding: 8px 12px; display: grid; gap: 8px; }
+.ref-box summary { cursor: pointer; font-weight: 700; }
+.rubric-yes { color: var(--device-ink); font-weight: 800; }
+.rubric-partly { color: var(--cloud-ink); font-weight: 800; }
+.rubric-no { color: var(--bad); font-weight: 800; }
+.read-box { margin: 0; padding: 12px 14px; border-radius: var(--radius-s); background: var(--paper); border: 1px solid var(--border); white-space: pre-wrap; line-height: 1.7; max-height: 320px; overflow: auto; }
+.read-word { background: var(--lime); color: var(--on-lime); border-radius: 3px; }
+.chunk-view { display: grid; gap: 8px; }
+.chunk { padding: 14px 16px; border-radius: var(--radius-s); background: var(--paper); border: 2px solid var(--edge); box-shadow: 3px 3px 0 var(--lime); }
+.chunk p { margin: 0 0 8px; line-height: 1.7; }
+.export-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.focus-extras { width: 100%; display: grid; gap: 10px; text-align: left; }
+.focus-extras .topic-bar { display: block; height: 10px; }

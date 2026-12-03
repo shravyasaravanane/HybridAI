@@ -3,6 +3,7 @@ import './styles/tokens-dark.css';
 import './styles/app.css';
 import './styles/interactions.css';
 import './styles/study.css';
+import '@fontsource/opendyslexic';
 import type { User } from 'firebase/auth';
 import { getGenerativeModel, InferenceMode } from 'firebase/ai';
 import { initFirebase, isConfigured, loadAppConfig, RC_DEFAULTS, type AppConfig, type FirebaseServices } from './firebase';
@@ -32,6 +33,8 @@ import { renderRace, type Lane } from './ui/race';
 import { badgeViews, loadStreaks, recordRun, saveStreaks } from './data/streaks';
 import { speak, speakableText, speechSupported, stopSpeaking } from './ui/speech';
 import { setupPageTransitions } from './ui/page-transition';
+import { applyA11y } from './study/tier3';
+import { loadA11y } from './study/ui/tier3-views';
 import { isThemeShortcut, LABEL, NEXT, onThemeChange, readPref as readThemePref, setTheme, themeToggle, watchTheme } from './ui/theme';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
@@ -188,6 +191,16 @@ async function boot(): Promise<void> {
   });
   buildShell();
   setupPageTransitions();
+  // Accessibility pack settings (local) apply to the whole app.
+  applyA11y(loadA11y());
+  // Peer quiz links carry the quiz in the URL fragment (never sent to a server).
+  const openPeer = () => {
+    if (!location.hash.startsWith('#peer=')) return;
+    const frag = location.hash;
+    void import('./study/ui/tier3-views').then((m) => m.openPeerQuiz(frag, toast));
+  };
+  openPeer();
+  window.addEventListener('hashchange', openPeer);
   // Escape closes the Offline guide even if focus left it (e.g. after a live re-render).
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.guideOpen) closeOfflineGuide(); });
   // Theme: Ctrl/Cmd+Shift+L cycles System → Light → Dark; System follows the OS.

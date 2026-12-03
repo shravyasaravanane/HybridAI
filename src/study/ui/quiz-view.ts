@@ -125,6 +125,11 @@ function tickDeadline(ctx: StudyCtx, note: StudyNote, v: QuizView): void {
   }, 1000);
 }
 
+/** The questions of this note's current or last quiz (for sharing as a peer quiz). */
+export function quizQuestions(noteId: string): QuizQ[] {
+  return views.get(noteId)?.session?.questions.filter((q) => !q.retryOf) ?? [];
+}
+
 export function setQuizStage(noteId: string, stage: string): boolean {
   const v = views.get(noteId);
   if (v?.phase !== 'loading') return false;

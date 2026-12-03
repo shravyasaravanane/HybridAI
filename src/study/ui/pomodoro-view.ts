@@ -4,6 +4,7 @@ import { recordActivity } from '../activity';
 import { finish, format, newTimer, pause, pomoBadges, remaining, reset, start, DURATION_MIN, type PomoLog, type PomoMode, type PomoTimer } from '../pomodoro';
 import { loadLocal, saveLocal } from '../store';
 import { localDay } from '../../data/streaks';
+import { renderFocusExtras } from './tier3-views';
 import type { StudyCtx } from './shell';
 
 const TIMER_KEY = 'pomo.timer.v1';
@@ -79,5 +80,6 @@ export function renderPomodoroSection(ctx: StudyCtx): HTMLElement {
       h('span', { class: `sticker ${b.earned ? 'sticker-lime' : 'sticker-locked'}` }, b.earned ? b.title : `🔒 ${b.title}`),
       h('span', { class: 'small' }, b.hint),
       h('span', { class: 'small muted' }, b.progress)))),
-    h('p', { class: 'small muted' }, 'Study streaks are stored in this browser only.'));
+    h('p', { class: 'small muted' }, 'Study streaks are stored in this browser only.'),
+    renderFocusExtras(ctx));
 }
