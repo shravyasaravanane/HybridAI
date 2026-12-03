@@ -1,0 +1,129 @@
+/*
+ * Theme layer: extra semantic tokens (both themes) and the designed dark
+ * theme "Midnight Violet". Imported right after theme.css by both pages.
+ * The theme is chosen before first paint by the inline script in <head>
+ * (see src/ui/theme.ts): html[data-theme="light" | "dark"].
+ *
+ * Dark is designed, not inverted: deep ink-violet background, layered
+ * surfaces with hairline violet borders, glow only where it means something
+ * (focus, on-device), brighter tuned violet and orchid for text, lime kept,
+ * mint and amber re-tuned so badges stay readable. No pure black, no pure white.
+ */
+@import '@fontsource-variable/jetbrains-mono';
+/* Metric-matched mono fallback (JetBrains Mono advance 0.600 em vs Consolas 0.537 em). */
+@font-face { font-family: 'JetBrains Mono Fallback'; src: local('Consolas'), local('Menlo'), local('Courier New'); size-adjust: 111.7%; ascent-override: 91.3%; descent-override: 26.9%; line-gap-override: 0%; }
+
+:root {
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  /* Semantic tokens used instead of raw colours in components. */
+  --paper: #ffffff;              /* solid card / sheet surface */
+  --on-primary: #ffffff;         /* text on violet / gradient fills */
+  --accent-text: #6d28d9;        /* violet used as text or links (AA on bg and cards) */
+  --edge: #241b3d;               /* bold outlines and offset "sticker" shadows */
+  --invert-bg: #241b3d;          /* high-contrast chips (active tabs, timers) */
+  --invert-ink: #ffffff;
+  --note-bg: #fffbe6;            /* analogy / edge-label paper */
+  --note-border: #d9c98a;
+  --scrollbar: rgb(124 58 237 / 0.35);
+  --scrim: rgb(36 27 61 / 0.32);
+  --diagram-bg: #ffffff;
+  --code-bg: rgb(124 58 237 / 0.08);
+  --on-lime: #241b3d;            /* dark text on lime, mint and amber fills, in both themes */
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #120c26;
+  --surface: rgb(30 20 60 / 0.72);
+  --surface-strong: rgb(36 24 72 / 0.9);
+  --surface-solid: #1c1338;
+  --surface-2: rgb(167 139 250 / 0.08);
+  --surface-3: rgb(167 139 250 / 0.14);
+  --border: rgb(167 139 250 / 0.2);
+  --border-strong: rgb(167 139 250 / 0.38);
+  --blur: blur(18px) saturate(140%);
+
+  --ink: #ece6ff;
+  --ink-2: #cbc0ee;
+  --ink-3: #a99fcf;
+
+  --primary: #7c3aed;            /* fills keep the deep violet: white text stays 5.7:1 */
+  --primary-ink: #f4f0ff;
+  --primary-hover: #8b5cf6;
+  --secondary: #d946ef;
+  --grad: linear-gradient(135deg, #7c3aed, #c026d3);
+  --grad-soft: linear-gradient(135deg, rgb(139 92 246 / 0.2), rgb(217 70 239 / 0.16));
+
+  --device: #2dd4bf;
+  --device-ink: #5eead4;
+  --device-soft: rgb(45 212 191 / 0.14);
+  --cloud: #fbbf24;
+  --cloud-ink: #fcd34d;
+  --cloud-soft: rgb(251 191 36 / 0.14);
+  --lime: #c6f432;
+
+  --good: #4ade80;
+  --warn: #fcd34d;
+  --bad: #fca5a5;
+  --bad-soft: rgb(248 113 113 / 0.16);
+  --focus: #c4b5fd;
+
+  --shadow: 0 1px 2px rgb(5 2 15 / 0.5), 0 12px 32px -14px rgb(5 2 15 / 0.7);
+  --shadow-lift: 0 2px 6px rgb(5 2 15 / 0.5), 0 24px 48px -16px rgb(124 58 237 / 0.45);
+  --glow: 0 0 0 1px rgb(196 181 253 / 0.3), 0 18px 40px -12px rgb(139 92 246 / 0.55);
+
+  --paper: #1c1338;
+  --on-primary: #f4f0ff;
+  --accent-text: #c4b5fd;
+  --edge: rgb(196 181 253 / 0.55);
+  --invert-bg: #ece6ff;
+  --invert-ink: #1a1033;
+  --note-bg: rgb(251 191 36 / 0.1);
+  --note-border: rgb(251 191 36 / 0.4);
+  --scrollbar: rgb(167 139 250 / 0.4);
+  --scrim: rgb(5 2 15 / 0.6);
+  --diagram-bg: #1c1338;
+  --code-bg: rgb(167 139 250 / 0.12);
+}
+
+/* Aurora blobs: dimmer and cooler at night. */
+:root[data-theme='dark'] .aurora span { opacity: 0.22; }
+:root[data-theme='dark'] .aurora span:nth-child(1) { background: #5b21b6; }
+:root[data-theme='dark'] .aurora span:nth-child(2) { background: #86198f; }
+:root[data-theme='dark'] .aurora span:nth-child(3) { background: #312e81; }
+:root[data-theme='dark'] ::selection { background: rgb(217 70 239 / 0.35); }
+:root[data-theme='dark'] img:not([src$='.svg']) { filter: brightness(0.92); }
+
+/* Scrollbars in both themes. */
+* { scrollbar-color: var(--scrollbar) transparent; scrollbar-width: thin; }
+
+/* Short cross-fade when switching (View Transitions; off for reduced motion). */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) { animation: 260ms ease both theme-fade; mix-blend-mode: normal; clip-path: none; }
+html.theme-switching::view-transition-old(root) { animation-name: theme-fade-out; }
+@keyframes theme-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes theme-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Theme toggle (website nav and app header). */
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong); background: var(--surface-strong); color: var(--ink); cursor: pointer;
+  font: 700 12.5px/1 var(--font); transition: background var(--t) var(--ease), transform var(--t-fast) var(--ease);
+}
+.theme-toggle:hover { background: var(--surface-3); }
+.theme-toggle:active { transform: scale(0.95); }
+.theme-toggle svg { transition: transform 400ms var(--ease); }
+.theme-toggle[data-pref='dark'] svg { transform: rotate(-20deg); }
+@media (max-width: 520px) { .theme-toggle-label { display: none; } .theme-toggle { width: 38px; padding: 0; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .theme-toggle, .theme-toggle svg { transition: none; } }
+
+/* Print is always light, whatever the screen theme. */
+@media print {
+  :root, :root[data-theme='dark'] {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #ffffff; --surface-strong: #ffffff; --surface-solid: #ffffff; --paper: #ffffff;
+    --ink: #111111; --ink-2: #333333; --ink-3: #555555; --border: #cccccc; --border-strong: #999999;
+    --accent-text: #5b21b6; --edge: #111111; --diagram-bg: #ffffff;
+  }
+  .aurora { display: none !important; }
+}

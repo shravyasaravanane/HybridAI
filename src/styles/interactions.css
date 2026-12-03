@@ -32,7 +32,7 @@
 
 /* ---------- Tags ---------- */
 .chip-tag { transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
-.chip-tag:hover { background: var(--grad-soft); color: var(--primary); transform: translateY(-1px); }
+.chip-tag:hover { background: var(--grad-soft); color: var(--accent-text); transform: translateY(-1px); }
 .chip-x { transition: background var(--t-fast), color var(--t-fast); }
 .chip-x:hover { background: var(--bad-soft); color: var(--bad); }
 .tag-input:hover { border-color: var(--primary); }
@@ -70,7 +70,7 @@
 
 /* ---------- Details / disclosure ---------- */
 .sent summary { transition: color var(--t-fast); border-radius: 6px; }
-.sent summary:hover { color: var(--primary); }
+.sent summary:hover { color: var(--accent-text); }
 
 /* ---------- Reduced motion: colour only ---------- */
 @media (prefers-reduced-motion: reduce) {

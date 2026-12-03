@@ -8,6 +8,7 @@
  */
 import { friendlyError, type RunResult } from '../../ai/engine';
 import { h } from '../../ui/dom';
+import { currentTheme } from '../../ui/theme';
 import { DIAGRAM_LABELS, layoutDiagram, outline, suggestDiagram, type Diagram, type DiagramKind } from '../diagram';
 import type { StudyNote } from '../runner';
 import { loadLocal, saveLocal, type Provenance } from '../store';
@@ -34,6 +35,7 @@ interface View {
 }
 
 const views = new Map<string, View>();
+let exportLight = false;
 const KINDS: DiagramKind[] = ['mindmap', 'pie', 'flow', 'timeline', 'table', 'concept'];
 const isCached = (v: unknown) => Boolean(v && typeof v === 'object' && (v as Cached).diagram && Array.isArray((v as Cached).diagram.nodes));
 
@@ -112,7 +114,9 @@ export function renderDiagramTab(ctx: StudyCtx): HTMLElement {
 function renderDiagram(ctx: StudyCtx, note: StudyNote, v: View, c: Cached): HTMLElement {
   const d = c.diagram;
   const lay = layoutDiagram(d);
-  const svg = renderDiagramSvg(d, lay);
+  // On screen the diagram follows the app theme; downloads use it too unless "Export as light" is ticked.
+  const svg = renderDiagramSvg(d, lay, currentTheme());
+  const exportSvg = () => (exportLight || currentTheme() === 'light' ? renderDiagramSvg(d, lay, 'light') : renderDiagramSvg(d, lay, 'dark'));
   const world = svg.querySelector<SVGGElement>('.dg-world')!;
   const apply = () => world.setAttribute('transform', `translate(${v.zoom.x} ${v.zoom.y}) scale(${v.zoom.k})`);
   apply();
@@ -175,8 +179,9 @@ function renderDiagram(ctx: StudyCtx, note: StudyNote, v: View, c: Cached): HTML
     h('button', { class: 'btn btn-small', 'aria-label': 'Zoom out', onclick: () => zoomBy(0.8) }, '−'),
     h('button', { class: 'btn btn-small', onclick: () => { v.zoom = { k: 1, x: 0, y: 0 }; apply(); } }, 'Reset view'),
     h('button', { class: 'btn btn-small', onclick: () => { v.editing = !v.editing; ctx.rerender(); } }, v.editing ? 'Done editing' : 'Edit text'),
-    h('button', { class: 'btn btn-small', onclick: () => download(`${fileName(d.title)}.svg`, svgText(svg), 'image/svg+xml') }, 'Download SVG'),
-    h('button', { class: 'btn btn-small', onclick: () => void svgToPng(svg, lay.width, lay.height).then((b) => download(`${fileName(d.title)}.png`, b, 'image/png')).catch((e) => ctx.toast((e as Error).message)) }, 'Download PNG'));
+    h('label', { class: 'verify-toggle' }, h('input', { type: 'checkbox', checked: exportLight, onchange: (e: Event) => { exportLight = (e.target as HTMLInputElement).checked; } }), h('span', {}, 'Export as light')),
+    h('button', { class: 'btn btn-small', onclick: () => download(`${fileName(d.title)}.svg`, svgText(exportSvg()), 'image/svg+xml') }, 'Download SVG'),
+    h('button', { class: 'btn btn-small', onclick: () => void svgToPng(exportSvg(), lay.width, lay.height).then((b) => download(`${fileName(d.title)}.png`, b, 'image/png')).catch((e) => ctx.toast((e as Error).message)) }, 'Download PNG'));
 
   const save = () => saveLocal(cacheKey(note.id, d.kind), c);
   const editor = v.editing && h('div', { class: 'dg-edit' }, ...editableItems(d).map((it) => h('label', { class: 'dg-edit-row' },

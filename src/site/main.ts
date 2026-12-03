@@ -4,6 +4,7 @@
  * LanguageModel.availability() via probeDevice().
  */
 import '../styles/theme.css';
+import '../styles/tokens-dark.css';
 import '../styles/interactions.css';
 import '../styles/site.css';
 import '../styles/energy.css';
@@ -14,6 +15,7 @@ import { readSummary } from '../data/savings';
 import { setupPageTransitions } from '../ui/page-transition';
 import { offlineStatus } from '../ui/offline';
 import { initFx, startRace } from './fx';
+import { isThemeShortcut, NEXT, readPref as readThemePref, setTheme, themeToggle, watchTheme } from '../ui/theme';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -250,6 +252,10 @@ function pauseSvgAnimations(): void {
 // ---------------------------------------------------------------------------
 
 function init(): void {
+  // Theme toggle in the nav (before "Try the app"), shared with /app/ through localStorage.
+  document.querySelector('.nav-cta')?.before(themeToggle('theme-toggle nav-theme'));
+  watchTheme();
+  document.addEventListener('keydown', (e) => { if (isThemeShortcut(e)) { e.preventDefault(); setTheme(NEXT[readThemePref()]); } });
   setupNav();
   applySummary();
   setupReveal(document, onReveal);

@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tandem Notes · App</title>
     <meta name="description" content="A private-first AI notebook. Gemini Nano on-device with Firebase AI Logic hybrid inference, cloud fallback and an on-device Privacy Shield." />
-    <meta name="theme-color" content="#7C3AED" />
+    <meta name="theme-color" content="#f6f2ff" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Theme before first paint (no flash); same script as THEME_BOOT in src/ui/theme.ts. -->
+    <script>(function(){var p;try{p=localStorage.getItem('tandem.theme')}catch(e){}var t=p==='light'||p==='dark'?p:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-theme-pref',p==='light'||p==='dark'?p:'system');d.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#120c26':'#f6f2ff')})()</script>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />

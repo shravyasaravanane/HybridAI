@@ -1,4 +1,5 @@
 import './styles/theme.css';
+import './styles/tokens-dark.css';
 import './styles/app.css';
 import './styles/interactions.css';
 import './styles/study.css';
@@ -31,6 +32,7 @@ import { renderRace, type Lane } from './ui/race';
 import { badgeViews, loadStreaks, recordRun, saveStreaks } from './data/streaks';
 import { speak, speakableText, speechSupported, stopSpeaking } from './ui/speech';
 import { setupPageTransitions } from './ui/page-transition';
+import { isThemeShortcut, LABEL, NEXT, onThemeChange, readPref as readThemePref, setTheme, themeToggle, watchTheme } from './ui/theme';
 import { renderOnboarding } from './ui/onboarding';
 import { disableNetwork, enableNetwork } from 'firebase/firestore';
 import { h, renderMarkdown, timeAgo } from './ui/dom';
@@ -187,6 +189,16 @@ async function boot(): Promise<void> {
   setupPageTransitions();
   // Escape closes the Offline guide even if focus left it (e.g. after a live re-render).
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.guideOpen) closeOfflineGuide(); });
+  // Theme: Ctrl/Cmd+Shift+L cycles System → Light → Dark; System follows the OS.
+  watchTheme();
+  onThemeChange(() => { renderHeader(); renderActions(); if (state.insightsOpen) renderInsights(); });
+  document.addEventListener('keydown', (e) => {
+    if (!isThemeShortcut(e)) return;
+    e.preventDefault();
+    const next = NEXT[readThemePref()];
+    setTheme(next);
+    toast(LABEL[next]);
+  });
   // Ctrl/Cmd+K: command palette.
   document.addEventListener('keydown', (e) => {
     if (!isPaletteShortcut(e)) return;
@@ -540,6 +552,7 @@ function renderHeader(): void {
       netPill, devicePill, seg,
       h('button', { class: 'btn btn-ghost', onclick: () => { state.insightsOpen = true; renderInsights(); } }, chartIcon(), 'Insights'),
       h('button', { class: 'btn btn-ghost kbd-btn', onclick: () => openPalette(paletteCommands), 'aria-label': 'Open the command palette (Ctrl or Cmd + K)', title: 'Command palette (Ctrl/⌘ K)' }, h('kbd', {}, '⌘K')),
+      themeToggle('theme-toggle'),
       h('button', { class: 'btn btn-ghost help-btn', onclick: openOnboarding, 'aria-label': 'How Tandem Notes works', title: 'How it works' }, '?'),
       account),
   );
@@ -1417,6 +1430,11 @@ function paletteCommands(): Command[] {
     { id: 'help', label: 'How it works', hint: 'Help', keywords: ['help', 'onboarding', 'about'], run: openOnboarding },
     { id: 'selftest', label: 'Run AI self-test', hint: 'Help', keywords: ['test', 'check', 'debug'], run: () => void launchSelfTest() },
     { id: 'website', label: 'Go to the website', hint: 'Help', keywords: ['home', 'landing'], run: () => { location.href = '/'; } },
+    ...(['system', 'light', 'dark'] as const).map((p): Command => ({
+      id: `theme-${p}`, label: `Theme: ${p === 'system' ? 'System (follow my device)' : p === 'light' ? 'Light (Lavender Aurora)' : 'Dark (Midnight Violet)'}`,
+      hint: readThemePref() === p ? 'Theme · current' : 'Theme · Ctrl+Shift+L', keywords: ['theme', 'dark', 'light', 'mode', 'night', 'appearance'],
+      run: () => setTheme(p),
+    })),
     { id: 'reset-demo', label: 'Reset demo (for a clean video take)', hint: 'Demo', keywords: ['reset', 'demo', 'video', 'record'], run: () => void resetDemo() },
   ];
 }

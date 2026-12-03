@@ -23,9 +23,9 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 ## Phase 2: design system
 | Item | Status |
 |---|---|
-| Tokens in one place, bundled mono font, size-matched fallbacks | TODO |
-| Dark theme "Midnight Violet" for every component | TODO |
-| Theme toggle (System/Light/Dark), no-flash script shared by / and /app/, palette action, shortcut | TODO |
+| Tokens in one place, bundled mono font, size-matched fallbacks | DONE |
+| Dark theme "Midnight Violet" for every component | DONE (app shell, study, palette, Insights, modals, diagrams; website sections get a final pass in Phase 3) |
+| Theme toggle (System/Light/Dark), no-flash script shared by / and /app/, palette action, shortcut | DONE |
 
 ## Phase 3: website
 | Section | Status |
