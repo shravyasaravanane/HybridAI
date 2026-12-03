@@ -16,8 +16,8 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 | 2 | Readiness dashboard: mastery, explainable score, heatmap, weak topics, next steps | DONE |
 | 3 | Mock exam: timed, sectioned, mark scheme, partial credit, breakdown, retry | DONE |
 | 4 | Chat with all my notes: local retrieval, cited sentences, "not in your notes" | DONE |
-| 5 | Feynman mode | TODO |
-| 6 | Night-before mode | TODO |
+| 5 | Feynman mode | DONE |
+| 6 | Night-before mode | DONE |
 | 7 | PDF and slide import (worker, progress, preview, page selection, split) | TODO |
 
 ## Phase 2: design system

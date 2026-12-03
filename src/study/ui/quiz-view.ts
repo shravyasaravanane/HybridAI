@@ -41,6 +41,8 @@ interface QuizView {
   last?: { q: QuizQ; a: Answer; covered?: string[]; missed?: string[]; showWhy?: boolean; explain?: ExplainState };
   marking?: boolean;
   draft: string;
+  /** Rapid quiz (night-before): epoch ms when time runs out. */
+  deadline?: number;
 }
 
 const views = new Map<string, QuizView>();
@@ -57,14 +59,20 @@ function view(noteId: string): QuizView {
 }
 
 /** Starts a quiz (also used by Weak spots: "Study these"). */
-export async function startQuiz(ctx: StudyCtx, note: StudyNote, opts?: { focus?: string[]; questions?: QuizQ[] }): Promise<void> {
+export async function startQuiz(ctx: StudyCtx, note: StudyNote, opts?: { focus?: string[]; questions?: QuizQ[]; count?: 5 | 10 | 15; difficulty?: Difficulty; minutes?: number }): Promise<void> {
   const v = view(note.id);
   v.error = undefined;
   v.last = undefined;
   v.focus = opts?.focus;
+  if (opts?.count) v.count = opts.count;
+  if (opts?.difficulty) v.difficulty = opts.difficulty;
+  v.deadline = undefined;
+  const minutes = opts?.minutes;
+  const armTimer = () => { if (minutes) { v.deadline = Date.now() + minutes * 60_000; tickDeadline(ctx, note, v); } };
   if (opts?.questions?.length) {
     v.session = newSession(opts.questions);
     v.phase = 'running';
+    armTimer();
     ctx.rerender();
     return focusQuestion();
   }
@@ -79,6 +87,7 @@ export async function startQuiz(ctx: StudyCtx, note: StudyNote, opts?: { focus?:
     v.rejected = run.rejected;
     v.session = newSession(run.data);
     v.phase = 'running';
+    armTimer();
   } catch (err) {
     v.error = friendlyError(err);
     v.phase = 'setup';
@@ -92,6 +101,28 @@ export async function startQuiz(ctx: StudyCtx, note: StudyNote, opts?: { focus?:
 /** Moves focus to the first answer, so keys 1-4 work straight away (they are ignored while typing in the note). */
 function focusQuestion(): void {
   requestAnimationFrame(() => document.querySelector<HTMLElement>('.quiz-card [data-autofocus]')?.focus());
+}
+
+let deadlineTimer: number | undefined;
+const clockLeft = (t: number) => { const sec = Math.max(0, Math.ceil((t - Date.now()) / 1000)); return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
+
+/** Rapid quiz countdown: when time runs out the quiz ends and shows results. */
+function tickDeadline(ctx: StudyCtx, note: StudyNote, v: QuizView): void {
+  clearInterval(deadlineTimer);
+  deadlineTimer = window.setInterval(() => {
+    if (!v.deadline || v.phase !== 'running' || !v.session) { clearInterval(deadlineTimer); return; }
+    const el = document.querySelector('.quiz-deadline');
+    if (el) el.textContent = clockLeft(v.deadline);
+    if (Date.now() >= v.deadline) {
+      clearInterval(deadlineTimer);
+      v.session = { ...v.session, finishedAt: Date.now() };
+      v.phase = 'done';
+      v.last = undefined;
+      recordQuizTopics(note.id, note.title, results(v.session));
+      ctx.toast('Time is up: here are your results.');
+      ctx.rerender();
+    }
+  }, 1000);
 }
 
 export function setQuizStage(noteId: string, stage: string): boolean {
@@ -273,6 +304,7 @@ function renderQuestion(ctx: StudyCtx, note: StudyNote, v: QuizView): HTMLElemen
   const answered = Boolean(last);
   const total = s.questions.length;
   const head = h('div', { class: 'quiz-progress' },
+    v.deadline && h('span', { class: 'mock-timer quiz-deadline', role: 'timer', 'aria-label': 'Time left' }, clockLeft(v.deadline)),
     h('span', { class: 'small' }, `Question ${s.pos + 1} of ${total}`),
     q.retryOf && h('span', { class: 'sticker sticker-amber' }, 'Second chance'),
     h('span', { class: 'quiz-tags small muted' }, `${q.topic} · ${q.skill === 'apply' ? 'apply it' : 'recall'}`),

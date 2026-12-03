@@ -7,6 +7,8 @@ import { renderCheatSection } from './cheat-view';
 import { renderGlossarySection } from './glossary-view';
 import { renderPomodoroSection } from './pomodoro-view';
 import { renderExplainSection } from './explain-view';
+import { renderFeynmanSection } from './feynman-view';
+import { renderNightSection } from './night-view';
 import { renderProblemsSection } from './problems-view';
 
 export interface MoreSection {
@@ -16,6 +18,8 @@ export interface MoreSection {
 }
 
 export const moreSections: MoreSection[] = [
+  { id: 'night', label: 'Night before', render: renderNightSection },
+  { id: 'feynman', label: 'Feynman', render: renderFeynmanSection },
   { id: 'explain', label: 'Explain this', render: renderExplainSection },
   { id: 'cheat', label: 'Cheat sheet', render: renderCheatSection },
   { id: 'glossary', label: 'Glossary', render: renderGlossarySection },
