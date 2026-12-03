@@ -18,6 +18,7 @@ import { inputProblem } from '../ui/guards';
 import * as F from './fixtures';
 import type { StudyFixture } from '../study/fixtures';
 import { runStudentCase } from './student';
+import { runToolsCase } from './tools-cases';
 import type { Fixture } from './fixtures';
 import * as C from './checks';
 import type { Check, Status } from './checks';
@@ -35,9 +36,9 @@ export const cloudUsable = (env: Env) => env.online && env.config.cloudEnabled;
 
 export interface Case {
   id: string;
-  group: 'A Normal' | 'B Privacy' | 'C Device-only' | 'D Edge cases' | 'E Failures' | 'F Compare' | 'G Student';
+  group: 'A Normal' | 'B Privacy' | 'C Device-only' | 'D Edge cases' | 'E Failures' | 'F Compare' | 'G Student' | 'H Tools';
   name: string;
-  task: TaskId | 'compare' | 'student';
+  task: TaskId | 'compare' | 'student' | 'tools';
   /** Student-mode cases (group G): the university fixture to study. */
   study?: (env: Env) => StudyFixture;
   routing: Routing;
@@ -212,6 +213,7 @@ function resultText(r: RunResult | undefined): string {
 
 export async function runCase(c: Case, deps: RunDeps): Promise<Row> {
   if (c.task === 'student') return runStudentCase(c, deps);
+  if (c.task === 'tools') return runToolsCase(c, deps);
   const { env } = deps;
   const timeoutMs = deps.timeoutMs ?? 60_000;
   const expected = c.expect(env);

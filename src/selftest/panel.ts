@@ -11,6 +11,10 @@ import { describeDevice, probeDevice } from '../ai/device';
 import { h } from '../ui/dom';
 import { CASES, runSuite, type Case, type Env, type Row } from './suite';
 import { STUDENT_CASES } from './student';
+import { TOOL_CASES } from './tools-cases';
+
+/** Student-mode button: the study sheet/quiz/diagram group (G) plus the Tier 1 tools group (H). */
+const STUDY_CASES = [...STUDENT_CASES, ...TOOL_CASES];
 import { summarize, toJson, toText, type ReportMeta } from './report';
 
 export interface SelfTestDeps {
@@ -44,7 +48,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
   const tbody = h('tbody');
   const envEl = h('p', { class: 'st-env small' }, 'Checking this device…');
   const runBtn = h('button', { class: 'btn btn-primary', onclick: () => void run(CASES) }, `Run all ${CASES.length} core tests`);
-  const studentBtn = h('button', { class: 'btn', onclick: () => void run(STUDENT_CASES) }, `Run ${STUDENT_CASES.length} student-mode tests`);
+  const studentBtn = h('button', { class: 'btn', onclick: () => void run(STUDY_CASES) }, `Run ${STUDY_CASES.length} student-mode tests`);
   const copyBtn = h('button', { class: 'btn', disabled: true, onclick: () => void copy() }, 'Copy report');
   const dlBtn = h('button', { class: 'btn', disabled: true, onclick: download }, 'Download report (JSON)');
   const cloudToggle = h('label', { class: 'st-toggle' },
@@ -76,7 +80,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
 
   void envNow().then((env) => {
     envEl.textContent = `Gemini Nano: ${describeDevice(env.deviceStatus)} · ${env.online ? 'Online' : 'Offline'} · cloud model ${env.config.cloudModel} · on-device budget ${env.config.onDeviceMaxChars.toLocaleString('en-US')} chars · Privacy Shield ${env.config.privacyShieldEnabled ? 'on' : 'off'}${deps.playgroundActive() ? ' · playground override active' : ''}`;
-    if (deps.autoRun) void run(deps.autoRun === 'student' ? STUDENT_CASES : CASES);
+    if (deps.autoRun) void run(deps.autoRun === 'student' ? STUDY_CASES : CASES);
   });
 
   let total = CASES.length;
@@ -137,7 +141,7 @@ export function openSelfTest(deps: SelfTestDeps): void {
         ? 'cloud tests turned off'
         : null;
     // Student cases make several model calls each (sheet, quiz, explanation, diagram).
-    await runSuite(cases, { baseFactory: deps.baseFactory, env, timeoutMs: list === STUDENT_CASES ? 90_000 : 60_000, skip, paceMs: 4000 }, (row, i) => {
+    await runSuite(cases, { baseFactory: deps.baseFactory, env, timeoutMs: list === STUDY_CASES ? 90_000 : 60_000, skip, paceMs: 4000 }, (row, i) => {
       rows.push(row);
       status.textContent = i + 1 < cases.length ? `Ran ${i + 1} of ${cases.length}: ${row.id} ${row.name} → ${row.status}. Next: ${cases[i + 1].name}…` : `Done: ${cases.length} tests.`;
       renderRow(row, i);
