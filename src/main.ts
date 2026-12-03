@@ -908,6 +908,10 @@ const studyCtx: StudyCtx = {
   receipt: (r) => renderReceipt(r, { cloudModel: state.config.cloudModel, styleRule: CLOUD_STYLE_RULE, modeName: modeName(r.mode) }),
   toast: (m) => toast(m),
   jumpTo: jumpToText,
+  openNote: (noteId, text) => {
+    if (state.notes.some((n) => n.id === noteId) && noteId !== state.currentId) selectNote(noteId);
+    requestAnimationFrame(() => jumpToText(text));
+  },
   selection: () => (state.selection && current() ? current()!.body.slice(state.selection.start, state.selection.end) : ''),
   notes: () => state.notes.map(studyNote),
   rerender: () => renderActions(),

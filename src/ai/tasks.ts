@@ -7,10 +7,11 @@
  */
 
 import { STUDENT_TASKS, type DetailLevel, type StudentTaskId } from '../study/prompts';
+import { TOOL_TASKS, type ToolTaskId } from '../study/prompts-tier';
 
 export type CoreTaskId = 'summarize' | 'actions' | 'tags' | 'rewrite' | 'ask' | 'study';
 /** Core note actions plus the student-mode tasks (src/study/prompts.ts). All share one router and engine. */
-export type TaskId = CoreTaskId | StudentTaskId;
+export type TaskId = CoreTaskId | StudentTaskId | ToolTaskId;
 
 export type Tone = 'clearer' | 'concise' | 'formal' | 'friendly';
 
@@ -225,7 +226,7 @@ const CORE_TASKS: Record<CoreTaskId, TaskDef> = {
   },
 };
 
-export const TASKS: Record<TaskId, TaskDef> = { ...CORE_TASKS, ...STUDENT_TASKS };
+export const TASKS: Record<TaskId, TaskDef> = { ...CORE_TASKS, ...STUDENT_TASKS, ...TOOL_TASKS };
 
 const clean = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 

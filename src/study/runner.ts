@@ -289,6 +289,11 @@ export class StudyAI {
     throw new Error('unreachable');
   }
 
+  /** The router's decision for a hypothetical call (used to keep device-only text out of blocked or cloud paths). */
+  routeFor(chars: number, privateNote: boolean): RouteDecision {
+    return this.deps.decide(chars, privateNote);
+  }
+
   index(note: StudyNote): SourceIndex {
     return indexSource(`${note.title}\n${note.body}`);
   }

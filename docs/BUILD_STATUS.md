@@ -15,7 +15,7 @@ weak spots, Explain this, cheat sheet, glossary, Pomodoro, practice problems, st
 | 1 | Courses: group notes, syllabus to topic checklist, coverage | DONE |
 | 2 | Readiness dashboard: mastery, explainable score, heatmap, weak topics, next steps | DONE |
 | 3 | Mock exam: timed, sectioned, mark scheme, partial credit, breakdown, retry | DONE |
-| 4 | Chat with all my notes: local retrieval, cited sentences, "not in your notes" | TODO |
+| 4 | Chat with all my notes: local retrieval, cited sentences, "not in your notes" | DONE |
 | 5 | Feynman mode | TODO |
 | 6 | Night-before mode | TODO |
 | 7 | PDF and slide import (worker, progress, preview, page selection, split) | TODO |

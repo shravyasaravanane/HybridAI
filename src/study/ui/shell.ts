@@ -20,6 +20,8 @@ export interface StudyCtx {
   toast: (msg: string) => void;
   /** Selects the matching text in the note editor. */
   jumpTo: (text: string) => void;
+  /** Opens another note and selects a sentence in it (chat citations). */
+  openNote: (noteId: string, text: string) => void;
   /** The selected text in the editor, if any. */
   selection: () => string;
   /** All notes (glossary, planner). */
