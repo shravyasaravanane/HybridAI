@@ -73,10 +73,10 @@ main { overflow-x: clip; }
 .marquee[data-reverse] .marquee-track { animation-direction: reverse; }
 .marquee.is-paused .marquee-track, .marquee.is-offscreen .marquee-track { animation-play-state: paused; }
 .marquee-track span { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(30px, 5vw, 64px); letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
-.marquee .outline { color: var(--on-primary); -webkit-text-stroke-color: #fff; }
-.marquee-alt .outline { color: var(--ink); -webkit-text-stroke-color: var(--ink); }
+.marquee .outline { color: var(--invert-ink); -webkit-text-stroke-color: var(--invert-ink); }
+.marquee-alt .outline { color: var(--on-lime); -webkit-text-stroke-color: var(--on-lime); }
 .marquee-track i { font-style: normal; color: var(--lime); font-size: clamp(20px, 3vw, 36px); }
-.marquee-alt .marquee-track i { color: var(--accent-text); }
+.marquee-alt .marquee-track i { color: var(--on-lime); }
 .marquee-pause {
   position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 1;
   height: 30px; padding: 0 12px; border-radius: 999px; border: 2px solid currentColor; background: inherit; color: inherit;

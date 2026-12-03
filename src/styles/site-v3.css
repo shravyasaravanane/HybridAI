@@ -120,7 +120,7 @@
 .art-mind .mm-root { fill: var(--invert-bg); stroke: none; animation: none; }
 @keyframes pop { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.12); } }
 .art-mock { gap: 10px; }
-.mock-clock { justify-self: start; font: 800 18px/1 var(--mono); padding: 6px 10px; border-radius: 8px; background: var(--invert-bg); color: var(--lime); }
+.mock-clock { justify-self: start; font: 800 18px/1 var(--mono); padding: 6px 10px; border-radius: 8px; background: #241b3d; color: var(--lime); /* always a dark chip: lime needs it */ }
 .mock-row { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; font-weight: 800; }
 .mock-row i { height: 10px; border-radius: 6px; background: var(--grad); transform-origin: left; transform: scaleX(0); animation: grow 3s var(--ease) infinite; }
 .mock-row i { width: var(--w); }
@@ -247,3 +247,9 @@
 .nf-lead { margin: 0; color: var(--ink-2); font-size: 17px; }
 .nf-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .nf-code span:nth-child(2) { animation: none; } }
+
+/* Decorative outlined glyphs (hero word, story numbers) are drawn as pseudo-content: visual only. */
+.outline[data-text]::before, .step-num[data-text]::before { content: attr(data-text); }
+/* Story cards: outlined numbers use the edge colour; only the dark last card keeps lime. */
+.story-cards .step:nth-child(n) .step-num { -webkit-text-stroke-color: var(--edge); }
+.story-cards .step:nth-child(6) .step-num { -webkit-text-stroke-color: var(--lime); }

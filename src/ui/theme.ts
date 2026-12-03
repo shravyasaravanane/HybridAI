@@ -103,7 +103,7 @@ export function themeToggle(className = 'theme-toggle'): HTMLButtonElement {
   b.className = className;
   const draw = () => {
     const p = readPref();
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[p]}</svg><span class="theme-toggle-label">${p === 'system' ? 'Auto' : p === 'light' ? 'Light' : 'Dark'}</span>`;
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[p]}</svg><span class="theme-toggle-label">${p === 'system' ? 'System' : p === 'light' ? 'Light' : 'Dark'}</span>`;
     b.setAttribute('aria-label', `${LABEL[p]}. Switch to ${LABEL[NEXT[p]].toLowerCase()} (Ctrl+Shift+L)`);
     b.title = `${LABEL[p]} · click for ${LABEL[NEXT[p]].toLowerCase()} · Ctrl/Cmd+Shift+L`;
     b.dataset.pref = p;

@@ -334,7 +334,7 @@ div.sheet-list { padding-left: 14px; }
 .mock-tab { display: flex; flex-direction: column; gap: 12px; }
 .mock-paper { padding-bottom: 14px; }
 .mock-head { position: sticky; top: 0; z-index: 2; background: var(--surface-solid); }
-.mock-timer { font: 800 18px/1 ui-monospace, 'JetBrains Mono Variable', Consolas, monospace; font-variant-numeric: tabular-nums; padding: 6px 10px; border-radius: 8px; background: var(--invert-bg); color: var(--lime); }
+.mock-timer { font: 800 18px/1 ui-monospace, 'JetBrains Mono Variable', Consolas, monospace; font-variant-numeric: tabular-nums; padding: 6px 10px; border-radius: 8px; background: #241b3d; color: var(--lime); }
 .mock-sec { margin: 14px 14px 0; display: grid; gap: 14px; }
 .mock-sec h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; padding-bottom: 6px; border-bottom: 2px solid var(--edge); }
 .mock-q { display: grid; gap: 8px; }
